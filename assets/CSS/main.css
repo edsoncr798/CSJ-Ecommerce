@@ -3,6 +3,7 @@ body {
     padding: 0;
     margin: 0;
     background: #0c172b;
+    box-sizing: border-box;
 }
 
 .modal-overlay {
@@ -23,9 +24,10 @@ body {
     top: 0;
     left: 0;
     width: 100%;
-    height: 100%;
+    height: 120%;
     background-image: url("../../static/images/JPG/BACKGROUND LINEAL BLACK CSJ.jpg");
     background-size: cover;
+
     background-position: center;
     opacity: 0.9;
     z-index: -1;
@@ -42,8 +44,35 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-
 }
+
+
+.btn-social-network .el-button {
+    width: 80%;
+    height: 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #ffff;
+    border-radius: 10px;
+    border: none;
+    padding: 0 0 0 15px;
+}
+
+.btn-social-network .el-button:nth-child(1) {
+    color: black;
+}
+
+.btn-social-network .el-button:nth-child(1):hover {
+    background-color: white;
+}
+
+.btn-social-network .el-button:nth-child(2) {
+    background-color: #0078f6;
+    color: white;
+    margin-left: 0;
+}
+
 
 .section-content_login {
     background-image: linear-gradient(135deg, #2458b898 10%, #151a7b4b 90%),
@@ -62,13 +91,13 @@ body {
 }
 
 .el_input-design .el-input__wrapper {
-  background-color: #0C172B;
-  border-radius: 40px;
-  box-shadow: 0 0 0 3px #FFDB00;
+    background-color: #0C172B;
+    border-radius: 40px;
+    box-shadow: 0 0 0 3px #FFDB00;
 }
 
 .el_input-design .el-input__wrapper .el-input__inner {
-  padding: 0;
-  border-style: none;
+    padding: 0;
+    border-style: none;
 }
 

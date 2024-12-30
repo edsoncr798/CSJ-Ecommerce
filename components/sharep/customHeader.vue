@@ -58,9 +58,9 @@ const goToProfile = () => {
 
       <div class="flex gap-x-16">
         <ul v-if="!isLogin" class="text-center">
-          <li @click="goToLogin" class="hover p-0 -mb-2 text-yellow-500">Iniciar sesión</li>
+          <li @click="goToLogin" class="text-sm hover p-0 -mb-2 text-yellow-500">Iniciar sesión</li>
           <p class="p-0 text-center text-yellow-500">o</p>
-          <li @click="goToRegister" class="-mt-2 text-yellow-500 hover">Crear cuenta</li>
+          <li @click="goToRegister" class="text-sm -mt-2 text-yellow-500 hover">Crear cuenta</li>
         </ul>
 
         <div v-else class="flex justify-start">

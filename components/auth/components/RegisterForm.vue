@@ -1,11 +1,18 @@
 <script setup lang="ts">
 import {faCheck} from "@fortawesome/free-solid-svg-icons";
-import checker from "vite-plugin-checker";
-import {checkboxEmits} from "element-plus";
+import { ElMessage} from "element-plus";
+import logoCSJ from '@/static/images/PNG/LOGOTIPO AL MARGEN.png'
+import {useFirebaseAuth} from "vuefire";
+import logoGoogle from "~/static/images/PNG/GOOGLE LOGO COLOR.png";
+import {faFacebook} from "@fortawesome/free-brands-svg-icons";
+import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
+import {fetchSignInMethodsForEmail, GoogleAuthProvider, signInWithPopup} from "@firebase/auth";
 
 const router = useRouter();
 const isAcceptTerm = ref(false);
 const isLoading = ref(false);
+const auth = useFirebaseAuth();
+const provider = new GoogleAuthProvider();
 
 const closed = () => {
   router.push('/loginPage');
@@ -31,17 +38,55 @@ const initialData = ref({
   confirmPassword: ''
 })
 
+
+const signInWithGoogle = async () => {
+  try {
+    if (!auth) return;
+    const result = await signInWithPopup(auth, provider);
+    const user = result.user;
+
+    if (user.email) {
+      // Verifica si el correo electrónico ya está registrado
+      const signInMethods = await fetchSignInMethodsForEmail(auth, user.email);
+
+      if (signInMethods.length > 0) {
+        // El correo electrónico ya está registrado
+        console.log(`Bienvenido de nuevo, ${user.displayName}`);
+        // Redirige al usuario a la página de inicio
+
+        await router.push('/');
+        ElMessage.success('Bienvenido ' + user.displayName);
+      } else {
+        // El correo electrónico no está registrado
+        console.log('El correo electrónico no está registrado.');
+        // Sugerir al usuario que se registre
+
+        await router.push('/registerPage');
+      }
+    }
+  } catch (error) {
+    // Manejo de errores
+    console.error('Error al iniciar sesión:', error);
+  }
+};
+
+
+const signInWithFacebook = async () => {
+  console.log('hola facebook')
+}
+
 </script>
 
 <template>
-  <article class="section_content section-content_register relative">
+  <article class="section_content section-content_register relative mt-32">
     <div
         @click="closed"
         class="flex cursor-pointer justify-center font-bold text-white items-center absolute w-[30px] h-[30px] rounded-[50%] border-2 border-slate-50 top-0 right-0 -mr-10"
     >
       X
     </div>
-    <h1 class="font-bold text-center text-white text-4xl font-quicksand">Regístrate</h1>
+    <el-image :src="logoCSJ" alt="logo csj" class="w-[60px] logo-style self-start"/>
+    <h1 class="font-bold text-start text-white text-lg mt-4">¡Regístrate ahora y compra más rápido! Aprovecha nuestros precios exclusivos y disfruta de grandes beneficios.</h1>
     <el-form class="mt-10 flex pb-10 flex-col w-full  gap-5">
       <div class="flex justify-between">
         <el-form-item>
@@ -90,27 +135,43 @@ const initialData = ref({
         </el-form-item>
       </div>
 
-      <div class="w-full flex justify-center items-center gap-2">
-        <button
-            @click.prevent="isCheck"
-            :class="isAcceptTerm ? 'border-[#FFDB00]' : 'border-red-500'"
-            class="w-[20px] flex justify-center items-center h-[20px] rounded-[50%] border-2  bg-[#0C172B]"
-        >
-          <font-awesome-icon v-if="isAcceptTerm" class="text-white text-[10px] font-bold" :icon="faCheck"/>
-        </button>
-        <p
-            class="text-sm"
-            :class="isAcceptTerm ? 'text-[#FFDB00]' : 'text-white'"
-        >Acepto los Términos <br> y Condiciones</p>
-      </div>
+      <el-tooltip
+          effect="dark"
+          placement="top"
+          style="border-color: #FFDB00; border-width:2px"
+      >
+        <template #content>
+          <p class="text-[#FFDB00]">
+            Al registrarse en nuestra plataforma, <br> usted acepta que los datos proporcionados <br>
+            serán utilizados únicamente como referencia al momento de realizar su pedido. <br>
+            Nos comprometemos a proteger su información personal <br> y a no compartirla con terceros sin su
+            consentimiento previo.
+          </p>
+        </template>
+        <div class="max-w-max mx-auto flex justify-center items-center gap-2">
+          <button
+              @click.prevent="isCheck"
+              :class="isAcceptTerm ? 'border-[#FFDB00]' : 'border-red-500'"
+              class="w-[20px] flex justify-center items-center h-[20px] rounded-[50%] border-2  bg-[#0C172B]"
+          >
+            <font-awesome-icon v-if="isAcceptTerm" class="text-white text-[10px] font-bold" :icon="faCheck"/>
+          </button>
+          <p
+              class="text-sm"
+              :class="isAcceptTerm ? 'text-[#FFDB00]' : 'text-white'"
+          >Acepto los Términos y Condiciones</p>
+        </div>
+      </el-tooltip>
 
-      <div class="w-full flex justify-center ">
-        <el-button
-            :loading="isLoading"
-            color="#FFDB00"
-            size="large"
-            style="border-radius:40px; height: 48px; width: 240px; margin-top: 80px" @click="">
-          Regístrate
+
+      <div class="flex items-center flex-col gap-5 btn-social-network">
+        <el-button style="width: 263px" @click="signInWithGoogle">
+          <el-image :src="logoGoogle" alt="logo google" class="w-[30px] mr-5"/>
+          <p>Iniciar sesión con Google</p>
+        </el-button>
+        <el-button style="width: 263px" @click="signInWithFacebook">
+          <font-awesome-icon :icon="faFacebook" class="text-[30px] mr-5"/>
+          <p>Continuar con Facebook</p>
         </el-button>
       </div>
 
@@ -122,14 +183,30 @@ const initialData = ref({
             @click="goToLogin"
             class="underline cursor-pointer hover:text-[#FFDB00]"
         >
-         Inicia sesión
+          Inicia sesión
         </a>
       </p>
+
+      <div class="w-full flex justify-center ">
+        <el-button
+            :loading="isLoading"
+            color="#FFDB00"
+            size="large"
+            style="border-radius:40px; height: 48px; width: 240px;" @click="">
+          Regístrate
+        </el-button>
+      </div>
 
     </el-form>
   </article>
 </template>
 
 <style>
+
+
+.el-popper.is-dark {
+  background: #303133;
+}
+
 
 </style>

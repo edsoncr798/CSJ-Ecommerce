@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import videoHome from '@/static/videos/AMAZONIA 4K CSAN JUAN.mp4'
+import SaleSeason from "~/components/home/components/saleSeason.vue";
 
 </script>
 
@@ -14,7 +15,7 @@ import videoHome from '@/static/videos/AMAZONIA 4K CSAN JUAN.mp4'
           class="w-full p-0 m-0 h-screen">
       </video>
     </section>
-
+    <sale-season/>
   </div>
 </template>
 

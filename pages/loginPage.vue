@@ -3,7 +3,7 @@ import LoginForm from "~/components/auth/components/LoginForm.vue";
 </script>
 
 <template>
-  <section class="modal-overlay ">
+  <section class="modal-overlay">
     <login-form/>
   </section>
 </template>
