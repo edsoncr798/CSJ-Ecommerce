@@ -1,7 +1,14 @@
 module.exports = {
-  extends: [
-    // Otras configuraciones...
-    'plugin:prettier/recommended',
+  root: true,
+  env: {
+    node: true,
+  },
+  "extends": [
+    "plugin:vue/vu3-essential",
+    "plugin:prettier/recommended",
+     "@vue/typescript/recommended",
   ],
-  // Configuración adicional...
+  parserOptions: {
+    ecmaVersion: 2020,
+  }
 };

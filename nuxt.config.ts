@@ -28,7 +28,7 @@ export default defineNuxtConfig({
     ],
     css: [
         '@fortawesome/fontawesome-svg-core/styles.css',
-        '@/assets/css/main.css'
+        '@/assets/CSS/style.css'
     ],
     $development: undefined,
     compatibilityDate: '2024-11-01',
