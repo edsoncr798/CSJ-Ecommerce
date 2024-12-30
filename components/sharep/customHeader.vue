@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import logoCSJ from '@/static/images/PNG/LOGOTIPO AL MARGEN.png'
 import {Search} from '@element-plus/icons-vue'
-import {faShoppingCart} from "@fortawesome/free-solid-svg-icons";
+import {faShoppingCart, faUserCircle} from "@fortawesome/free-solid-svg-icons";
 import {Avatar} from "@element-plus/icons-vue";
 
 const isLogin = ref(false);
@@ -31,7 +31,7 @@ const goToProfile = () => {
 </script>
 
 <template>
-  <header class="w-full h-[300px]">
+  <header class="bg-header w-full h-[300px]">
     <div class="w-[95%] h-full mx-auto flex justify-between  pt-10 items-start">
 
       <img @click="goToHome" :src="logoCSJ" alt="logo CSJ" class="hover:cursor-pointer w-[150px] -mt-5">
@@ -57,10 +57,15 @@ const goToProfile = () => {
       </div>
 
       <div class="flex gap-x-16">
-        <ul v-if="!isLogin" class="text-center">
-          <li @click="goToLogin" class="text-sm hover p-0 -mb-2 text-yellow-500">Iniciar sesión</li>
-          <p class="p-0 text-center text-yellow-500">o</p>
-          <li @click="goToRegister" class="text-sm -mt-2 text-yellow-500 hover">Crear cuenta</li>
+        <ul v-if="!isLogin" class="text-start rounded-lg p-[4px] flex items-center pr-4 gap-2 border-2 border-[#FFDB00]">
+          <font-awesome-icon class="text-2xl text-[#FFDB00]" :icon="faUserCircle"/>
+          <div class="relative">
+            <li @click="goToLogin" class="text-white hover:text-yellow-500 text-sm hover mb-2">
+              Iniciar sesión
+            </li>
+            <p class="text-center text-white absolute -top-[3px] -right-[21px] mr-2 ">o</p>
+            <li @click="goToRegister" class="text-white text-sm -mt-2 hover:text-yellow-500 hover">Crear cuenta</li>
+          </div>
         </ul>
 
         <div v-else class="flex justify-start">
@@ -105,7 +110,7 @@ const goToProfile = () => {
 }
 
 .input_search .el-input__wrapper {
-  background-color: #0C172B;
+  background-color: rgba(38, 42, 96, 0.7);
   border-radius: 40px;
   border-color: #FFDB00;
   box-shadow: 0 0 0 3px #FFDB00;
@@ -116,13 +121,13 @@ const goToProfile = () => {
   border-style: none;
 }
 
-.menu_profile{
+.menu_profile {
   margin-top: -15px;
-  --el-menu-bg-color:#0C172B !important;
+  --el-menu-bg-color: #0C172B !important;
   --el-menu-text-color: #FFDB00 !important;
 }
 
-.menu-items{
+.menu-items {
   --el-menu-bg-color: #0C172B !important;
   border-style: none !important;
   --el-menu-text-color: #FFDB00 !important;
@@ -131,11 +136,11 @@ const goToProfile = () => {
 }
 
 
-
 .el-menu {
   --el-menu-bg-color: #0C172B;
   border-radius: 2px !important;
   border-color: #0c172b !important;
 }
+
 
 </style>

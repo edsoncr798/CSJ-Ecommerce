@@ -2,8 +2,13 @@ body {
     font-family: Arial, Helvetica, sans-serif;
     padding: 0;
     margin: 0;
-    background: #0c172b;
+    /*background-image: url("../../static/images/JPG/BACKGROUND LINEAL BLACK CSJ.jpg");*/
+    /*background-color: #151a7b4b;*/
+    background-image: linear-gradient(to bottom, rgba(8, 77, 218, 0.6) 5%, rgba(30, 37, 166, 0.29) 95%),
+    url("../../static/images/JPG/BACKGROUND LINEAL BLACK CSJ.jpg");
     box-sizing: border-box;
+    background-size: 50%;
+    object-fit: contain;
 }
 
 .modal-overlay {
@@ -100,4 +105,3 @@ body {
     padding: 0;
     border-style: none;
 }
-
