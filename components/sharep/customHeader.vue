@@ -3,8 +3,11 @@ import logoCSJ from '@/static/images/PNG/LOGOTIPO AL MARGEN.png'
 import {Search} from '@element-plus/icons-vue'
 import {faShoppingCart, faUserCircle} from "@fortawesome/free-solid-svg-icons";
 import {Avatar} from "@element-plus/icons-vue";
+import profileStorage from "~/components/auth/profile.storage";
 
-const isLogin = ref(false);
+// const isLoggedIn = computed(() => profileStorage.getIsLoggedIn());
+
+const isLoggedIn = ref(true);
 const router = useRouter();
 
 
@@ -57,7 +60,7 @@ const goToProfile = () => {
       </div>
 
       <div class="flex gap-x-16">
-        <ul v-if="!isLogin" class="text-start rounded-lg p-[4px] flex items-center pr-4 gap-2 border-2 border-[#FFDB00]">
+        <ul v-if="!isLoggedIn" class="text-start rounded-lg p-[4px] flex items-center pr-4 gap-2 border-2 border-[#FFDB00]">
           <font-awesome-icon class="text-2xl text-[#FFDB00]" :icon="faUserCircle"/>
           <div class="relative">
             <li @click="goToLogin" class="text-white hover:text-yellow-500 text-sm hover mb-2">

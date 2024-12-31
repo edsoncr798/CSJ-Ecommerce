@@ -9,11 +9,13 @@ const state = reactive({
 
 const getters = {
     getUsers: () => state.user,
+    getIsLoggedIn: () => state.isLoggedIn,
 }
 
 
 const actions = {
     setUser: (user: IUser) => state.user = user,
+    setIsLoggedIn: (isLoggedIn: boolean) => state.isLoggedIn = isLoggedIn,
 }
 
 

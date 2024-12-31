@@ -1,18 +1,19 @@
 <script setup lang="ts">
 import loginRules from "~/components/auth/rules/loginRules";
-import {
-  FacebookAuthProvider,
-  fetchSignInMethodsForEmail,
-  GoogleAuthProvider,
-  signInWithEmailAndPassword,
-  signInWithPopup
-} from "@firebase/auth";
-import {useFirebaseAuth} from "vuefire";
 import type {ILogin} from "~/module/intarfaces";
 import logoGoogle from '@/static/images/PNG/GOOGLE LOGO COLOR.png'
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {faFacebook} from "@fortawesome/free-brands-svg-icons";
-import {ElMessage} from "element-plus";
+import {ElMessage, ElMessageBox} from "element-plus";
+import {useFirebaseAuth} from "vuefire";
+import {
+  FacebookAuthProvider,
+  fetchSignInMethodsForEmail,
+  GoogleAuthProvider,
+  linkWithCredential,
+  signInWithPopup
+} from "@firebase/auth";
+import profileStorage from "~/components/auth/profile.storage";
 
 const router = useRouter();
 const form = ref();
@@ -33,89 +34,92 @@ const goToRegister = () => {
   router.push('/registerPage');
 }
 
-const signInWithEmail = async () => {
-  try {
-    if (!auth) return;
 
-    // Intentar iniciar sesión con correo y contraseña
-    const userCredential = await signInWithEmailAndPassword(auth, model.email, model.password);
-    const user = userCredential.user;
+const startEmailAndPass = async (email: string) => {
 
-    // Inicio de sesión exitoso
-    console.log(`Bienvenido, ${user.email}`);
-    // Redirigir al usuario a la página de inicio
-    await router.push('/');
-  } catch (error) {
-    // Manejo de errores
-    if (error.code === 'auth/user-not-found') {
-      console.error('No existe una cuenta con este correo electrónico.');
-      // Sugerir al usuario que se registre
-      await router.push('/registerPage');
-    } else if (error.code === 'auth/wrong-password') {
-      console.error('Contraseña incorrecta.');
-      // Informar al usuario que la contraseña es incorrecta
-    } else {
-      console.error('Error al iniciar sesión:', error);
-      // Manejar otros posibles errores
-    }
-  }
-};
-
+}
 
 
 const signInWithGoogle = async () => {
   try {
-    if(!auth) return;
+    if (!auth) return;
     const provider = new GoogleAuthProvider();
     const result = await signInWithPopup(auth, provider);
     const user = result.user;
 
-    if (user.email) {
-      // Verifica si el correo electrónico ya está registrado
-      const signInMethods = await fetchSignInMethodsForEmail(auth, user.email);
-
-      if (signInMethods.length > 0) {
-        // El correo electrónico ya está registrado
-        console.log(`Bienvenido de nuevo, ${user.displayName}`);
-        // Redirige al usuario a la página de inicio
-
-        await router.push('/');
-        ElMessage.success('Bienvenido ' + user.displayName);
-      } else {
-        // El correo electrónico no está registrado
-        console.log('El correo electrónico no está registrado.');
-        // Sugerir al usuario que se registre
-
-        await router.push('/registerPage');
-      }
-    }
-  } catch (error) {
+    await router.push('/');
+    ElMessage.success('Bienvenido' + user.displayName);
+    profileStorage.setIsLoggedIn(true)
+  } catch (error: any) {
     // Manejo de errores
     console.error('Error al iniciar sesión:', error);
+    ElMessage.error(error.message);
+  }
+}
+
+const signInWithFacebook = async () => {
+  if (!auth) return;
+  const provider = new FacebookAuthProvider();
+  try {
+    const result = await signInWithPopup(auth, provider);
+    // El usuario ha iniciado sesión con Facebook exitosamente
+    ElMessage.success('Inicio de sesión con Facebook exitoso.');
+  } catch (error: any) {
+    switch (error.code) {
+
+      case 'auth/account-exists-with-different-credential':
+        const email = error.customData.email;
+        const pendingCredential = FacebookAuthProvider.credentialFromError(error);
+
+        // Obtener los métodos de inicio de sesión asociados al correo electrónico
+        const signInMethods = await fetchSignInMethodsForEmail(auth, email);
+
+        if (signInMethods.includes(GoogleAuthProvider.PROVIDER_ID)) {
+          // Preguntar al usuario si desea vincular las cuentas
+          try {
+            await ElMessageBox.confirm(
+                'Ya existe una cuenta con este correo electrónico asociada a Google. ¿Deseas vincular tu cuenta de Facebook con la de Google?',
+                'Vincular cuentas',
+                {
+                  confirmButtonText: 'Sí',
+                  cancelButtonText: 'No',
+                  type: 'warning',
+                }
+            );
+            if(!pendingCredential)return;
+            // El usuario confirmó que desea vincular las cuentas
+            const googleProvider = new GoogleAuthProvider();
+            googleProvider.setCustomParameters({login_hint: email});
+            const googleResult = await signInWithPopup(auth, googleProvider);
+
+            // Vincular las credenciales pendientes (Facebook) a la cuenta actual
+            await linkWithCredential(googleResult.user, pendingCredential);
+
+            ElMessage.success('Las cuentas de Google y Facebook se han vinculado correctamente.');
+          } catch (confirmationError: any) {
+            if (confirmationError !== 'cancel') {
+              // Error durante el proceso de vinculación
+              ElMessage.error('Error al vincular las cuentas: ' + confirmationError.message);
+            } else {
+              // El usuario canceló la vinculación
+              ElMessage.info('Vinculación de cuentas cancelada.');
+            }
+          }
+        } else {
+          // Manejar otros casos según sea necesario
+          ElMessage.error('Ya existe una cuenta con este correo electrónico asociada a otro proveedor.');
+        }
+
+        break;
+      default:
+        ElMessage.error('Error al iniciar sesión: ' + error.message);
+        break;
+    }
   }
 };
 
 
-
-
-
-const signInWithFacebook = async () => {
-  try {
-    const provider = new FacebookAuthProvider();
-    if(!auth) return;
-    const credential = await signInWithPopup(auth, provider);
-    console.log(credential);
-    console.log('facebook sign in');
-
-    await router.push('/');
-    ElMessage.success('Welcome to Facebook' + credential.user.email);
-  } catch (error) {
-    // Manejo de errores
-    console.error('Error al iniciar sesión:', error);
-  }
-}
-
-const closed =() => {
+const closed = () => {
   router.push('/');
 }
 </script>
@@ -156,7 +160,8 @@ const closed =() => {
         ></el-input>
       </el-form-item>
 
-      <p @click="goResetPassword" class="text-sm -mt-6 max-w-max underline cursor-pointer mx-auto text-white">¿Olvidaste la
+      <p @click="goResetPassword" class="text-sm -mt-6 max-w-max underline cursor-pointer mx-auto text-white">¿Olvidaste
+        la
         contraseña?</p>
 
       <div class="flex items-center flex-col gap-5 btn-social-network">
@@ -170,9 +175,12 @@ const closed =() => {
         </el-button>
       </div>
 
-      <p class="text-center text-sm text-white">¿Es tu primera vez? <a @click="goToRegister" class="underline hover:text-[#FFDB00] cursor-pointer">Regístrate</a> </p>
+      <p class="text-center text-sm text-white">¿Es tu primera vez? <a @click="goToRegister"
+                                                                       class="underline hover:text-[#FFDB00] cursor-pointer">Regístrate</a>
+      </p>
 
-      <el-button :loading="isLoading" color="#FFDB00" size="large" style="border-radius:40px; height: 46px" @click="signInWithEmail"> Ingresar
+      <el-button :loading="isLoading" color="#FFDB00" size="large" style="border-radius:40px; height: 46px"
+                 @click="startEmailAndPass"> Ingresar
       </el-button>
     </el-form>
   </article>

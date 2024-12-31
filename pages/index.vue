@@ -12,7 +12,7 @@ import SaleSeason from "~/components/home/components/saleSeason.vue";
           autoplay
           controls
           :src="videoHome"
-          class="w-[100%] p-0 m-0 h-screen">
+          class="w-full">
       </video>
     </section>
     <sale-season/>

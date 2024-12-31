@@ -3,7 +3,7 @@
 </script>
 
 <template>
-  <section class="w-full h-screen mt-24">
+  <section class="w-full h-screen mt-36">
     <article class="max-[80%] w-[90%] mx-auto">
 
       <div class="mx-auto w-[700px]">
