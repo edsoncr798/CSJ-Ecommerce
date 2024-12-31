@@ -5,8 +5,8 @@ import {faShoppingCart, faUserCircle} from "@fortawesome/free-solid-svg-icons";
 import {Avatar} from "@element-plus/icons-vue";
 import profileStorage from "~/components/auth/profile.storage";
 
+//isLogged
 const isLoggedIn = computed(() => profileStorage.getIsLoggedIn());
-
 
 const router = useRouter();
 
