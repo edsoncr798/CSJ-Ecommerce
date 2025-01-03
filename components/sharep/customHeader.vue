@@ -3,13 +3,15 @@ import logoCSJ from '@/static/images/PNG/LOGOTIPO AL MARGEN.png'
 import {Search} from '@element-plus/icons-vue'
 import {faShoppingCart, faUserCircle} from "@fortawesome/free-solid-svg-icons";
 import {Avatar} from "@element-plus/icons-vue";
-import profileStorage from "~/components/auth/profile.storage";
+import profileStorage from "@/components/auth/profile.storage";
+import {ElMessage} from "element-plus";
+import {signOut, getAuth} from "@firebase/auth";
+import type {IUser} from "@/module/intarfaces";
 
-//isLogged
-const isLoggedIn = computed(() => profileStorage.getIsLoggedIn());
-
+const userData = computed(() => profileStorage.getUsers())
 const router = useRouter();
 
+const auth = getAuth();
 
 const model = ref({
   textSearch: '',
@@ -28,7 +30,25 @@ const goToHome = () => {
 }
 
 const goToProfile = () => {
-  router.push('/');
+  router.push('/profilePage');
+}
+
+const close = async () => {
+  try {
+    await signOut(auth);
+    ElMessage({
+      type: 'success',
+      message: 'Sesión cerrada con éxito',
+    });
+    localStorage.removeItem('user');
+    profileStorage.setUser({} as IUser);
+    await router.push('/loginPage');
+  } catch (error: any) {
+    ElMessage({
+      type: 'error',
+      message: 'Error al cerrar sesión: ' + error.message,
+    });
+  }
 }
 
 </script>
@@ -60,7 +80,8 @@ const goToProfile = () => {
       </div>
 
       <div class="flex gap-x-16">
-        <ul v-if="!isLoggedIn" class="text-start rounded-lg p-[4px] flex items-center pr-4 gap-2 border-2 border-[#FFDB00]">
+        <ul v-if="!userData?.uid"
+            class="text-start rounded-lg p-[4px] flex items-center pr-4 gap-2 border-2 border-[#FFDB00]">
           <font-awesome-icon class="text-2xl text-[#FFDB00]" :icon="faUserCircle"/>
           <div class="relative">
             <li @click="goToLogin" class="text-white hover:text-yellow-500 text-sm hover mb-2">
@@ -75,7 +96,8 @@ const goToProfile = () => {
 
           <div class="text-white w-[30px] h-[30px] rounded-full bg-slate-500 flex justify-center items-center">
             <el-icon size="25">
-              <Avatar/>
+              <Avatar v-if="!userData?.photoURL"/>
+              <el-image v-else :src="userData?.photoURL" alt="photo"/>
             </el-icon>
           </div>
 
@@ -85,11 +107,11 @@ const goToProfile = () => {
               class="menu_profile"
           >
             <el-sub-menu index="0">
-              <template #title>Nombre</template>
-              <el-menu-item index="0-1">Perfil</el-menu-item>
+              <template #title>{{userData?.displayName}}</template>
+              <el-menu-item @click="goToProfile" index="0-1">Perfil</el-menu-item>
               <el-menu-item index="0-2">Mi cuenta</el-menu-item>
               <el-menu-item index="0-3">Mis Pedidos</el-menu-item>
-              <el-menu-item index="0-3">Cerrar sesión</el-menu-item>
+              <el-menu-item @click="close" index="0-3">Cerrar sesión</el-menu-item>
             </el-sub-menu>
           </el-menu>
         </div>
@@ -126,7 +148,7 @@ const goToProfile = () => {
 
 .menu_profile {
   margin-top: -15px;
-  --el-menu-bg-color: #0C172B !important;
+  --el-menu-bg-color: none !important;
   --el-menu-text-color: #FFDB00 !important;
 }
 
@@ -140,9 +162,10 @@ const goToProfile = () => {
 
 
 .el-menu {
-  --el-menu-bg-color: #0C172B;
+  --el-menu-bg-color: #0e3689;
+  --el-menu-text-color: #fff;
   border-radius: 2px !important;
-  border-color: #0c172b !important;
+  border-color: transparent !important;
 }
 
 

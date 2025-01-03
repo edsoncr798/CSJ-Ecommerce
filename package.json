@@ -16,7 +16,9 @@
     "@fortawesome/free-brands-svg-icons": "^6.7.2",
     "@fortawesome/free-solid-svg-icons": "^6.7.2",
     "@fortawesome/vue-fontawesome": "^3.0.8",
+    "@nuxtjs/axios": "^5.13.6",
     "@nuxtjs/tailwindcss": "^6.12.2",
+    "axios": "^1.7.9",
     "element-plus": "^2.9.1",
     "firebase": "^11.1.0",
     "nuxt": "^3.14.1592",
@@ -27,6 +29,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
+    "@types/node": "^22.10.4",
     "@typescript-eslint/eslint-plugin": "^8.18.2",
     "@typescript-eslint/parser": "^8.18.2",
     "@vue/eslint-config-typescript": "^14.2.0",
@@ -36,6 +39,7 @@
     "eslint-plugin-vue": "^9.32.0",
     "globals": "^15.14.0",
     "prettier": "3.4.2",
+    "typescript": "^5.7.2",
     "typescript-eslint": "^8.18.2"
   }
 }

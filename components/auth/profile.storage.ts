@@ -1,20 +1,20 @@
-import type {IUser} from "~/module/intarfaces";
+// import type {IUser} from "@/module/intarfaces";
 
 
 const state = reactive({
-    user: {} as IUser,
+    user: null,
     isLoggedIn: false,
 })
 
 
 const getters = {
-    getUsers: () => state.user,
+    getUsers: () => state?.user,
     getIsLoggedIn: () => state.isLoggedIn,
 }
 
 
 const actions = {
-    setUser: (user: IUser) => state.user = user,
+    setUser: (user: any) => state.user = user,
     setIsLoggedIn: (isLoggedIn: boolean) => state.isLoggedIn = isLoggedIn,
 }
 

@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import {faCheck} from "@fortawesome/free-solid-svg-icons";
-import { ElMessage} from "element-plus";
+import {ElMessage} from "element-plus";
 import logoCSJ from '@/static/images/PNG/LOGOTIPO AL MARGEN.png'
 import {useFirebaseAuth} from "vuefire";
-import logoGoogle from "~/static/images/PNG/GOOGLE LOGO COLOR.png";
+import logoGoogle from "@/static/images/PNG/GOOGLE LOGO COLOR.png";
 import {faFacebook} from "@fortawesome/free-brands-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {fetchSignInMethodsForEmail, GoogleAuthProvider, signInWithPopup} from "@firebase/auth";
+import axios from "axios";
 
 const router = useRouter();
 const isAcceptTerm = ref(false);
@@ -25,18 +26,59 @@ const isCheck = () => {
 const goToLogin = () => {
   router.push('/loginPage');
 }
+const districts = ref([]); // Variable reactiva para almacenar los distritos
+
+// Función para obtener los distritos desde la API
+const fetchDistricts = async () => {
+  const api_url = `${import.meta.env.VITE_APP_BACKEND_URL}api/distrito`
+  try {
+    const response = await axios.get(api_url);
+    districts.value = response.data;
+    console.log('distritos: ', districts.value);
+  } catch (error) {
+    console.error('Error al obtener los distritos:', error);
+  }
+};
+
 
 const initialData = ref({
   firstName: '',
   lastName: '',
-  dni: 0,
-  numberPhone: +51,
+  dni: '',
+  numberPhone: '',
   address: '',
-  reference: '',
+  district: '',
   email: '',
   password: '',
   confirmPassword: ''
 })
+
+const saveInitialData = async () => {
+  if (!isAcceptTerm) {
+    ElMessage.warning('Debes acertar los terminos y condiciones')
+    return;
+  }
+
+  if (initialData.value.password != initialData.value.confirmPassword) {
+    ElMessage.error('Las contraseñas no coincides')
+  }
+
+  isLoading.value = true;
+
+  const clientData = {
+    p_Prefijo: "", // Puedes ajustar este valor según corresponda
+    p_Nombre: initialData.value.firstName,
+    p_ApellidoPaterno: initialData.value.lastName, // Asumiendo que 'lastName' es el apellido paterno
+    p_ApellidoMaterno: "", // Agrega un campo en el formulario si es necesario
+    p_PrimerNombre: "",
+    p_Email: initialData.value.email,
+    p_DocIdentidad: initialData.value.dni.toString(),
+    p_Direccion1: initialData.value.address,
+    p_Distrito1: "", // Agrega un campo en el formulario si es necesario
+    p_TelefonoGeneral: initialData.value.numberPhone
+  };
+
+}
 
 
 const signInWithGoogle = async () => {
@@ -75,6 +117,11 @@ const signInWithFacebook = async () => {
   console.log('hola facebook')
 }
 
+
+onMounted(() => {
+  fetchDistricts(); // Obtener los distritos al montar el componente
+});
+
 </script>
 
 <template>
@@ -86,7 +133,8 @@ const signInWithFacebook = async () => {
       X
     </div>
     <el-image :src="logoCSJ" alt="logo csj" class="w-[60px] logo-style self-start"/>
-    <h1 class="font-bold text-start text-white text-lg mt-4">¡Regístrate ahora y compra más rápido! Aprovecha nuestros precios exclusivos y disfruta de grandes beneficios.</h1>
+    <h1 class="font-bold text-start text-white text-lg mt-4">¡Regístrate ahora y compra más rápido! Aprovecha nuestros
+      precios exclusivos y disfruta de grandes beneficios.</h1>
     <el-form class="mt-10 flex pb-10 flex-col w-full  gap-5">
       <div class="flex justify-between">
         <el-form-item>
@@ -113,10 +161,14 @@ const signInWithFacebook = async () => {
           <el-input class="el_input-design" clearable v-model="initialData.address" type="text"
                     style="width: 260px; height: 42px" placeholder="Dirección"/>
         </el-form-item>
-        <el-form-item>
-          <el-input class="el_input-design" clearable v-model="initialData.reference" type="text"
-                    style="width: 260px; height: 42px" placeholder="Referencia"/>
+        <el-form-item class="el_input-design" label="Distrito" prop="region">
+          <el-select v-model="initialData.district" placeholder="Activity zone">
+
+          </el-select>
         </el-form-item>
+      </div>
+      <div>
+
       </div>
       <div class="flex justify-between">
         <el-form-item>
@@ -180,7 +232,7 @@ const signInWithFacebook = async () => {
       >
         ¿Ya eres miembro?
         <a
-            @click="goToLogin"
+            @click="saveInitialData"
             class="underline cursor-pointer hover:text-[#FFDB00]"
         >
           Inicia sesión

@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import loginRules from "~/components/auth/rules/loginRules";
-import type {ILogin} from "~/module/intarfaces";
+import loginRules from "@/components/auth/rules/loginRules";
 import logoGoogle from '@/static/images/PNG/GOOGLE LOGO COLOR.png'
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {faFacebook} from "@fortawesome/free-brands-svg-icons";
@@ -13,7 +12,9 @@ import {
   linkWithCredential,
   signInWithPopup
 } from "@firebase/auth";
-import profileStorage from "~/components/auth/profile.storage";
+import profileStorage from "@/components/auth/profile.storage";
+import type {ILogin} from "@/module/intarfaces";
+import setLocalstorageAuth from "@/components/auth/actions/setLocalstorageAuth";
 
 const router = useRouter();
 const form = ref();
@@ -49,7 +50,9 @@ const signInWithGoogle = async () => {
 
     await router.push('/');
     ElMessage.success('Bienvenido' + user.displayName);
-    profileStorage.setIsLoggedIn(true)
+    console.log(user);
+    profileStorage.setUser(user);
+    setLocalstorageAuth(user);
   } catch (error: any) {
     // Manejo de errores
     console.error('Error al iniciar sesión:', error);
