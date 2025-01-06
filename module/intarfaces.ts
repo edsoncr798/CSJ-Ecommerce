@@ -8,13 +8,19 @@ export interface ILogin{
 export interface IUser {
     uid: string;
     first_name: string;
-    paternal_surname: string;
-    maternal_surname: string;
+    last_name: string;
     document_number: string;
     phone_number: string;
     address: string;
-    district: string;
+    district: IDistrict | null;
     email: string;
-    password: string;
-    confirm_password: string;
+    password?: string;
+    confirm_password?: string;
+}
+
+export enum IDistrict {
+  district1 = "IQUITOS",
+  district2 = "BELEN",
+  district3 = "SAN JUAN",
+  district4 = "PUNCHANA"
 }

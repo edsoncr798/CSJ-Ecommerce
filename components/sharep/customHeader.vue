@@ -107,7 +107,7 @@ const close = async () => {
               class="menu_profile"
           >
             <el-sub-menu index="0">
-              <template #title>{{userData?.displayName}}</template>
+              <template #title>{{userData.first_name || userData.displayName}}</template>
               <el-menu-item @click="goToProfile" index="0-1">Perfil</el-menu-item>
               <el-menu-item index="0-2">Mi cuenta</el-menu-item>
               <el-menu-item index="0-3">Mis Pedidos</el-menu-item>

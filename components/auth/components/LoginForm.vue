@@ -15,11 +15,13 @@ import {
 import profileStorage from "@/components/auth/profile.storage";
 import type {ILogin} from "@/module/intarfaces";
 import setLocalstorageAuth from "@/components/auth/actions/setLocalstorageAuth";
+import signInWithEmailAndPass from "@/components/auth/actions/auth_login";
 
 const router = useRouter();
 const form = ref();
 const isLoading = ref(false);
 const auth = useFirebaseAuth();
+const userName = computed(() => profileStorage.getUsers()?.first_name);
 
 
 const model = reactive<ILogin>({
@@ -36,8 +38,22 @@ const goToRegister = () => {
 }
 
 
-const startEmailAndPass = async (email: string) => {
-
+const startEmailAndPass = async () => {
+    form.value.validate(async (valid: boolean) =>{
+    if(!valid){
+      ElMessage.warning('Por favor, rellenar los campos correctamente');
+      return;
+    }
+    isLoading.value = true;
+    const status = await signInWithEmailAndPass(model)
+    isLoading.value = false;
+    if(!status){
+      ElMessage.warning('Email o contraseña incorrecta');
+      return;
+    }
+    await router.push('/');
+    ElMessage.success('Bienvenido ' + userName.value);
+  })
 }
 
 
@@ -159,7 +175,7 @@ const closed = () => {
             show-password
             size="large"
             type="password"
-            @keyup.enter=""
+            @keyup.enter="startEmailAndPass"
         ></el-input>
       </el-form-item>
 

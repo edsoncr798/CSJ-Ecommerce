@@ -1,27 +1,43 @@
-import type {ILogin} from "~/module/intarfaces";
+import {type ILogin, type IUser} from "@/module/intarfaces";
 import {
-    FacebookAuthProvider,
-    fetchSignInMethodsForEmail,
-    GoogleAuthProvider, linkWithCredential,
+    getAuth,
     signInWithEmailAndPassword,
-    signInWithPopup
 } from "@firebase/auth";
-import {useFirebaseAuth} from "vuefire";
 import {ElMessage} from "element-plus";
-import setLocalstorageAuth from "~/components/auth/actions/setLocalstorageAuth";
+import setLocalstorageAuth from "@/components/auth/actions/setLocalstorageAuth";
+import {collection, doc, getDoc, getFirestore, setDoc} from "@firebase/firestore";
 
-const auth = useFirebaseAuth();
 
-export async function signInWithEmailAndPass(model: ILogin) {
+
+export default async function signInWithEmailAndPass(model: ILogin) {
+
     try {
-        if (!auth) return;
+        const auth = getAuth();
         // Intentar iniciar sesión con correo y contraseña
-        const userCredential = await signInWithEmailAndPassword(auth, model.email, model.password);
-        const user = userCredential.user;
+        const {email, password} = model;
+        const response = await signInWithEmailAndPassword(auth, email, password);
+        // console.log("response: ", response);
+        const db = getFirestore();
+        const usersRef = collection(db, 'userProfile');
+        const userDoc = doc(usersRef, response.user.uid);
+        const userDocSnap = await getDoc(userDoc);
 
-        // Inicio de sesión exitoso
-        console.log(`Bienvenido, ${user.email}`);
+        let user = userDocSnap.data() as IUser;
+        if (!userDocSnap.exists()) {
+            user = {
+                uid: response.user.uid,
+                email: '',
+                first_name: '',
+                last_name: '',
+                phone_number: '',
+                address: '',
+                document_number: '',
+                district: null,
+            };
+            await setDoc(userDoc, user);
+        }
         setLocalstorageAuth(user);
+        return user;
     } catch (error: any) {
         // Manejo de errores
         console.log(error);
@@ -36,5 +52,6 @@ export async function signInWithEmailAndPass(model: ILogin) {
                 ElMessage.error('Error al iniciar sesión');
                 break;
         }
+        return false
     }
 }

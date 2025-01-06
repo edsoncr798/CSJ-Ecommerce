@@ -2,6 +2,9 @@
 import path from "path";
 
 export default defineNuxtConfig({
+    $meta: undefined,
+    $test: undefined,
+    $production: undefined,
     $env: undefined,
     alias: {
         '@': path.resolve(__dirname),
@@ -42,5 +45,10 @@ export default defineNuxtConfig({
             appId: "1:559809427977:web:c5a3d8a309a441478496d8",
             measurementId: "G-RR8SQ1KC52"
         }
-    }
+    },
+    // nitro:{
+    //     routeRules:{
+    //         '/api/**': {proxy: { to: 'https://csjmarket.comsanjuan.com:4443/api' }}
+    //     },
+    // }
 });
