@@ -198,8 +198,8 @@ const closed = () => {
                                                                        class="underline hover:text-[#FFDB00] cursor-pointer">Regístrate</a>
       </p>
 
-      <el-button :loading="isLoading" color="#FFDB00" size="large" style="border-radius:40px; height: 46px"
-                 @click="startEmailAndPass"> Ingresar
+      <el-button :loading="isLoading" color="#FFDB00" size="large" style="border-radius:40px; height: 46px; font-size: 20px;"
+                 @click="startEmailAndPass"> Iniciar sesión
       </el-button>
     </el-form>
   </article>

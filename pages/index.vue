@@ -10,6 +10,8 @@ import SaleSeason from "@/components/home/components/saleSeason.vue";
       <video
           type="video/mp4"
           autoplay
+          playsinline
+          muted
           loop
           controls
           :src="videoHome"

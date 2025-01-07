@@ -17,6 +17,10 @@ const isLoading = ref(false);
 const auth = useFirebaseAuth();
 const provider = new GoogleAuthProvider();
 const form = ref();
+const hasUppercase = ref(true);
+const hasEightDigits = ref(true);
+
+
 const closed = () => {
   router.push('/loginPage');
 }
@@ -188,7 +192,11 @@ const signInWithFacebook = async () => {
                     style="width: 260px; height: 42px" placeholder="Crear contraseña"/>
         </el-form-item>
       </div>
-      <div class="flex justify-end -mt-6">
+      <div class="flex justify-end relative mt-5">
+        <ul class="absolute right-0 top-0 -mt-10">
+          <li class="text-[12px]"> <font-awesome-icon :icon=" hasUppercase ? faCheck: 'x'"/> Debe contener al menos una letra mayuscula</li>
+          <li class="text-[12px]"><font-awesome-icon :icon=" hasEightDigits ? faCheck: 'x'"/> Debe tener al menos 8 caracteres</li>
+        </ul>
         <el-form-item prop="confirm_password">
           <el-input class="el_input-design" show-password v-model="initialData.confirm_password" type="password"
                     style="width: 260px; height: 42px" placeholder="Confirmar contraseña"/>

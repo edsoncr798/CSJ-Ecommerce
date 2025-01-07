@@ -99,10 +99,11 @@ body {
     background-color: #0C172B;
     border-radius: 40px;
     box-shadow: 0 0 0 3px #FFDB00;
-    color: #FFDB00;
 }
 
 .el_input-design .el-input__wrapper .el-input__inner {
     padding: 0;
     border-style: none;
+    color: #fff;
+    font-size: 1rem;
 }
