@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import logoCSJ from '@/static/images/PNG/LOGOTIPO AL MARGEN.png'
+import cart from '@/static/images/PNG/carrito 3.png'
 import {Search} from '@element-plus/icons-vue'
-import {faShoppingCart, faUserCircle} from "@fortawesome/free-solid-svg-icons";
+import { faUserCircle } from "@fortawesome/free-solid-svg-icons";
 import {Avatar} from "@element-plus/icons-vue";
 import profileStorage from "@/components/auth/profile.storage";
 import {ElMessage} from "element-plus";
@@ -51,30 +52,42 @@ const close = async () => {
   }
 }
 
+
+window.addEventListener('scroll', () => {
+  const header = document.getElementById('mainHeader');
+  if (header) {
+    if (window.scrollY > 50) {
+      header.classList.add('scrolled');
+    } else {
+      header.classList.remove('scrolled');
+    }
+  }
+});
+
 </script>
 
 <template>
-  <header class="bg-header w-full h-[300px]">
-    <div class="w-[95%] h-full mx-auto flex justify-between  pt-10 items-start">
+  <header id="mainHeader" class="bg-header w-full h-[150px] sticky top-0 z-50 header-style">
+    <div class="w-[95%] h-full mx-auto flex justify-between items-center">
 
-      <img @click="goToHome" :src="logoCSJ" alt="logo CSJ" class="hover:cursor-pointer w-[150px] -mt-5">
+      <img @click="goToHome" :src="logoCSJ" alt="logo CSJ" class="hover:cursor-pointer w-[100px] -mt-3">
 
-      <div class="h-[80%] flex flex-col justify-between">
+      <div>
         <el-input
             size="large"
-            style="width: 600px; margin: 0 auto"
+            style="width: 600px; margin: 0 auto;"
             class="input_search"
             v-model="model.textSearch"
             :suffix-icon="Search"
             placeholder="Buscar producto..."
         />
-        <div>
+        <div class="absolute bottom-0 left-1/2 transform -translate-x-1/2  w-[1000px] min-w-[700px]">
           <ul class="flex text-white justify-between items-center">
-            <li class="hover">Inicio</li>
-            <li class="hover">Acerca de</li>
-            <li class="hover">Productos</li>
-            <li class="hover">Lineas</li>
-            <li class="hover">Contacto</li>
+            <li @click="(() =>(router.push('/')))" class="hover:text-[#FFDB00] hover:scale-125 cursor-pointer transition duration-500 ease-in-out">Inicio</li>
+            <li class="hover:text-[#FFDB00] hover:scale-125 cursor-pointer transition duration-500 ease-in-out">Acerca de</li>
+            <li @click="(() =>(router.push('productsPage')))" class="hover:text-[#FFDB00] hover:scale-125 cursor-pointer transition duration-500 ease-in-out">Productos</li>
+            <li class="hover:text-[#FFDB00] hover:scale-125 cursor-pointer transition duration-500 ease-in-out">Lineas</li>
+            <li class="hover:text-[#FFDB00] hover:scale-125 cursor-pointer transition duration-500 ease-in-out">Contacto</li>
           </ul>
         </div>
       </div>
@@ -92,14 +105,14 @@ const close = async () => {
           </div>
         </ul>
 
-        <div v-else class="flex justify-start">
+        <div v-else class="flex items-center">
 
-          <div class="text-white w-[30px] h-[30px] rounded-full bg-slate-500 flex justify-center items-center">
+          <div v-if="!userData?.photoURL" class="text-white w-[30px] h-[30px] rounded-full bg-slate-500 flex justify-center items-center">
             <el-icon size="25">
-              <Avatar v-if="!userData?.photoURL"/>
-              <el-image v-else :src="userData?.photoURL" alt="photo"/>
+              <Avatar/>
             </el-icon>
           </div>
+          <el-image v-else class="rounded-[100%] w-[30px] h-[30px]" :src="userData?.photoURL" alt="photo"/>
 
           <el-menu
               mode="horizontal"
@@ -107,7 +120,11 @@ const close = async () => {
               class="menu_profile"
           >
             <el-sub-menu index="0">
-              <template #title>{{userData.first_name || userData.displayName}}</template>
+              <template  #title>
+                <p class="whitespace-nowrap overflow-hidden text-ellipsis w-[90px]">
+                  {{userData.first_name || userData.displayName}}
+                </p>
+              </template>
               <el-menu-item @click="goToProfile" index="0-1">Perfil</el-menu-item>
               <el-menu-item index="0-2">Mi cuenta</el-menu-item>
               <el-menu-item index="0-3">Mis Pedidos</el-menu-item>
@@ -116,19 +133,23 @@ const close = async () => {
           </el-menu>
         </div>
 
-        <font-awesome-icon
-            class="hover:scale-125 cursor-pointer text-[#FFDB00] transition duration-500 ease-in-out"
-            size="2xl"
-            :icon="faShoppingCart"
-        />
+        <div>
+          <el-badge class="" :value="0">
+            <el-image class="w-[40px] cursor-pointer hover:scale-105 transition duration-500 ease-in-out " :src="cart" alt="cart img"/>
+          </el-badge>
+          <p class="-mt-2 text-sm text-white">S/ 0.00</p>
+        </div>
       </div>
-
-
     </div>
   </header>
 </template>
 
 <style>
+
+.scrolled{
+  background-color: rgba(8, 77, 218, 0.93);
+  transition: background-color 0.5s ease;
+}
 
 .hover {
   cursor: pointer;
@@ -144,6 +165,7 @@ const close = async () => {
 .input_search .el-input__wrapper .el-input__inner {
   padding: 0;
   border-style: none;
+  color: white;
 }
 
 .menu_profile {

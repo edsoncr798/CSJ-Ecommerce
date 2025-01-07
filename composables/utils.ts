@@ -6,3 +6,15 @@ export const onlyNumber = (event: KeyboardEvent) => {
     event.preventDefault();
   }
 };
+
+
+// Función para cortar la cadena hasta el guion
+export const obtenerDescripcion = (codigoDescripcion: string): string => {
+  const partes = codigoDescripcion.split('-');
+  return partes.length > 1 ? partes[1].trim() : codigoDescripcion;
+};
+
+// Función para formatear el precio con dos decimales
+export const formatearPrecio = (precio: number): string => {
+  return precio.toFixed(2);
+};
