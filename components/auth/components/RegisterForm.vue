@@ -170,13 +170,14 @@ const signInWithFacebook = async () => {
           <el-input class="el_input-design" clearable v-model="initialData.last_name" type="text"
                     style="width: 260px; height: 42px" placeholder="Apellido"/>
         </el-form-item>
-      </div>
-      <div class="flex justify-between">
         <el-form-item prop="document_number">
           <el-input class="el_input-design" maxlength="8" clearable v-model.number="initialData.document_number"
                     type="text"
                     style="width: 260px; height: 42px" placeholder="DNI"/>
         </el-form-item>
+      </div>
+      <div class="flex justify-between">
+
         <el-form-item prop="phone_number">
           <el-input class="el_input-design" maxlength="9" clearable v-model.number="initialData.phone_number"
                     type="text"
@@ -296,7 +297,6 @@ const signInWithFacebook = async () => {
   background-color: #0C172B;
   border-radius: 40px;
   box-shadow: 0 0 0 3px #FFDB00;
-  width: 260px;
   height: 42px;
 }
 
