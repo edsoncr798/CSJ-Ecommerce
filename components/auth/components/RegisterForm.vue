@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {faCheck} from "@fortawesome/free-solid-svg-icons";
+import {faCheck, faXmark} from "@fortawesome/free-solid-svg-icons";
 import {ElMessage} from "element-plus";
 import logoCSJ from '@/static/images/PNG/LOGOTIPO AL MARGEN.png'
 import {useFirebaseAuth} from "vuefire";
@@ -17,9 +17,21 @@ const isLoading = ref(false);
 const auth = useFirebaseAuth();
 const provider = new GoogleAuthProvider();
 const form = ref();
-const hasUppercase = ref(true);
-const hasEightDigits = ref(true);
+const passwordValidations = reactive([] as {
+  message: string;
+  valid: boolean;
+}[]);
 
+const validatePassword = () => {
+  const password = initialData.value.password;
+  if(!password)return;
+  const validations = [
+    {message: 'Debe contener al menos una letra mayúscula.', valid: /[A-Z]/.test(password)},
+    {message: 'Debe contener al menos un número.', valid: /\d/.test(password)},
+    {message: 'Debe tener al menos 8 caracteres.', valid: password.length >= 8}
+  ];
+  passwordValidations.splice(0, passwordValidations.length, ...validations);
+}
 
 const closed = () => {
   router.push('/loginPage');
@@ -60,6 +72,7 @@ const initialData = ref({
   confirm_password: '',
 } as IUser);
 
+
 const saveInitialData = async () => {
   form.value.validate(async (valid: boolean) => {
     if (!valid) {
@@ -67,14 +80,14 @@ const saveInitialData = async () => {
       return;
     }
     if (!isAcceptTerm) {
-    ElMessage.warning('Debes acertar los terminos y condiciones')
-    return;
-  }
+      ElMessage.warning('Debes acertar los terminos y condiciones')
+      return;
+    }
 
-  if (initialData.value.password != initialData.value.confirm_password) {
-    ElMessage.error('Las contraseñas no coincides')
-    return;
-  }
+    if (initialData.value.password != initialData.value.confirm_password) {
+      ElMessage.error('Las contraseñas no coincides')
+      return;
+    }
     isLoading.value = true;
     const status = await registerUser(initialData.value);
     isLoading.value = false;
@@ -160,11 +173,13 @@ const signInWithFacebook = async () => {
       </div>
       <div class="flex justify-between">
         <el-form-item prop="document_number">
-          <el-input class="el_input-design" maxlength="8" clearable v-model.number="initialData.document_number" type="text"
+          <el-input class="el_input-design" maxlength="8" clearable v-model.number="initialData.document_number"
+                    type="text"
                     style="width: 260px; height: 42px" placeholder="DNI"/>
         </el-form-item>
         <el-form-item prop="phone_number">
-          <el-input class="el_input-design" maxlength="9" clearable v-model.number="initialData.phone_number" type="text"
+          <el-input class="el_input-design" maxlength="9" clearable v-model.number="initialData.phone_number"
+                    type="text"
                     style="width: 260px; height: 42px" placeholder="Celular"/>
         </el-form-item>
       </div>
@@ -189,14 +204,20 @@ const signInWithFacebook = async () => {
         </el-form-item>
         <el-form-item prop="password">
           <el-input class="el_input-design" show-password v-model="initialData.password" type="password"
-                    style="width: 260px; height: 42px" placeholder="Crear contraseña"/>
+                    style="width: 260px; height: 42px" placeholder="Crear contraseña" @input="validatePassword"/>
         </el-form-item>
       </div>
-      <div class="flex justify-end relative mt-5">
-        <ul class="absolute right-0 top-0 -mt-10">
-          <li class="text-[12px]"> <font-awesome-icon :icon=" hasUppercase ? faCheck: 'x'"/> Debe contener al menos una letra mayuscula</li>
-          <li class="text-[12px]"><font-awesome-icon :icon=" hasEightDigits ? faCheck: 'x'"/> Debe tener al menos 8 caracteres</li>
-        </ul>
+      <div class="flex justify-end relative mt-6">
+        <div class="absolute right-0 top-0 -mt-14">
+          <p
+              v-if="passwordValidations.length > 0"
+              v-for="(validation, i) in passwordValidations"
+              :key="i"
+              class="text-[12px]">
+            <font-awesome-icon class="text-sm px-[2px]" :style="{color: validation.valid ? 'green' : 'red'}" :icon=" validation.valid ? faCheck: faXmark"/>
+            <span :style="{color: validation.valid ? 'green' : 'red'}">{{validation.message}}</span>
+          </p>
+        </div>
         <el-form-item prop="confirm_password">
           <el-input class="el_input-design" show-password v-model="initialData.confirm_password" type="password"
                     style="width: 260px; height: 42px" placeholder="Confirmar contraseña"/>

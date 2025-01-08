@@ -75,18 +75,6 @@ const registerRules = {
       trigger: trigger,
     },
   ],
-  password: [
-    {
-      required: true,
-      message: 'Por favor ingrese su contraseña',
-      trigger: trigger,
-    },
-    {
-      min: 6,
-      message: 'La contraseña debe tener al menos 6 caracteres',
-      trigger: trigger,
-    },
-  ],
   confirm_password:[
     {
       required: true,

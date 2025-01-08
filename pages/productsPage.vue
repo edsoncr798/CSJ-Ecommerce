@@ -3,7 +3,7 @@
 </script>
 
 <template>
-<section class="w-full bg-white">
+<section class="w-full">
   <products-content/>
 </section>
 </template>

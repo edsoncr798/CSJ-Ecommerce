@@ -112,7 +112,7 @@ window.addEventListener('scroll', () => {
               <Avatar/>
             </el-icon>
           </div>
-          <el-image v-else class="rounded-[100%] w-[30px] h-[30px]" :src="userData?.photoURL" alt="photo"/>
+          <el-image v-else class="rounded-[100%] w-[30px] h-[30px]" :src="userData.photoURL" alt="photo"/>
 
           <el-menu
               mode="horizontal"
@@ -169,7 +169,6 @@ window.addEventListener('scroll', () => {
 }
 
 .menu_profile {
-  margin-top: -15px;
   --el-menu-bg-color: none !important;
   --el-menu-text-color: #FFDB00 !important;
 }
