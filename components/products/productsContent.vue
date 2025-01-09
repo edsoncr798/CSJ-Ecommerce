@@ -6,8 +6,9 @@ import ProductCartSkeleton from "@/components/skeleton/productCart-skeleton.vue"
 const isLoading = ref(false);
 
 const productsData = ref({});
+
 const fetchProducts = async () => {
-  const api_url = 'https://0931-181-176-22-66.ngrok-free.app/api/products';
+  const api_url = 'https://f15e-45-5-58-10.ngrok-free.app/api/products';
   const response = await fetch(api_url, {headers: {'ngrok-skip-browser-warning': 'true'}});
   if (!response.ok) {
     throw new Error(`HTTP error! status: ${response.status}`);
@@ -22,7 +23,7 @@ const fetchProducts = async () => {
 
 
 // const fetchProducts = async () => {
-//   const api_url = 'https://0931-181-176-22-66.ngrok-free.app/api/products';
+//   const api_url = 'http://localhost:4000/api/products';
 //   const response = await fetch(api_url);
 //   if (!response.ok) {
 //       throw new Error(`HTTP error! status: ${response.status}`);
