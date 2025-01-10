@@ -4,7 +4,6 @@ import ProductCart from "@/components/products/components/productCart.vue";
 import ProductCartSkeleton from "@/components/skeleton/productCart-skeleton.vue";
 
 const isLoading = ref(false);
-
 const productsData = ref({});
 
 const fetchProducts = async () => {

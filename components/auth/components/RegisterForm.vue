@@ -7,7 +7,7 @@ import logoGoogle from "@/static/images/PNG/GOOGLE LOGO COLOR.png";
 import {faFacebook} from "@fortawesome/free-brands-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {fetchSignInMethodsForEmail, GoogleAuthProvider, signInWithPopup} from "@firebase/auth";
-import {IDistrict, type IUser} from "@/module/intarfaces";
+import {IDistrict, IGender, type IUser} from "@/module/intarfaces";
 import registerRules from "@/components/auth/rules/registerRules";
 import registerUser from "@/components/auth/actions/registerUser";
 
@@ -59,6 +59,7 @@ const goToLogin = () => {
 // }
 
 const districts = ref<IDistrict[]>([IDistrict.district1, IDistrict.district2, IDistrict.district3, IDistrict.district4]);
+const genders = ref<IGender[]>([IGender.male, IGender.female]);
 
 const initialData = ref({
   first_name: '',
@@ -143,80 +144,95 @@ const signInWithFacebook = async () => {
 //   fetchDistricts();
 // });
 
+const goToPolicy = () => {
+  router.push('https://publuu.com/flip-book/767042/1701495');
+}
+
 </script>
 
 <template>
-  <article  class="section_content section-content_register overflow-y-auto h-[calc(110vh-200px)]">
+  <article class="section_content section-content_register relative scroll-style overflow-y-auto h-[calc(110vh-100px)]">
 
+    <div
+        @click="closed"
+        class="flex cursor-pointer justify-center font-bold text-white items-center absolute top-4 right-2 w-[30px] h-[30px] rounded-[50%] border-2 border-slate-50"
+    >
+      X
+    </div>
 
-    <el-image :src="logoCSJ" alt="logo csj" style="width:100px"/>
+    <div class="mt-10 self-start">
+      <el-image :src="logoCSJ" alt="logo csj" class="w-[70px]"/>
+    </div>
     <h1 class="font-bold text-start text-white text-lg mt-4">¡Regístrate ahora y compra más rápido! Aprovecha nuestros
       precios exclusivos y disfruta de grandes beneficios.</h1>
     <el-form
         :model="initialData"
         ref="form"
         :rules="registerRules"
-        class="mt-10 flex pb-10 flex-col w-full  gap-5"
+        class="flex flex-col w-full mt-5  gap-5"
     >
-      <div class="flex justify-around">
+      <div class="flex justify-between">
         <el-form-item prop="first_name">
-          <el-input class="el_input-design" clearable v-model="initialData.first_name" type="text"
-                    placeholder="Nombre"/>
+          <el-input
+              style="width: 200px"
+              class="el_input-design"
+              clearable v-model="initialData.first_name"
+              type="text"
+              placeholder="Nombre"/>
         </el-form-item>
         <el-form-item prop="last_name">
-          <el-input class="el_input-design" clearable v-model="initialData.last_name" type="text"
+          <el-input class="el_input-design" style="width: 200px" clearable v-model="initialData.last_name" type="text"
                     placeholder="Apellido"/>
         </el-form-item>
         <el-form-item prop="document_number">
-          <el-input class="el_input-design" maxlength="8" clearable v-model.number="initialData.document_number"
+          <el-input class="el_input-design" style="width: 200px" maxlength="8" clearable v-model.number="initialData.document_number"
                     type="text"
                     placeholder="DNI"/>
         </el-form-item>
       </div>
-      <div class="flex justify-around">
+      <div class="flex justify-center gap-9">
 
         <el-form-item prop="phone_number">
-          <el-input class="el_input-design" maxlength="9" clearable v-model.number="initialData.phone_number"
+          <el-input class="input-login-2" style="width: 200px" maxlength="9" clearable v-model.number="initialData.phone_number"
                     type="text"
                     placeholder="Celular"/>
         </el-form-item>
         <el-form-item prop="address">
-          <el-input class="el_input-design" clearable v-model="initialData.address" type="text"
+          <el-input class="input-login-2" style="width: 200px" clearable v-model="initialData.address" type="text"
                     placeholder="Dirección"/>
         </el-form-item>
+      </div>
+      <div class="flex justify-between">
         <el-date-picker
+            style="width: 200px;"
             v-model="initialData.birthday"
             type="dates"
             placeholder="Fecha de nacimiento"
         />
-      </div>
-      <div class="flex justify-around">
-        <el-form-item prop="address">
-          <el-input class="el_input-design" clearable v-model="initialData.address" type="text"
-                    placeholder="Dirección"/>
-        </el-form-item>
         <el-form-item prop="district">
-          <el-input class="el_input-design" clearable v-model="initialData.address" type="text"
-                    placeholder="Dirección"/>
-        </el-form-item>
-        <el-form-item prop="district">
-          <el-select class="" style="width: 220px" v-model="initialData.district"
+          <el-select class="" style="width: 200px;" v-model="initialData.district"
                      placeholder="Seleccione su distrito">
             <el-option v-for="item in districts" :key="item" :label="item" :value="item"/>
           </el-select>
         </el-form-item>
+        <el-form-item prop="gender">
+          <el-select class="" style="width: 200px;" v-model="initialData.gender"
+                     placeholder="Seleccione su sexo">
+            <el-option v-for="item in genders" :key="item" :label="item" :value="item"/>
+          </el-select>
+        </el-form-item>
       </div>
-      <div class="flex justify-around relative">
+      <div class="flex justify-between relative">
         <el-form-item prop="email">
-          <el-input class="el_input-design" clearable v-model="initialData.email" type="text"
+          <el-input class="input-login-2" style="width: 200px" clearable v-model="initialData.email" type="text"
                     placeholder="Email"/>
         </el-form-item>
         <div>
           <el-form-item prop="password">
-            <el-input class="el_input-design" show-password v-model="initialData.password" type="password"
+            <el-input class="input-login-2" style="width: 200px" show-password v-model="initialData.password" type="password"
                       placeholder="Crear contraseña" @input="validatePassword"/>
           </el-form-item>
-          <div class="absolute -top-48 left-1/2 transform -translate-x-1/2">
+          <div class="absolute bottom-0 bg-white rounded-md backdrop-blur -mb-12 left-1/2 transform -translate-x-1/2">
             <p
                 v-for="(validation, i) in passwordValidations"
                 :key="i"
@@ -230,38 +246,40 @@ const signInWithFacebook = async () => {
           </div>
         </div>
         <el-form-item prop="confirm_password">
-          <el-input class="el_input-design" show-password v-model="initialData.confirm_password" type="password"
+          <el-input class="input-login-2" style="width: 200px" show-password v-model="initialData.confirm_password" type="password"
                     placeholder="Confirmar contraseña"/>
         </el-form-item>
       </div>
 
-      <el-tooltip
-          effect="dark"
-          placement="top"
-          style="border-color: #FFDB00; border-width:2px"
-      >
-        <template #content>
-          <p class="text-[#FFDB00]">
-            Al registrarse en nuestra plataforma, <br> usted acepta que los datos proporcionados <br>
-            serán utilizados únicamente como referencia al momento de realizar su pedido. <br>
-            Nos comprometemos a proteger su información personal <br> y a no compartirla con terceros sin su
-            consentimiento previo.
-          </p>
-        </template>
-        <div class="max-w-max mx-auto flex justify-center items-center gap-2">
+<!--      <el-tooltip-->
+<!--          effect="dark"-->
+<!--          placement="top"-->
+<!--          style="border-color: #FFDB00; border-width:2px"-->
+<!--      >-->
+<!--        <template #content>-->
+<!--          <p class="text-[#FFDB00]">-->
+<!--            Al registrarse en nuestra plataforma, <br> usted acepta que los datos proporcionados <br>-->
+<!--            serán utilizados únicamente como referencia al momento de realizar su pedido. <br>-->
+<!--            Nos comprometemos a proteger su información personal <br> y a no compartirla con terceros sin su-->
+<!--            consentimiento previo.-->
+<!--          </p>-->
+<!--        </template>-->
+        <div class="max-w-max mx-auto mt-10 flex justify-center items-center gap-2">
           <button
               @click.prevent="isCheck"
-              :class="isAcceptTerm ? 'border-[#FFDB00]' : 'border-red-500'"
+              :class="isAcceptTerm ? 'border-[#FFDB00]' : 'border-white'"
               class="w-[20px] flex justify-center items-center h-[20px] rounded-[50%] border-2  bg-[#0C172B]"
           >
             <font-awesome-icon v-if="isAcceptTerm" class="text-white text-[10px] font-bold" :icon="faCheck"/>
           </button>
-          <p
-              class="text-sm"
+          <a
+              href="https://publuu.com/flip-book/767042/1701495"
+              target="_blank"
+              class="text-sm cursor-pointer"
               :class="isAcceptTerm ? 'text-[#FFDB00]' : 'text-white'"
-          >Acepto los Términos y Condiciones</p>
+          >Acepto los Términos y Condiciones</a>
         </div>
-      </el-tooltip>
+<!--      </el-tooltip>-->
 
 
       <div class="flex items-center gap flex-col gap-5 btn-social-network">
@@ -302,6 +320,14 @@ const signInWithFacebook = async () => {
 </template>
 
 <style>
+
+.scroll-style::-webkit-scrollbar {
+  @apply bg-slate-200 rounded-lg w-1;
+}
+
+.scroll-style::-webkit-scrollbar-thumb {
+  @apply bg-indigo-300 rounded-lg;
+}
 
 .el-popper.is-dark {
   background: #303133;

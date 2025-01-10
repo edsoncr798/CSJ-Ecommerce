@@ -11,7 +11,7 @@ export interface IUser {
     last_name: string;
     document_number: string;
     phone_number: string;
-    gender: string;
+    gender: IGender | string;
     birthday: string;
     address: string;
     district: IDistrict | string;
@@ -25,4 +25,9 @@ export enum IDistrict {
   district2 = "BELEN",
   district3 = "SAN JUAN",
   district4 = "PUNCHANA"
+}
+
+export enum IGender {
+  female = "Femenino",
+  male = "Masculino",
 }

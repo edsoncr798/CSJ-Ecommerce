@@ -169,7 +169,7 @@ const closed = () => {
 
       <el-form-item prop="password">
         <el-input
-            class="el_input-design"
+            class="input-login-2"
             v-model="model.password"
             placeholder="password"
             show-password

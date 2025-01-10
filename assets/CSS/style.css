@@ -91,17 +91,29 @@ body {
     background-image: linear-gradient(135deg, #2458b898 10%, #151a7b4b 90%),
     url("../../static/images/JPG/BACKGROUND FUSION ANCHO CSJ.jpg");
     width: 850px;
-
 }
 
 
 .el_input-design .el-input__wrapper {
-    background-color: #0C172B;
+    background-color: #1555c8;
     border-radius: 40px;
-    box-shadow: 0 0 0 2px #FFDB00;
+    box-shadow: 0 0 0 2px #ffffff;
+}
+
+.input-login-2 .el-input__wrapper {
+    background-color: #253f75;
+    border-radius: 40px;
+    box-shadow: 0 0 0 2px #ffffff;
 }
 
 .el_input-design .el-input__wrapper .el-input__inner {
+    padding: 0;
+    border-style: none;
+    color: #fff;
+    font-size: .8rem;
+}
+
+.input-login-2 .el-input__wrapper .el-input__inner {
     padding: 0;
     border-style: none;
     color: #fff;
