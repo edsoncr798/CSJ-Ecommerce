@@ -146,7 +146,7 @@ const signInWithFacebook = async () => {
 </script>
 
 <template>
-  <article  class="section_content section-content_register h-[calc(100vh-700px)] overflow-auto">
+  <article  class="section_content section-content_register overflow-y-auto h-[calc(110vh-200px)]">
 
 
     <el-image :src="logoCSJ" alt="logo csj" style="width:100px"/>
