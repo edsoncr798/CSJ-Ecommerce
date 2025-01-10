@@ -13,7 +13,6 @@ export default defineNuxtConfig({
     plugins: [
         '~/plugins/element-plus',
         '~/plugins/fontawesome.js',
-        '~/plugins/axios.ts'
     ],
     css: [
         '@fortawesome/fontawesome-svg-core/styles.css',

@@ -24,7 +24,7 @@ const passwordValidations = reactive([] as {
 
 const validatePassword = () => {
   const password = initialData.value.password;
-  if(!password)return;
+  if (!password) return;
   const validations = [
     {message: 'Debe contener al menos una letra mayúscula.', valid: /[A-Z]/.test(password)},
     {message: 'Debe contener al menos un número.', valid: /\d/.test(password)},
@@ -65,8 +65,10 @@ const initialData = ref({
   last_name: '',
   document_number: '',
   phone_number: '',
+  gender: '',
+  birthday: '',
   address: '',
-  district: IDistrict.district1,
+  district: '',
   email: '',
   password: '',
   confirm_password: '',
@@ -97,7 +99,6 @@ const saveInitialData = async () => {
     }
     await router.push('/loginPage');
   });
-
 }
 
 
@@ -145,14 +146,10 @@ const signInWithFacebook = async () => {
 </script>
 
 <template>
-  <article class="section_content section-content_register relative mt-32">
-    <div
-        @click="closed"
-        class="flex cursor-pointer justify-center font-bold text-white items-center absolute w-[30px] h-[30px] rounded-[50%] border-2 border-slate-50 top-0 right-0 -mr-10"
-    >
-      X
-    </div>
-    <el-image :src="logoCSJ" alt="logo csj" class="w-[60px] logo-style self-start"/>
+  <article  class="section_content section-content_register h-[calc(100vh-700px)] overflow-auto">
+
+
+    <el-image :src="logoCSJ" alt="logo csj" style="width:100px"/>
     <h1 class="font-bold text-start text-white text-lg mt-4">¡Regístrate ahora y compra más rápido! Aprovecha nuestros
       precios exclusivos y disfruta de grandes beneficios.</h1>
     <el-form
@@ -161,67 +158,80 @@ const signInWithFacebook = async () => {
         :rules="registerRules"
         class="mt-10 flex pb-10 flex-col w-full  gap-5"
     >
-      <div class="flex justify-between">
+      <div class="flex justify-around">
         <el-form-item prop="first_name">
           <el-input class="el_input-design" clearable v-model="initialData.first_name" type="text"
-                    style="width: 260px; height: 42px" placeholder="Nombre"/>
+                    placeholder="Nombre"/>
         </el-form-item>
         <el-form-item prop="last_name">
           <el-input class="el_input-design" clearable v-model="initialData.last_name" type="text"
-                    style="width: 260px; height: 42px" placeholder="Apellido"/>
+                    placeholder="Apellido"/>
         </el-form-item>
         <el-form-item prop="document_number">
           <el-input class="el_input-design" maxlength="8" clearable v-model.number="initialData.document_number"
                     type="text"
-                    style="width: 260px; height: 42px" placeholder="DNI"/>
+                    placeholder="DNI"/>
         </el-form-item>
       </div>
-      <div class="flex justify-between">
+      <div class="flex justify-around">
 
         <el-form-item prop="phone_number">
           <el-input class="el_input-design" maxlength="9" clearable v-model.number="initialData.phone_number"
                     type="text"
-                    style="width: 260px; height: 42px" placeholder="Celular"/>
+                    placeholder="Celular"/>
         </el-form-item>
-      </div>
-      <div class="flex justify-between">
         <el-form-item prop="address">
           <el-input class="el_input-design" clearable v-model="initialData.address" type="text"
-                    style="width: 260px; height: 42px" placeholder="Dirección"/>
+                    placeholder="Dirección"/>
         </el-form-item>
-        <div class="selected-design">
-          <el-form-item style="padding:5px 10px;" label="Distrito:" prop="district">
-            <el-select class="selected-design" style="width: 120px; margin-left: 60px" v-model="initialData.district"
-                       placeholder="Seleccione una entidad">
-              <el-option v-for="item in districts" :key="item" :label="item" :value="item"/>
-            </el-select>
-          </el-form-item>
-        </div>
+        <el-date-picker
+            v-model="initialData.birthday"
+            type="dates"
+            placeholder="Fecha de nacimiento"
+        />
       </div>
-      <div class="flex justify-between">
+      <div class="flex justify-around">
+        <el-form-item prop="address">
+          <el-input class="el_input-design" clearable v-model="initialData.address" type="text"
+                    placeholder="Dirección"/>
+        </el-form-item>
+        <el-form-item prop="district">
+          <el-input class="el_input-design" clearable v-model="initialData.address" type="text"
+                    placeholder="Dirección"/>
+        </el-form-item>
+        <el-form-item prop="district">
+          <el-select class="" style="width: 220px" v-model="initialData.district"
+                     placeholder="Seleccione su distrito">
+            <el-option v-for="item in districts" :key="item" :label="item" :value="item"/>
+          </el-select>
+        </el-form-item>
+      </div>
+      <div class="flex justify-around relative">
         <el-form-item prop="email">
           <el-input class="el_input-design" clearable v-model="initialData.email" type="text"
-                    style="width: 260px; height: 42px" placeholder="Email"/>
+                    placeholder="Email"/>
         </el-form-item>
-        <el-form-item prop="password">
-          <el-input class="el_input-design" show-password v-model="initialData.password" type="password"
-                    style="width: 260px; height: 42px" placeholder="Crear contraseña" @input="validatePassword"/>
-        </el-form-item>
-      </div>
-      <div class="flex justify-end relative mt-6">
-        <div class="absolute right-0 top-0 -mt-14">
-          <p
-              v-if="passwordValidations.length > 0"
-              v-for="(validation, i) in passwordValidations"
-              :key="i"
-              class="text-[12px]">
-            <font-awesome-icon class="text-sm px-[2px]" :style="{color: validation.valid ? 'green' : 'red'}" :icon=" validation.valid ? faCheck: faXmark"/>
-            <span :style="{color: validation.valid ? 'green' : 'red'}">{{validation.message}}</span>
-          </p>
+        <div>
+          <el-form-item prop="password">
+            <el-input class="el_input-design" show-password v-model="initialData.password" type="password"
+                      placeholder="Crear contraseña" @input="validatePassword"/>
+          </el-form-item>
+          <div class="absolute -top-48 left-1/2 transform -translate-x-1/2">
+            <p
+                v-for="(validation, i) in passwordValidations"
+                :key="i"
+                class="text-[12px]">
+              <font-awesome-icon class="text-sm px-[2px]" :style="{color: validation.valid ? 'green' : 'red'}"
+                                 :icon=" validation.valid ? faCheck: faXmark"/>
+              <span class="text-black" :style="{color: validation.valid ? 'green' : 'red'}">{{
+                  validation.message
+                }}</span>
+            </p>
+          </div>
         </div>
         <el-form-item prop="confirm_password">
           <el-input class="el_input-design" show-password v-model="initialData.confirm_password" type="password"
-                    style="width: 260px; height: 42px" placeholder="Confirmar contraseña"/>
+                    placeholder="Confirmar contraseña"/>
         </el-form-item>
       </div>
 
@@ -254,7 +264,7 @@ const signInWithFacebook = async () => {
       </el-tooltip>
 
 
-      <div class="flex items-center flex-col gap-5 btn-social-network">
+      <div class="flex items-center gap flex-col gap-5 btn-social-network">
         <el-button style="width: 263px" @click="signInWithGoogle">
           <el-image :src="logoGoogle" alt="logo google" class="w-[30px] mr-5"/>
           <p>Iniciar sesión con Google</p>
@@ -291,19 +301,9 @@ const signInWithFacebook = async () => {
   </article>
 </template>
 
-<style scoped>
-
-.selected-design .el-form-item {
-  background-color: #0C172B;
-  border-radius: 40px;
-  box-shadow: 0 0 0 3px #FFDB00;
-  height: 42px;
-}
-
+<style>
 
 .el-popper.is-dark {
   background: #303133;
 }
-
-
 </style>

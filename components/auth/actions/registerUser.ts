@@ -19,6 +19,8 @@ async function registerUser(model: IUser){
             email,
             first_name: model.first_name,
             last_name: model.last_name,
+            gender: model.gender,
+            birthday: model.birthday,
             address: model.address,
             phone_number: model.phone_number,
             document_number: model.document_number,

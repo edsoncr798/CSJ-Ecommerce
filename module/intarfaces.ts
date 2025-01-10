@@ -11,8 +11,10 @@ export interface IUser {
     last_name: string;
     document_number: string;
     phone_number: string;
+    gender: string;
+    birthday: string;
     address: string;
-    district: IDistrict | null;
+    district: IDistrict | string;
     email: string;
     password?: string;
     confirm_password?: string;
