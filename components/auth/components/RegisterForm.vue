@@ -174,49 +174,50 @@ const goToPolicy = () => {
       <div class="flex justify-between">
         <el-form-item prop="first_name">
           <el-input
-              style="width: 200px"
+              style="width: 220px"
               class="el_input-design"
               clearable v-model="initialData.first_name"
               type="text"
               placeholder="Nombre"/>
         </el-form-item>
         <el-form-item prop="last_name">
-          <el-input class="el_input-design" style="width: 200px" clearable v-model="initialData.last_name" type="text"
+          <el-input class="el_input-design" style="width: 220px" clearable v-model="initialData.last_name" type="text"
                     placeholder="Apellido"/>
         </el-form-item>
         <el-form-item prop="document_number">
-          <el-input class="el_input-design" style="width: 200px" maxlength="8" clearable v-model.number="initialData.document_number"
+          <el-input class="el_input-design" style="width: 220px" maxlength="8" clearable v-model.number="initialData.document_number"
                     type="text"
                     placeholder="DNI"/>
         </el-form-item>
       </div>
-      <div class="flex justify-center gap-9">
-
+      <div class="flex justify-center gap-5">
         <el-form-item prop="phone_number">
-          <el-input class="input-login-2" style="width: 200px" maxlength="9" clearable v-model.number="initialData.phone_number"
+          <el-input class="input-login-2" style="width: 220px" maxlength="9" clearable v-model.number="initialData.phone_number"
                     type="text"
                     placeholder="Celular"/>
         </el-form-item>
         <el-form-item prop="address">
-          <el-input class="input-login-2" style="width: 200px" clearable v-model="initialData.address" type="text"
+          <el-input class="input-login-2" style="width: 220px" clearable v-model="initialData.address" type="text"
                     placeholder="Dirección"/>
         </el-form-item>
       </div>
       <div class="flex justify-between">
-        <el-date-picker
-            style="width: 200px;"
-            v-model="initialData.birthday"
-            type="dates"
-            placeholder="Fecha de nacimiento"
-        />
+        <el-form-item prop="birthday">
+          <el-date-picker
+              style="width: 220px;"
+              v-model="initialData.birthday"
+              type="dates"
+              placeholder="Fecha de nacimiento"
+          />
+        </el-form-item>
         <el-form-item prop="district">
-          <el-select class="" style="width: 200px;" v-model="initialData.district"
+          <el-select class="" style="width: 220px;" v-model="initialData.district"
                      placeholder="Seleccione su distrito">
             <el-option v-for="item in districts" :key="item" :label="item" :value="item"/>
           </el-select>
         </el-form-item>
         <el-form-item prop="gender">
-          <el-select class="" style="width: 200px;" v-model="initialData.gender"
+          <el-select class="" style="width: 220px;" v-model="initialData.gender"
                      placeholder="Seleccione su sexo">
             <el-option v-for="item in genders" :key="item" :label="item" :value="item"/>
           </el-select>
@@ -224,12 +225,12 @@ const goToPolicy = () => {
       </div>
       <div class="flex justify-between relative">
         <el-form-item prop="email">
-          <el-input class="input-login-2" style="width: 200px" clearable v-model="initialData.email" type="text"
+          <el-input class="input-login-2" style="width: 220px" clearable v-model="initialData.email" type="text"
                     placeholder="Email"/>
         </el-form-item>
         <div>
           <el-form-item prop="password">
-            <el-input class="input-login-2" style="width: 200px" show-password v-model="initialData.password" type="password"
+            <el-input class="input-login-2" style="width: 220px" show-password v-model="initialData.password" type="password"
                       placeholder="Crear contraseña" @input="validatePassword"/>
           </el-form-item>
           <div class="absolute bottom-0 bg-white rounded-md backdrop-blur -mb-12 left-1/2 transform -translate-x-1/2">
@@ -246,7 +247,7 @@ const goToPolicy = () => {
           </div>
         </div>
         <el-form-item prop="confirm_password">
-          <el-input class="input-login-2" style="width: 200px" show-password v-model="initialData.confirm_password" type="password"
+          <el-input class="input-login-2" style="width: 220px" show-password v-model="initialData.confirm_password" type="password"
                     placeholder="Confirmar contraseña"/>
         </el-form-item>
       </div>

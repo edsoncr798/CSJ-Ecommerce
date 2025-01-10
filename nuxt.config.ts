@@ -2,6 +2,9 @@
 import path from "path";
 
 export default defineNuxtConfig({
+    watch: undefined,
+    _build: false,
+    ignorePrefix: "",
     $meta: undefined,
     $test: undefined,
     $production: undefined,
@@ -45,9 +48,4 @@ export default defineNuxtConfig({
             measurementId: "G-RR8SQ1KC52"
         }
     },
-    // nitro:{
-    //     routeRules:{
-    //         '/api/**': {proxy: { to: 'https://csjmarket.comsanjuan.com:4443/api' }}
-    //     },
-    // }
 });

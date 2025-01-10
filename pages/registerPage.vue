@@ -1,6 +1,6 @@
 <script setup lang="ts">
+const registerForm = defineAsyncComponent(() => import('@/components/auth/components/RegisterForm.vue'));
 
-import RegisterForm from "@/components/auth/components/RegisterForm.vue";
 </script>
 
 <template>

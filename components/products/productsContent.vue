@@ -1,7 +1,7 @@
 <script setup lang="ts">
 
-import ProductCart from "@/components/products/components/productCart.vue";
-import ProductCartSkeleton from "@/components/skeleton/productCart-skeleton.vue";
+const ProductCart = defineAsyncComponent(() => import('@/components/products/components/productCart.vue'));
+const ProductCartSkeleton = defineAsyncComponent(() => import('@/components/skeleton/productCart-skeleton.vue'));
 
 const isLoading = ref(false);
 const productsData = ref({});

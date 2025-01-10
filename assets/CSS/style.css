@@ -113,6 +113,18 @@ body {
     font-size: .8rem;
 }
 
+.el-input--prefix .el-input__wrapper {
+    background-color: #1555c8;
+    border-radius: 40px;
+    box-shadow: 0 0 0 2px #ffffff;
+}
+
+.el-select .el-select__wrapper {
+    background-color: #1555c8;
+    border-radius: 40px;
+    box-shadow: 0 0 0 2px #ffffff;
+}
+
 .input-login-2 .el-input__wrapper .el-input__inner {
     padding: 0;
     border-style: none;
