@@ -12,6 +12,8 @@ const props = defineProps({
 console.log('productos', props.productData)
 
 
+
+
 </script>
 
 <template>
@@ -30,8 +32,8 @@ console.log('productos', props.productData)
         <ul>
           <li class="font-thin text-slate-300 text-sm">Precio:<br>
             <strong class="text-lg text-black font-extrabold">S/
-            {{ product.PrecioUnidadBase }}
-          </strong>
+              {{ product.PrecioUnidadBase }}
+            </strong>
             <span class="text-slate-500"> X {{ product.UnidadBase }}</span>
           </li>
         </ul>

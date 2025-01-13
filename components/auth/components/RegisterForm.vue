@@ -276,7 +276,7 @@ const goToPolicy = () => {
           <a
               href="https://publuu.com/flip-book/767042/1701495"
               target="_blank"
-              class="text-sm cursor-pointer"
+              class="text-sm cursor-pointer hover:underline"
               :class="isAcceptTerm ? 'text-[#FFDB00]' : 'text-white'"
           >Acepto los Términos y Condiciones</a>
         </div>

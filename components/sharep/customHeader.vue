@@ -85,7 +85,7 @@ window.addEventListener('scroll', () => {
           <ul class="flex text-white justify-between items-center">
             <li @click="(() =>(router.push('/')))" class="hover:text-[#FFDB00] hover:scale-125 cursor-pointer transition duration-500 ease-in-out">Inicio</li>
             <li class="hover:text-[#FFDB00] hover:scale-125 cursor-pointer transition duration-500 ease-in-out">Acerca de</li>
-            <li @click="(() =>(router.push('productsPage')))" class="hover:text-[#FFDB00] hover:scale-125 cursor-pointer transition duration-500 ease-in-out">Productos</li>
+            <li @click="(() =>(router.push('/products')))" class="hover:text-[#FFDB00] hover:scale-125 cursor-pointer transition duration-500 ease-in-out">Productos</li>
             <li class="hover:text-[#FFDB00] hover:scale-125 cursor-pointer transition duration-500 ease-in-out">Lineas</li>
             <li class="hover:text-[#FFDB00] hover:scale-125 cursor-pointer transition duration-500 ease-in-out">Contacto</li>
           </ul>
