@@ -135,7 +135,7 @@ window.addEventListener('scroll', () => {
 
         <div>
           <el-badge class="" :value="0">
-            <el-image class="w-[40px] cursor-pointer hover:scale-105 transition duration-500 ease-in-out " :src="cart" alt="cart img"/>
+            <el-image class="w-[40px] cursor-pointer hover:scale-105 transition duration-500 ease-in-out" :src="cart" alt="cart img"/>
           </el-badge>
           <p class="-mt-2 text-sm text-white">S/ 0.00</p>
         </div>

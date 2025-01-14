@@ -1,6 +1,7 @@
 <script setup lang="ts">
 
 import {faCartPlus} from "@fortawesome/free-solid-svg-icons";
+const router = useRouter();
 
 const props = defineProps({
   productData: {
@@ -11,7 +12,9 @@ const props = defineProps({
 
 console.log('productos', props.productData)
 
-
+const goToProductDetails = async (productId: string) => {
+  await router.push(`/products/${productId}`);
+}
 
 
 </script>
@@ -21,7 +24,7 @@ console.log('productos', props.productData)
            :key="product.PKID">
     <div class="bg-[#f5f5f5] grid w-full h-[300px] cursor-pointer relative">
       <el-button size="default" type="primary" plain class="absolute left-3 top-3 z-40">Disponible</el-button>
-      <el-image class="w-[65%] m-auto"
+      <el-image @click="goToProductDetails(product.Id)" class="w-[65%] m-auto"
                 src="https://res.cloudinary.com/dgqr7wcwy/image/upload/v1736226782/ace-detergente-x-4-kg-petalos-florales__1___1_-removebg-preview_viyift.png"
                 alt="img"/>
       <!--      <el-image class="w-[60%] absolute top-0 left-0" src="https://res.cloudinary.com/dgqr7wcwy/image/upload/v1736265159/116656__1_-removebg-preview_eqztid.png" alt="img ace"/>-->

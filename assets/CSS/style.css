@@ -6,8 +6,9 @@ body {
     /*background-color: #151a7b4b;*/
     background-image: linear-gradient(to bottom, rgba(8, 77, 218, 0.6) 5%, rgba(30, 37, 166, 0.29) 95%),
     url("../../static/images/JPG/BACKGROUND LINEAL BLACK CSJ.jpg");
+    background-size: 40%;
     box-sizing: border-box;
-    background-size: 50%;
+    background-attachment: fixed;
     object-fit: contain;
 }
 
