@@ -8,7 +8,7 @@ const productsData = ref({});
 
 
 const fetchProducts = async () => {
-  const api_url = 'https://a373-181-176-22-166.ngrok-free.app/api/products';
+  const api_url = `${import.meta.env.VITE_APP_BACKEND_URL}/api/products`;
   const response = await fetch(api_url, {headers: {'ngrok-skip-browser-warning': 'true'}});
   if (!response.ok) {
     throw new Error(`HTTP error! status: ${response.status}`);

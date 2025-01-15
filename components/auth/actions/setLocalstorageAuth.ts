@@ -1,4 +1,4 @@
-import profileStorage from "~/components/auth/profile.storage";
+import profileStorage from "@/components/auth/profile.storage";
 
 
 export default function (user: any) {

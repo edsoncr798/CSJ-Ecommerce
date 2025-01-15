@@ -1,36 +1,39 @@
 <script setup lang="ts">
-const product = ref({})
-const isLoading = ref(false);
+import productStore from "@/components/products/product.store";
 
+const isLoading = ref(false);
+const product = computed(() => productStore.getProducts())
 const amount = ref(1)
 
 const fetchData = async () => {
-    const {idProduct} = useRoute().params;
-    const api_url = 'https://a373-181-176-22-166.ngrok-free.app/api/products';
-    const response = await fetch(`${api_url}/${idProduct}`, {headers: {'ngrok-skip-browser-warning': 'true'}});
+  const {idProduct} = useRoute().params;
+  const api_url = `${import.meta.env.VITE_APP_BACKEND_URL}/api/products/${idProduct}`;
+
+
+    const response = await fetch(api_url, {headers: {'ngrok-skip-browser-warning': 'true'}});
     if (!response.ok) {
       throw new Error('Network response was not ok');
     }
     const contentType = response.headers.get("content-type");
     if (contentType && contentType.indexOf("application/json") !== -1) {
-      product.value = await response.json();
+      const data = await response.json();
+      productStore.setProducts(data);
     } else {
       console.error("Received content is not JSON");
     }
-}
-
-
-onMounted(async () => {
-  await fetchData();
-  isLoading.value = true;
-})
+  }
+  onMounted(async () => {
+    await fetchData();
+    isLoading.value = true;
+  })
 
 </script>
 
 <template>
   <article class="w-full flex justify-center items-center h-full mt-10 gap-4">
     <div class="bg-[#f5f5f5] h-[400px] grid">
-      <el-image class="w-3/4 place-self-center" src="https://res.cloudinary.com/dgqr7wcwy/image/upload/v1736226782/ace-detergente-x-4-kg-petalos-florales__1___1_-removebg-preview_viyift.png"/>
+      <el-image class="w-3/4 place-self-center"
+                :src="product.ImagenProducto"/>
     </div>
     <div class="self-start pr-5 flex flex-col justify-between gap-10">
       <ul class="text-[#FFDB00] text-2xl font-extrabold">
@@ -48,7 +51,9 @@ onMounted(async () => {
         <div class="btn_1">
           <el-button size="large" round>Agregar al carrito</el-button>
         </div>
-        <el-button size="large" round class="btn_2 hover:scale-105 transition duration-500 ease-in-out">Realizar compra</el-button>
+        <el-button size="large" round class="btn_2 hover:scale-105 transition duration-500 ease-in-out">Realizar
+          compra
+        </el-button>
       </div>
     </div>
   </article>
@@ -57,29 +62,30 @@ onMounted(async () => {
 
 <style>
 
-.btn-function .el-button{
+.btn-function .el-button {
   width: 200px;
   border: #FFDB00 solid 2px;
   color: black !important;
 }
 
-.btn-function .el-button:nth-child(1){
+.btn-function .el-button:nth-child(1) {
   background: none;
   color: #FFDB00 !important;
 }
-.btn_1:hover .el-button{
+
+.btn_1:hover .el-button {
   backdrop-filter: blur(8px);
   box-shadow: 0 0 30px rgba(227, 228, 237, 0.37);
   border: 2px solid rgba(255, 255, 255, 0.18);
   transition: 1s;
 }
 
-.btn-function .el-button:nth-child(2){
+.btn-function .el-button:nth-child(2) {
   background-color: #FFDB00;
   margin: 0;
 }
 
-input:focus{
+input:focus {
   outline: none;
   box-shadow: none;
 }

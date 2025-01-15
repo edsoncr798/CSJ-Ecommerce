@@ -31,3 +31,22 @@ export enum IGender {
   female = "Femenino",
   male = "Masculino",
 }
+
+export interface IProduct {
+    Id: number;
+    Codigo: number;
+    Nombre: string;
+    Factor: number;
+    IDUnidadBase: number;
+    IDUnidadReferencia: number;
+    ImagenProducto: string;
+    UnidadBase: string;
+    UnidadReferencia: string;
+    PrecioUnidadBase: number;
+    PrecioUnidadRef: number;
+    Peso: number;
+    Proveedor: string;
+    IdProveedor: number;
+    IdCategoria: number
+}
+
