@@ -7,7 +7,7 @@ const amount = ref(1)
 
 const fetchData = async () => {
   const {idProduct} = useRoute().params;
-  const api_url = `${import.meta.env.VITE_APP_BACKEND_URL}/api/products/${idProduct}`;
+  const api_url = `https://2841-181-176-22-158.ngrok-free.app/api/products/${idProduct}`;
 
 
     const response = await fetch(api_url, {headers: {'ngrok-skip-browser-warning': 'true'}});
@@ -30,9 +30,9 @@ const fetchData = async () => {
 </script>
 
 <template>
-  <article class="w-full flex justify-center items-center h-full mt-10 gap-4">
-    <div class="bg-[#f5f5f5] h-[400px] grid">
-      <el-image class="w-3/4 place-self-center"
+  <article class="w-full flex justify-center items-center h-full mt-10 gap-8">
+    <div class="bg-[#f5f5f5] h-[400px] w-[400px] grid">
+      <el-image class="w-1/2 h-full place-self-center"
                 :src="product.ImagenProducto"/>
     </div>
     <div class="self-start pr-5 flex flex-col justify-between gap-10">
@@ -44,7 +44,7 @@ const fetchData = async () => {
 
       <div class="w-[70px] text-white">
         <p>Cantidad:</p>
-        <input v-model="amount" class="w-full pl-1 text-black focus-none" type="number"/>
+        <input v-model="amount" class="w-full h-[30px] pl-1 text-black focus-none" type="number"/>
       </div>
 
       <div class="flex w-[200px] gap-4 flex-col justify-center btn-function">
