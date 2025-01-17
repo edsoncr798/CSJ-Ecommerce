@@ -7,7 +7,7 @@ const amount = ref(1)
 
 const fetchData = async () => {
   const {idProduct} = useRoute().params;
-  const api_url = `https://2841-181-176-22-158.ngrok-free.app/api/products/${idProduct}`;
+  const api_url = `https://3040-181-176-22-191.ngrok-free.app/api/products/${idProduct}`;
 
 
     const response = await fetch(api_url, {headers: {'ngrok-skip-browser-warning': 'true'}});
@@ -27,17 +27,19 @@ const fetchData = async () => {
     isLoading.value = true;
   })
 
+
+
 </script>
 
 <template>
   <article class="w-full flex justify-center items-center h-full mt-10 gap-8">
     <div class="bg-[#f5f5f5] h-[400px] w-[400px] grid">
-      <el-image class="w-1/2 h-full place-self-center"
+      <el-image class="w-1/2 bg-auto bg-no-repeat bg-center h-full place-self-center"
                 :src="product.ImagenProducto"/>
     </div>
     <div class="self-start pr-5 flex flex-col justify-between gap-10">
       <ul class="text-[#FFDB00] text-2xl font-extrabold">
-        <li><i>{{ product.Nombre }}</i></li>
+        <li class="w-max whitespace-pre-wrap max-w-[400px]"><i>{{ product.Nombre }}</i></li>
         <li class="text-sm mb-10 text-white"><i>SKU: {{ product.Codigo }}</i></li>
         <li class="text-sm text-white"><i>S/ {{ product.PrecioUnidadBase }}</i></li>
       </ul>
