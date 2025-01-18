@@ -1,8 +1,5 @@
 <script setup lang="ts">
 
-import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
-import {faWhatsapp} from "@fortawesome/free-brands-svg-icons";
-
 const goToWhatsapp = () => {
   const message = `Hola, quiero mas información`;
   const url = `https://wa.me/+51982605288?text=${encodeURIComponent(message)}`;
@@ -16,20 +13,19 @@ const goToWhatsapp = () => {
     <article class="max-[80%] w-[90%] mx-auto">
 
       <div class="mx-auto w-[950px] text-white">
-        <h2 class="text-[#FFDB00] font-bold self-center text-start text-[46pt]">
+        <h2 class="text-[#FFDB00] font-bold self-center text-start text-[46px]">
           ¡Empezamos el 2025 con fuerza!
         </h2>
-        <h3 class="text-[24pt]">
+        <h3 class="text-[24px]">
           ¿Estás pensando en abrir tu negocio o ya tienes uno y no sabes dónde comprar tus productos al mejor precio?
         </h3>
-        <p class="text-white text-[20pt] mt-5">
+        <p class="text-white text-[18px] max-w-[700px] mt-5">
           En Comercializadora San Juan te ofrecemos la mejor variedad de productos masivos a precios competitivos para
           hacer crecer tu negocio. ¡Contáctanos y conoce nuestras ofertas especiales!
         </p>
         <div class="btn-info mt-5 w-full">
           <div class="btn-content max-w-max">
             <el-button size="large" round @click="goToWhatsapp">
-              <font-awesome-icon class="text-xl" :icon="faWhatsapp"/>
               Mas Información
             </el-button>
           </div>

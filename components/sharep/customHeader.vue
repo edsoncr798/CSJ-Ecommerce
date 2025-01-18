@@ -81,7 +81,7 @@ window.addEventListener('scroll', () => {
             :suffix-icon="Search"
             placeholder="Buscar producto..."
         />
-        <div class="absolute bottom-0 left-1/2 transform -translate-x-1/2  w-[1000px] min-w-[700px]">
+        <div class="absolute bottom-0 left-1/2 transform pb-2 -translate-x-1/2  w-[1000px] min-w-[700px]">
           <ul class="flex text-white justify-between items-center">
             <li @click="(() =>(router.push('/')))" class="hover:text-[#FFDB00] hover:scale-125 cursor-pointer transition duration-500 ease-in-out">Inicio</li>
             <li class="hover:text-[#FFDB00] hover:scale-125 cursor-pointer transition duration-500 ease-in-out">Acerca de</li>

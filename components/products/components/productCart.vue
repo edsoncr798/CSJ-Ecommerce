@@ -1,7 +1,7 @@
 <script setup lang="ts">
 
 import {faCartPlus} from "@fortawesome/free-solid-svg-icons";
-import {formatCurrency} from "../../../composables/utils";
+import { formatCurrency } from "@/composables/utils";
 const router = useRouter();
 
 const props = defineProps({

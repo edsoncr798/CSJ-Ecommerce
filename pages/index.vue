@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import videoHome from '@/static/videos/PORTADA AMAZÓNICA CSJ2025.mp4'
-import SaleSeason from "@/components/home/components/saleSeason.vue";
+const SaleSeason = defineAsyncComponent(() => import("@/components/home/components/SaleSeason.vue"));
+const Important = defineAsyncComponent(() => import("@/components/home/components/Important.vue"));
 
 </script>
 
 <template>
-  <div class="w-full mt-10">
+  <div class="w-full">
     <section class="w-full">
       <el-carousel :motion-blur="true" height="100vh" :autoplay="false" :loop="true">
         <el-carousel-item>
@@ -60,6 +61,7 @@ import SaleSeason from "@/components/home/components/saleSeason.vue";
       </el-carousel>
     </section>
     <sale-season/>
+    <important/>
   </div>
 </template>
 

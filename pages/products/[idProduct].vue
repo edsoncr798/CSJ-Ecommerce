@@ -34,7 +34,7 @@ onMounted(async () => {
 
 <template>
 
-  <div class="w-full h-screen grid place-items-center">
+  <div class="w-full h-screen bg-[#0c172b] grid place-items-center">
     <product-details-skeleton v-if="!isLoading"/>
 
     <article v-else class="flex justify-center gap-8">
@@ -42,11 +42,11 @@ onMounted(async () => {
         <el-image class="w-1/2 bg-auto bg-no-repeat bg-center h-full place-self-center"
                   :src="product.ImagenProducto"/>
       </div>
-      <div class="pr-5 flex flex-col justify-between gap-8">
+      <div class="pr-5 flex flex-col gap-4">
         <ul class="text-[#FFDB00] text-2xl font-extrabold">
-          <li class="w-max max-w-[400px]"><i>{{ product.Nombre }}</i></li>
-          <li class="text-sm mb-5 text-white"><i>SKU: {{ product.Codigo }}</i></li>
-          <li class="text-lg text-white"><i>{{ formatCurrency(product.PrecioUnidadBase) }}</i></li>
+          <li class="w-max max-w-[400px]">{{ product.Nombre }}</li>
+          <li class="text-sm mb-5 text-white">SKU: {{ product.Codigo }}</li>
+          <li class="text-lg text-white">{{ formatCurrency(product.PrecioUnidadBase) }}</li>
         </ul>
 
         <div class="w-[70px] text-white">
@@ -58,7 +58,7 @@ onMounted(async () => {
           <div class="btn_1">
             <el-button size="large" round>Agregar al carrito</el-button>
           </div>
-          <el-button size="large" round class="btn_2 hover:scale-105 transition duration-500 ease-in-out">Realizar
+          <el-button size="large" round class="btn_2 hover:scale-105 cursor-pointer transition duration-500 ease-in-out">Realizar
             compra
           </el-button>
         </div>
