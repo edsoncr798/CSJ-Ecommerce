@@ -1,6 +1,7 @@
 <script setup lang="ts">
 
 import {faCartPlus} from "@fortawesome/free-solid-svg-icons";
+import {formatCurrency} from "../../../composables/utils";
 const router = useRouter();
 
 const props = defineProps({
@@ -27,15 +28,14 @@ const goToProductDetails = async (productId: string) => {
       <el-image @click="goToProductDetails(product.Id)" class="w-[180px] h-[250px] object-cover  m-auto"
                 :src="product.ImagenProducto"
                 alt="img"/>
-      <!--      <el-image class="w-[60%] absolute top-0 left-0" src="https://res.cloudinary.com/dgqr7wcwy/image/upload/v1736265159/116656__1_-removebg-preview_eqztid.png" alt="img ace"/>-->
     </div>
     <div class="pt-2 px-4 flex flex-col h-[120px]">
       <p @click="goToProductDetails(product.Id)" class="cursor-pointer flex-1 text-sm font-extrabold">{{ product.Nombre }}</p>
       <div class="flex h-20  justify-between items-center w-full">
         <ul>
           <li class="font-thin text-slate-300 text-sm">Precio:<br>
-            <strong class="text-lg text-black font-extrabold">S/
-              {{ product.PrecioUnidadBase }}
+            <strong class="text-lg text-black font-extrabold">
+              {{ formatCurrency(product.PrecioUnidadBase) }}
             </strong>
             <span class="text-slate-500"> X {{ product.UnidadBase }}</span>
           </li>

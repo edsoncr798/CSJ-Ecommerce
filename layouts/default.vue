@@ -1,12 +1,16 @@
 <script setup lang="ts">
 
-import CustomHeader from "~/components/sharep/customHeader.vue";
+import CustomHeader from "@/components/sharep/customHeader.vue";
+import CustomFooter from "@/components/sharep/customFooter.vue";
 </script>
 
 <template>
-  <div class="">
+  <div class="common-layout">
     <custom-header/>
-    <slot/>
+    <el-main style="padding: 0">
+      <slot/>
+    </el-main>
+    <custom-footer/>
   </div>
 </template>
 

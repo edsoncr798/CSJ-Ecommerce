@@ -24,3 +24,12 @@ export const generateWhatsAppLink = () => {
     const url = `https://wa.me/+51993650039?text=${encodeURIComponent(message)}`;
     return window.open(url, '_blank');
 }
+
+export const formatCurrency = (num: number | null | undefined) => {
+  if (num === 0) return 'S/. 0.00';
+  if (!num) return '';
+  return num.toLocaleString('es-PE', {
+    style: 'currency',
+    currency: 'PEN',
+  });
+};

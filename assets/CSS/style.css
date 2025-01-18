@@ -12,6 +12,15 @@ body {
     object-fit: contain;
 }
 
+
+body::-webkit-scrollbar {
+  @apply bg-slate-200 rounded-lg w-2;
+}
+
+body::-webkit-scrollbar-thumb {
+  @apply bg-blue-800 rounded-lg;
+}
+
 .modal-overlay {
     display: flex;
     position: fixed;
