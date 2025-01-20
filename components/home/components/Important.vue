@@ -6,11 +6,10 @@ const goToWhatsapp = () => {
   const url = `https://wa.me/+51982605288?text=${encodeURIComponent(message)}`;
   return window.open(url, '_blank');
 }
-
 </script>
 
 <template>
-  <section class="w-full border-t-[1px] border-[#FFDB00] mt-10 bg-[#0c172b]">
+  <section class="w-full border-t-[1px] border-[#FFDB00] mt-5 bg-[#0c172b]">
     <article class="flex w-full gap-4">
       <div class="w-[30%] pl-5">
         <h1 class="text-[#FFDB00] text-[46px]">Importante</h1>

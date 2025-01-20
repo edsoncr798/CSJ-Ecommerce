@@ -25,7 +25,7 @@ const goToProductDetails = async (productId: string) => {
            :key="product.PKID">
     <div class="bg-[#f5f5f5] grid w-full h-[300px] cursor-pointer relative">
       <el-button size="default" type="primary" plain class="absolute left-3 top-3 z-40">Disponible</el-button>
-      <el-image @click="goToProductDetails(product.Id)" class="w-[180px] h-[250px] object-cover  m-auto"
+      <el-image @click="goToProductDetails(product.Id)" class="w-[180px] h-[250px] object-cover aspect-square  m-auto"
                 :src="product.ImagenProducto"
                 alt="img"/>
     </div>
