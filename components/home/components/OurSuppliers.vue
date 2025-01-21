@@ -23,8 +23,8 @@ const suppliersImages = [
 </script>
 
 <template>
-  <section class="w-full border-t-[1px] bg-white mt-5">
-    <h1 class="text-[#FFDB00] mb-10 font-bold text-center text-[46px]">Nuestros Proveedores</h1>
+  <section class="w-full border-t-[1px] bg-white">
+    <h1 class="text-[#FFDB00] mb-10 mt-5 font-bold text-center text-[46px]">Nuestros Proveedores</h1>
     <article class="w-full img-suppliers" >
       <el-image v-for="(image, i) in suppliersImages" :key="i" :src="image"/>
     </article>

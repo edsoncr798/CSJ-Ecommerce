@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import productStore from "@/components/products/product.store";
 import ProductDetailsSkeleton from "@/components/skeleton/productDetails-skeleton.vue";
-import {formatCurrency} from "../../composables/utils";
+import {formatCurrency} from "@/composables/utils";
 
 const isLoading = ref(false);
 const product = computed(() => productStore.getProducts())
@@ -37,7 +37,7 @@ onMounted(async () => {
   <div class="w-full h-screen bg-[#ffffff] grid place-items-center">
     <product-details-skeleton v-if="!isLoading"/>
 
-    <article v-else class="flex justify-center gap-8">
+    <article v-else class="flex justify-center gap-8 shadow">
       <div class="bg-[#f5f5f5] h-[400px] w-[400px] grid">
         <el-image class="w-1/2 bg-auto bg-no-repeat bg-center h-full place-self-center"
                   :src="product.ImagenProducto"/>
@@ -45,11 +45,11 @@ onMounted(async () => {
       <div class="pr-5 flex flex-col gap-4">
         <ul class="text-[#FFDB00] text-2xl font-extrabold">
           <li class="w-max max-w-[400px]">{{ product.Nombre }}</li>
-          <li class="text-sm mb-5 text-white">SKU: {{ product.Codigo }}</li>
-          <li class="text-lg text-white">{{ formatCurrency(product.PrecioUnidadBase) }}</li>
+          <li class="text-sm mb-5 text-black">SKU: {{ product.Codigo }}</li>
+          <li class="text-lg text-black">{{ formatCurrency(product.PrecioUnidadBase) }}</li>
         </ul>
 
-        <div class="w-[70px] text-white">
+        <div class="w-[70px] text-black">
           <p>Cantidad:</p>
           <input v-model="amount" class="w-full h-[30px] pl-1 text-black focus-none" type="number"/>
         </div>
@@ -74,6 +74,7 @@ onMounted(async () => {
   width: 100%;
   border: #FFDB00 solid 2px;
   color: black !important;
+  transition: 1s;
 }
 
 .btn-function .el-button:nth-child(1) {
@@ -83,14 +84,20 @@ onMounted(async () => {
 
 .btn_1:hover .el-button {
   backdrop-filter: blur(8px);
-  box-shadow: 0 0 30px rgba(227, 228, 237, 0.37);
-  border: 2px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 0 20px rgba(93, 108, 227, 0.57);
+  border: 2px solid rgba(93, 108, 227, 0.57);
+  background: #253f75;
   transition: 1s;
+  color: #fff;
 }
 
 .btn-function .el-button:nth-child(2) {
   background-color: #FFDB00;
   margin: 0;
+}
+
+input{
+  border: black solid 2px;
 }
 
 input:focus {

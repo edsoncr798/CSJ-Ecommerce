@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import videoHome from '@/static/videos/PORTADA AMAZÓNICA CSJ2025.mp4'
+import videoHome from '@/static/videos/VIDEO 4K INTRO CSJ.mp4'
 const SaleSeason = defineAsyncComponent(() => import("@/components/home/components/SaleSeason.vue"));
 const Suppliers = defineAsyncComponent(() => import("@/components/home/components/OurSuppliers.vue"));
 
@@ -8,7 +8,7 @@ const Suppliers = defineAsyncComponent(() => import("@/components/home/component
 <template>
   <div class="w-full">
     <section class="w-full">
-      <el-carousel :motion-blur="true" :interval="10000" height="100vh" :autoplay="true" :loop="true">
+      <el-carousel :motion-blur="true" :interval="21000" height="100vh" :autoplay="true" :loop="true">
         <el-carousel-item>
           <video
               autoplay
@@ -43,7 +43,7 @@ const Suppliers = defineAsyncComponent(() => import("@/components/home/component
         <el-carousel-item class="slider3">
           <div class="item-slide2">
             <el-image class="slide2_img1"
-                      src="https://res.cloudinary.com/dgqr7wcwy/image/upload/v1736973906/DOFFI_PARA_LA_APP_EP_2_gvrhiy.jpg"/>
+                      src="https://res.cloudinary.com/dgqr7wcwy/image/upload/v1737477148/DOFFI_PARA_LA_APP_EP_2_oytck9.png"/>
           </div>
         </el-carousel-item>
         <el-carousel-item class="slider3">

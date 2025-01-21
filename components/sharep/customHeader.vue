@@ -155,7 +155,7 @@ window.addEventListener('scroll', () => {
 }
 
 .input_search .el-input__wrapper {
-  background-color: rgba(38, 42, 96, 0.7);
+  background: none;
   border-radius: 40px;
   border-color: #FFDB00;
   box-shadow: 0 0 0 3px #FFDB00;

@@ -14,7 +14,7 @@ body {
 }
 
 .bg-header {
-    box-shadow: 0 0 80px 1px rgba(0, 0, 0, 0.8);
+    box-shadow: 0 0 50px 1px rgba(0, 0, 0, 0.8);
     background: rgba(0, 0, 0, 0.4);
     border-color: transparent;
     transition: all 0.2s;
