@@ -7,7 +7,7 @@ import logoGoogle from "@/static/images/PNG/GOOGLE LOGO COLOR.png";
 import {faFacebook} from "@fortawesome/free-brands-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {fetchSignInMethodsForEmail, GoogleAuthProvider, signInWithPopup} from "@firebase/auth";
-import {IDistrict, IGender, type IUser} from "@/module/intarfaces";
+import {IDistrict, IDocument, IGender, type IUser} from "@/module/intarfaces";
 import registerRules from "@/components/auth/rules/registerRules";
 import registerUser from "@/components/auth/actions/registerUser";
 
@@ -60,6 +60,7 @@ const goToLogin = () => {
 
 const districts = ref<IDistrict[]>([IDistrict.district1, IDistrict.district2, IDistrict.district3, IDistrict.district4]);
 const genders = ref<IGender[]>([IGender.male, IGender.female]);
+const typeDocument = ref<IDocument[]>([IDocument.dni, IDocument.ruc])
 
 const initialData = ref({
   first_name: '',
@@ -144,10 +145,6 @@ const signInWithFacebook = async () => {
 //   fetchDistricts();
 // });
 
-const goToPolicy = () => {
-  router.push('https://publuu.com/flip-book/767042/1701495');
-}
-
 </script>
 
 <template>
@@ -185,9 +182,10 @@ const goToPolicy = () => {
                     placeholder="Apellido"/>
         </el-form-item>
         <el-form-item prop="document_number">
-          <el-input class="el_input-design" style="width: 220px" maxlength="8" clearable v-model.number="initialData.document_number"
-                    type="text"
-                    placeholder="DNI"/>
+          <el-select class="" style="width: 220px;" v-model="initialData.document_number"
+                     placeholder="Tipo de documento">
+            <el-option v-for="item in typeDocument" :key="item" :label="item" :value="item"/>
+          </el-select>
         </el-form-item>
       </div>
       <div class="flex justify-center gap-5">
@@ -252,19 +250,6 @@ const goToPolicy = () => {
         </el-form-item>
       </div>
 
-<!--      <el-tooltip-->
-<!--          effect="dark"-->
-<!--          placement="top"-->
-<!--          style="border-color: #FFDB00; border-width:2px"-->
-<!--      >-->
-<!--        <template #content>-->
-<!--          <p class="text-[#FFDB00]">-->
-<!--            Al registrarse en nuestra plataforma, <br> usted acepta que los datos proporcionados <br>-->
-<!--            serán utilizados únicamente como referencia al momento de realizar su pedido. <br>-->
-<!--            Nos comprometemos a proteger su información personal <br> y a no compartirla con terceros sin su-->
-<!--            consentimiento previo.-->
-<!--          </p>-->
-<!--        </template>-->
         <div class="max-w-max mx-auto mt-10 flex justify-center items-center gap-2">
           <button
               @click.prevent="isCheck"
@@ -280,7 +265,6 @@ const goToPolicy = () => {
               :class="isAcceptTerm ? 'text-[#FFDB00]' : 'text-white'"
           >Acepto los Términos y Condiciones</a>
         </div>
-<!--      </el-tooltip>-->
 
 
       <div class="flex items-center gap flex-col gap-5 btn-social-network">

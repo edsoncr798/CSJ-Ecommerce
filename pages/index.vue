@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import videoHome from '@/static/videos/PORTADA AMAZÓNICA CSJ2025.mp4'
 const SaleSeason = defineAsyncComponent(() => import("@/components/home/components/SaleSeason.vue"));
-const Important = defineAsyncComponent(() => import("@/components/home/components/Important.vue"));
+const Suppliers = defineAsyncComponent(() => import("@/components/home/components/OurSuppliers.vue"));
 
 </script>
 
 <template>
   <div class="w-full">
     <section class="w-full">
-      <el-carousel :motion-blur="true" height="100vh" :autoplay="false" :loop="true">
+      <el-carousel :motion-blur="true" :interval="10000" height="100vh" :autoplay="true" :loop="true">
         <el-carousel-item>
           <video
               autoplay
@@ -61,7 +61,7 @@ const Important = defineAsyncComponent(() => import("@/components/home/component
       </el-carousel>
     </section>
     <sale-season/>
-    <important/>
+    <Suppliers/>
   </div>
 </template>
 

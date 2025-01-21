@@ -12,8 +12,7 @@
                 <li class="text-sm mb-10 text-white">
                   <el-skeleton-item style="height: 30px;" variant="text"/>
                 </li>
-
-                <li >
+                <li>
                   <el-skeleton-item variant="text"/>
                 </li>
                 <li>
@@ -21,11 +20,11 @@
                 </li>
               </ul>
               <div class="w-[70px] text-white">
-                <el-skeleton-item variant="input" style="width: 60px; height: 40px"/>
+                <el-skeleton-item variant="text" style="width: 60px; height: 35px; border-radius: 0"/>
               </div>
               <div class="flex w-[200px] gap-4 flex-col justify-center btn-function">
                 <div class="btn_1">
-                  <el-skeleton-item variant="button"  style="width: 200px; border-radius: 20px"/>
+                  <el-skeleton-item variant="button" style="width: 200px; border-radius: 20px"/>
                 </div>
                 <el-skeleton-item variant="button" style="width: 200px; border-radius: 20px"/>
               </div>

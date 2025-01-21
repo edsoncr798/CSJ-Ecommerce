@@ -145,10 +145,9 @@ window.addEventListener('scroll', () => {
 </template>
 
 <style>
-
 .scrolled{
-  background-color: rgba(8, 77, 218, 0.93);
-  transition: background-color 0.5s ease;
+  backdrop-filter: blur(10px);
+  transition: backdrop-filter 0.5s ease;
 }
 
 .hover {

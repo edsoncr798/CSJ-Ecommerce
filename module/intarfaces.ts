@@ -1,5 +1,4 @@
-
-export interface ILogin{
+export interface ILogin {
     email: string;
     password: string;
 }
@@ -9,7 +8,7 @@ export interface IUser {
     uid: string;
     first_name: string;
     last_name: string;
-    document_number: string;
+    document_number: IDocument | string;
     phone_number: string;
     gender: IGender | string;
     birthday: string;
@@ -21,15 +20,20 @@ export interface IUser {
 }
 
 export enum IDistrict {
-  district1 = "IQUITOS",
-  district2 = "BELEN",
-  district3 = "SAN JUAN",
-  district4 = "PUNCHANA"
+    district1 = "IQUITOS",
+    district2 = "BELEN",
+    district3 = "SAN JUAN",
+    district4 = "PUNCHANA"
+}
+
+export enum IDocument {
+    dni = 'DNI',
+    ruc = 'RUC',
 }
 
 export enum IGender {
-  female = "Femenino",
-  male = "Masculino",
+    female = "Femenino",
+    male = "Masculino",
 }
 
 export interface IProduct {

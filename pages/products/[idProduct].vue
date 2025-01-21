@@ -9,7 +9,7 @@ const amount = ref(1)
 
 const fetchData = async () => {
   const {idProduct} = useRoute().params;
-  const api_url = `https://c371-181-176-22-250.ngrok-free.app/api/products/${idProduct}`;
+  const api_url = `https://a8b9-181-176-22-226.ngrok-free.app/api/products/${idProduct}`;
 
 
   const response = await fetch(api_url, {headers: {'ngrok-skip-browser-warning': 'true'}});
@@ -34,7 +34,7 @@ onMounted(async () => {
 
 <template>
 
-  <div class="w-full h-screen bg-[#0c172b] grid place-items-center">
+  <div class="w-full h-screen bg-[#ffffff] grid place-items-center">
     <product-details-skeleton v-if="!isLoading"/>
 
     <article v-else class="flex justify-center gap-8">

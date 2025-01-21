@@ -3,7 +3,7 @@ import logo from '@/static/images/PNG/LOGOTIPO AL MARGEN.png'
 </script>
 
 <template>
-<footer class="border-[1px] border-[#FFDB00] gap-10 mb-1 w-full gap-20 flex justify-between items-center p-5 h-[200px]">
+<footer class="mb-1 w-full gap-20 flex justify-between items-center p-5 h-[200px]">
   <el-image :src="logo" class="w-[10%]"/>
   <div class="container no-underline list-none decoration-none text-white flex justify-around">
     <div>

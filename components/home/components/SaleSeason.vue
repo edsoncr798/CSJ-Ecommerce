@@ -9,7 +9,7 @@ const goToWhatsapp = () => {
 </script>
 
 <template>
-  <section class="w-full h-screen pt-36 bg-[#0c172b]">
+  <section class="w-full py-36 ">
     <article class="max-[80%] w-[90%] mx-auto">
 
       <div class="mx-auto w-[950px] text-white">
