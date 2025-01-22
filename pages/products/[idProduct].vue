@@ -9,7 +9,7 @@ const amount = ref(1)
 
 const fetchData = async () => {
   const {idProduct} = useRoute().params;
-  const api_url = `https://a8b9-181-176-22-226.ngrok-free.app/api/products/${idProduct}`;
+  const api_url = `https://5d47-181-176-22-196.ngrok-free.app/api/products/${idProduct}`;
 
 
   const response = await fetch(api_url, {headers: {'ngrok-skip-browser-warning': 'true'}});
@@ -24,12 +24,11 @@ const fetchData = async () => {
     console.error("Received content is not JSON");
   }
 }
+
 onMounted(async () => {
   await fetchData();
   isLoading.value = true;
 })
-
-
 </script>
 
 <template>
@@ -97,7 +96,7 @@ onMounted(async () => {
 }
 
 input{
-  border: black solid 2px;
+  border: black solid 1px;
 }
 
 input:focus {
