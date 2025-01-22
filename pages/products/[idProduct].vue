@@ -33,10 +33,10 @@ onMounted(async () => {
 
 <template>
 
-  <div class="w-full h-screen bg-[#ffffff] grid place-items-center">
+  <div class="w-full h-screen bg-[#001e4c] grid place-items-center">
     <product-details-skeleton v-if="!isLoading"/>
 
-    <article v-else class="flex justify-center gap-8 shadow">
+    <article v-else class="flex justify-center bg-[#0371ab] gap-8 shadow">
       <div class="bg-[#f5f5f5] h-[400px] w-[400px] grid">
         <el-image class="w-1/2 bg-auto bg-no-repeat bg-center h-full place-self-center"
                   :src="product.ImagenProducto"/>
@@ -44,11 +44,11 @@ onMounted(async () => {
       <div class="pr-5 flex flex-col gap-4">
         <ul class="text-[#FFDB00] text-2xl font-extrabold">
           <li class="w-max max-w-[400px]">{{ product.Nombre }}</li>
-          <li class="text-sm mb-5 text-black">SKU: {{ product.Codigo }}</li>
-          <li class="text-lg text-black">{{ formatCurrency(product.PrecioUnidadBase) }}</li>
+          <li class="text-sm mb-5 text-white">SKU: {{ product.Codigo }}</li>
+          <li class="text-lg text-white">{{ formatCurrency(product.PrecioUnidadBase) }}</li>
         </ul>
 
-        <div class="w-[70px] text-black">
+        <div class="w-[70px] text-white">
           <p>Cantidad:</p>
           <input v-model="amount" class="w-full h-[30px] pl-1 text-black focus-none" type="number"/>
         </div>
