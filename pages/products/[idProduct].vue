@@ -36,15 +36,15 @@ onMounted(async () => {
   <div class="w-full h-screen bg-[#001e4c] grid place-items-center">
     <product-details-skeleton v-if="!isLoading"/>
 
-    <article v-else class="flex justify-center bg-[#0371ab] gap-8 shadow">
-      <div class="h-[400px] w-[400px] grid">
-        <el-image class="w-1/2 bg-auto bg-no-repeat bg-center h-full place-self-center"
+    <article v-else class="flex justify-center gap-8 shadow">
+      <div class="h-[400px] w-[400px] bg-[#ffffff] grid rounded-sm p-2">
+        <el-image class="w-full bg-auto object-cover bg-no-repeat bg-center h-full place-self-center"
                   :src="product.ImagenProducto"/>
       </div>
       <div class="pr-5 flex flex-col gap-4">
         <ul class="text-[#FFDB00] text-2xl font-extrabold">
           <li class="w-max max-w-[400px]">{{ product.Nombre }}</li>
-          <li class="text-sm mb-5 text-white">SKU: {{ product.Codigo }}</li>
+          <li class="text-[20px] font-thin mb-5 text-white">SKU: {{ product.Codigo }} </li>
           <li class="text-lg text-white">{{ formatCurrency(product.PrecioUnidadBase) }}</li>
         </ul>
 
