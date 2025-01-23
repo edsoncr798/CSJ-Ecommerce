@@ -9,7 +9,7 @@ const amount = ref(1)
 
 const fetchData = async () => {
   const {idProduct} = useRoute().params;
-  const api_url = `https://5d47-181-176-22-196.ngrok-free.app/api/products/${idProduct}`;
+  const api_url = `https://fa43-181-176-22-33.ngrok-free.app/api/products/${idProduct}`;
 
 
   const response = await fetch(api_url, {headers: {'ngrok-skip-browser-warning': 'true'}});
@@ -37,7 +37,7 @@ onMounted(async () => {
     <product-details-skeleton v-if="!isLoading"/>
 
     <article v-else class="flex justify-center bg-[#0371ab] gap-8 shadow">
-      <div class="bg-[#f5f5f5] h-[400px] w-[400px] grid">
+      <div class="h-[400px] w-[400px] grid">
         <el-image class="w-1/2 bg-auto bg-no-repeat bg-center h-full place-self-center"
                   :src="product.ImagenProducto"/>
       </div>
