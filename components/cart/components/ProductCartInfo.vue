@@ -5,7 +5,7 @@ import {faTrashCan} from "@fortawesome/free-solid-svg-icons";
 </script>
 
 <template>
-<article class="w-full flex gap-1">
+<article class="w-full flex gap-1 py-2 border-b border-gray-200">
   <div class="bg-white w-[100px] h-[100px]">
     <el-image alt="cart-info-img" />
   </div>
