@@ -9,7 +9,7 @@ const amount = ref(1)
 
 const fetchData = async () => {
   const {idProduct} = useRoute().params;
-  const api_url = `https://830d-45-5-58-10.ngrok-free.app/api/products/${idProduct}`;
+  const api_url = `https://541d-132-251-65-21.ngrok-free.app/api/products/${idProduct}`;
 
 
   const response = await fetch(api_url, {headers: {'ngrok-skip-browser-warning': 'true'}});
@@ -84,10 +84,9 @@ onMounted(async () => {
 .btn_1:hover .el-button {
   backdrop-filter: blur(8px);
   box-shadow: 0 0 20px rgba(93, 108, 227, 0.57);
-  border: 2px solid rgba(93, 108, 227, 0.57);
+  border: 1px solid rgba(93, 108, 227, 0.57);
   background: #253f75;
   transition: 1s;
-  color: #fff;
 }
 
 .btn-function .el-button:nth-child(2) {

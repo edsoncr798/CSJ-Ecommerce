@@ -2,14 +2,14 @@ body {
     font-family: string Verdana, Geneva, Tahoma, sans-serif;
     padding: 0;
     margin: 0;
-    background: #0371ab;
+    /*background: #0371ab;*/
     /*background-image: url("../../static/images/JPG/BACKGROUND LINEAL BLACK CSJ.jpg");*/
     /*background-color: #151a7b4b;*/
-    /*background-image: linear-gradient(to bottom, rgba(8, 77, 218, 0.6) 5%, rgba(30, 37, 166, 0.29) 95%),*/
-    /*url("../../static/images/JPG/BACKGROUND LINEAL BLACK CSJ.jpg");*/
-    /*background-size: 40%;*/
+    background-image: linear-gradient(to bottom, rgba(3, 113, 171, .9) 20%, rgba(3, 113, 171, 0.9) 80%),
+    url("../../static/images/JPG/BACKGROUND LINEAL BLACK CSJ.jpg");
+    background-size: 40%;
     box-sizing: border-box;
-    /*background-attachment: fixed;*/
+    background-attachment: fixed;
     /*object-fit: contain;*/
 }
 
@@ -20,7 +20,6 @@ body {
     transition: all 0.2s;
     border-bottom: 1px solid rgba(33, 37, 41, 0.1);
 }
-
 
 body::-webkit-scrollbar {
     @apply bg-slate-200 rounded-lg w-2;
@@ -50,7 +49,7 @@ body::-webkit-scrollbar-thumb {
     width: 100%;
     height: 100%;
     background-image: url("../../static/images/JPG/BACKGROUND LINEAL BLACK CSJ.jpg");
-    background-size: cover;
+    background-size: 40%;
     background-position: center;
     opacity: 0.9;
     z-index: -1;

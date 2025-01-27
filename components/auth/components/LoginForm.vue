@@ -179,9 +179,9 @@ const closed = () => {
         ></el-input>
       </el-form-item>
 
-      <p @click="goResetPassword" class="text-sm -mt-6 max-w-max underline cursor-pointer mx-auto text-white">¿Olvidaste
-        la
-        contraseña?</p>
+      <p @click="goResetPassword" class="text-sm -mt-6 max-w-max underline cursor-pointer mx-auto text-white">
+        ¿Olvidaste la contraseña?
+      </p>
 
       <div class="flex items-center flex-col gap-5 btn-social-network">
         <el-button @click="signInWithGoogle">

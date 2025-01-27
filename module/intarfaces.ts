@@ -54,3 +54,10 @@ export interface IProduct {
     IdCategoria: number
 }
 
+export interface ICart {
+    uid: string;
+    userId: string;
+    productId:string;
+    quantity: number;
+}
+

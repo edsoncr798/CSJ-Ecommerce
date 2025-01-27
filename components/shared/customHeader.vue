@@ -8,6 +8,7 @@ import profileStorage from "@/components/auth/profile.storage";
 import {ElMessage} from "element-plus";
 import {signOut, getAuth} from "@firebase/auth";
 import type {IUser} from "@/module/intarfaces";
+import cartStore from "@/components/cart/cart.store";
 
 const userData = computed(() => profileStorage.getUsers())
 const router = useRouter();
@@ -17,6 +18,17 @@ const auth = getAuth();
 const model = ref({
   textSearch: '',
 })
+
+const isOpen = computed({
+  get: () => cartStore.getCart(),
+  set: (value) => {
+    cartStore.setIsOpenCart(value);
+  },
+})
+
+const openCart = () => {
+  isOpen.value = !isOpen.value;
+}
 
 const goToLogin = () => {
   router.push('/loginPage');
@@ -70,7 +82,7 @@ window.addEventListener('scroll', () => {
   <header id="mainHeader" class="bg-header w-full h-[150px] sticky top-0 z-50 header-style">
     <div class="w-[95%] h-full mx-auto flex justify-between items-center">
 
-      <img @click="goToHome" :src="logoCSJ" alt="logo CSJ" class="hover:cursor-pointer w-[100px] -mt-3">
+      <img @click="goToHome" :src="logoCSJ" alt="logo CSJ" class="hover:cursor-pointer w-[80px] -mt-3">
 
       <div>
         <el-input
@@ -135,7 +147,7 @@ window.addEventListener('scroll', () => {
 
         <div>
           <el-badge class="" :value="0">
-            <el-image class="w-[40px] cursor-pointer hover:scale-105 transition duration-500 ease-in-out" :src="cart" alt="cart img"/>
+            <el-image @click="openCart" class="w-[40px] cursor-pointer hover:scale-105 transition duration-500 ease-in-out" :src="cart" alt="cart img"/>
           </el-badge>
           <p class="-mt-2 text-sm text-white">S/ 0.00</p>
         </div>
