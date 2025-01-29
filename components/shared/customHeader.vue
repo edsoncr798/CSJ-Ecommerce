@@ -2,7 +2,7 @@
 import logoCSJ from '@/static/images/PNG/LOGOTIPO AL MARGEN.png'
 import cart from '@/static/images/PNG/carrito 3.png'
 import {Search} from '@element-plus/icons-vue'
-import { faUserCircle } from "@fortawesome/free-solid-svg-icons";
+import {faUserCircle} from "@fortawesome/free-solid-svg-icons";
 import {Avatar} from "@element-plus/icons-vue";
 import profileStorage from "@/components/auth/profile.storage";
 import {ElMessage} from "element-plus";
@@ -30,6 +30,7 @@ const openCart = () => {
   isOpen.value = !isOpen.value;
 }
 
+
 const goToLogin = () => {
   router.push('/loginPage');
 }
@@ -46,7 +47,7 @@ const goToProfile = () => {
   router.push('/profilePage');
 }
 
-const close = async () => {
+const logOut = async () => {
   try {
     await signOut(auth);
     ElMessage({
@@ -76,6 +77,16 @@ window.addEventListener('scroll', () => {
   }
 });
 
+const showModal = ref(false)
+
+const openModal = (modalName: string) => {
+  showModal.value = modalName === 'Productos';
+}
+
+const closeModal = (modalName: string) => {
+  showModal.value = false;
+}
+
 </script>
 
 <template>
@@ -95,11 +106,44 @@ window.addEventListener('scroll', () => {
         />
         <div class="absolute bottom-0 left-1/2 transform pb-2 -translate-x-1/2  w-[1000px] min-w-[700px]">
           <ul class="flex text-white justify-between items-center">
-            <li @click="(() =>(router.push('/')))" class="hover:text-[#FFDB00] hover:scale-125 cursor-pointer transition duration-500 ease-in-out">Inicio</li>
-            <li class="hover:text-[#FFDB00] hover:scale-125 cursor-pointer transition duration-500 ease-in-out">Acerca de</li>
-            <li @click="(() =>(router.push('/products')))" class="hover:text-[#FFDB00] hover:scale-125 cursor-pointer transition duration-500 ease-in-out">Productos</li>
-            <li class="hover:text-[#FFDB00] hover:scale-125 cursor-pointer transition duration-500 ease-in-out">Lineas</li>
-            <li class="hover:text-[#FFDB00] hover:scale-125 cursor-pointer transition duration-500 ease-in-out">Contacto</li>
+            <li @click="(() =>(router.push('/')))"
+                class="hover:text-[#FFDB00] cursor-pointer transition duration-500 ease-in-out">Inicio
+            </li>
+            <li class="hover:text-[#FFDB00] cursor-pointer transition duration-500 ease-in-out">Acerca de</li>
+            <li class="nav-item cursor-pointer ">
+              <a
+                  class="py-10 px-5"
+                  href="/"
+                  @mouseover="openModal('Productos')"
+                  @mouseleave="closeModal('Productos')"
+              >
+                Productos
+              </a>
+              <div
+                  v-if="openModal"
+                  class="w-[400px] hidden  opacity   duration-1000 transition modal-shadow text-white  left-1/2 -translate-x-1/2 z-50 bg-[#0371ABE5] fixed top-0 mt-8">
+                <h1 class="pl-2">Categorías</h1>
+                <ul class=" p-4 flex flex-col gap-3 font-normal">
+                  <li>
+                    <a class="pt-4" href="/">Esenciales</a>
+                  </li>
+                  <li>
+                    <a class="pt-4" href="/">Limpieza</a>
+                  </li>
+                  <li>
+                    <a class="pt-4" href="/">Confiteria</a>
+                  </li>
+                  <li>
+                    <a class="pt-4" href="/">Nuevos productos</a>
+                  </li>
+                  <li>
+                    <a class="pt-4" href="/products">Todos los productos</a>
+                  </li>
+                </ul>
+              </div>
+            </li>
+            <li class="hover:text-[#FFDB00] cursor-pointer transition duration-500 ease-in-out">Lineas</li>
+            <li class="hover:text-[#FFDB00] cursor-pointer transition duration-500 ease-in-out">Contacto</li>
           </ul>
         </div>
       </div>
@@ -119,7 +163,8 @@ window.addEventListener('scroll', () => {
 
         <div v-else class="flex items-center">
 
-          <div v-if="!userData?.photoURL" class="text-white w-[30px] h-[30px] rounded-full bg-slate-500 flex justify-center items-center">
+          <div v-if="!userData?.photoURL"
+               class="text-white w-[30px] h-[30px] rounded-full bg-slate-500 flex justify-center items-center">
             <el-icon size="25">
               <Avatar/>
             </el-icon>
@@ -132,22 +177,24 @@ window.addEventListener('scroll', () => {
               class="menu_profile"
           >
             <el-sub-menu index="0">
-              <template  #title>
+              <template #title>
                 <p class="whitespace-nowrap overflow-hidden text-ellipsis w-[90px]">
-                  {{userData.first_name || userData.displayName}}
+                  {{ userData.first_name || userData.displayName }}
                 </p>
               </template>
               <el-menu-item @click="goToProfile" index="0-1">Perfil</el-menu-item>
               <el-menu-item index="0-2">Mi cuenta</el-menu-item>
               <el-menu-item index="0-3">Mis Pedidos</el-menu-item>
-              <el-menu-item @click="close" index="0-3">Cerrar sesión</el-menu-item>
+              <el-menu-item @click="logOut" index="0-3">Cerrar sesión</el-menu-item>
             </el-sub-menu>
           </el-menu>
         </div>
 
         <div>
           <el-badge class="" :value="0">
-            <el-image @click="openCart" class="w-[40px] cursor-pointer hover:scale-105 transition duration-500 ease-in-out" :src="cart" alt="cart img"/>
+            <el-image @click="openCart"
+                      class="w-[40px] cursor-pointer hover:scale-105 transition duration-500 ease-in-out" :src="cart"
+                      alt="cart img"/>
           </el-badge>
           <p class="-mt-2 text-sm text-white">S/ 0.00</p>
         </div>
@@ -157,7 +204,11 @@ window.addEventListener('scroll', () => {
 </template>
 
 <style>
-.scrolled{
+.nav-item ul li:hover {
+  color: #FFDB00;
+}
+
+.scrolled {
   backdrop-filter: blur(10px);
   transition: backdrop-filter 0.5s ease;
 }
@@ -192,7 +243,6 @@ window.addEventListener('scroll', () => {
   border-bottom: none !important;
 }
 
-
 .el-menu {
   --el-menu-bg-color: #0e3689;
   --el-menu-text-color: #fff;
@@ -200,5 +250,30 @@ window.addEventListener('scroll', () => {
   border-color: transparent !important;
 }
 
+.nav-item:hover .opacity {
+  display: block;
+  animation: linear .8s liner;
+}
+
+@keyframes liner {
+  0% {
+    opacity: 0;
+
+  }
+  100% {
+    opacity: 1;
+
+  }
+}
+
+.nav-item:hover .opacity {
+  opacity: 1;
+}
+
+.modal-shadow {
+  box-shadow: 1px 1px 1px 2px rgba(99, 93, 93, 0.75);
+  -webkit-box-shadow: 1px 1px 9px 1px rgba(99, 93, 93, 0.75);
+  -moz-box-shadow: 1px 1px 7px 9px rgba(99, 93, 93, 0.75);
+}
 
 </style>

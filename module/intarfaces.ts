@@ -38,7 +38,7 @@ export enum IGender {
 
 export interface IProduct {
     Id: number;
-    Codigo: number;
+    Codigo: string;
     Nombre: string;
     Factor: number;
     IDUnidadBase: number;

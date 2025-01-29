@@ -2,18 +2,16 @@
 
 import {faCartPlus} from "@fortawesome/free-solid-svg-icons";
 import { formatCurrency } from "@/composables/utils";
+import type {IProduct} from "@/module/intarfaces";
 const router = useRouter();
 
-const props = defineProps({
-  productData: {
-    type: Object,
-    required: true,
-  },
-})
+const props = defineProps<{
+  productData: IProduct[];
+}>();
 
 console.log('productos', props.productData)
 
-const goToProductDetails = async (productId: string) => {
+const goToProductDetails = async (productId: number) => {
   await router.push(`/products/${productId}`);
 }
 
@@ -21,34 +19,33 @@ const goToProductDetails = async (productId: string) => {
 </script>
 
 <template>
-  <el-card class="w-full max-w-[300px] h-[420px] place-self-center" v-for="product in props.productData"
-           :key="product.PKID">
-    <div class="grid w-full h-[300px] cursor-pointer relative">
-      <el-button size="default" type="primary" plain class="absolute left-3 top-3 z-40">Disponible</el-button>
-      <el-image @click="goToProductDetails(product.Id)" class="w-[180px] h-[250px] object-cover aspect-square  m-auto"
-                :src="product.ImagenProducto"
-                alt="img"/>
-    </div>
-    <div class="bg-[#f5f5f5] pt-2 px-4 flex flex-col h-[120px]">
-      <p @click="goToProductDetails(product.Id)" class="cursor-pointer flex-1 text-sm font-extrabold">{{ product.Nombre }}</p>
-      <div class="flex h-20  justify-between items-center w-full">
-        <ul>
-          <li class="font-thin text-slate-300 text-sm">Precio:<br>
-            <strong class="text-lg text-black font-extrabold">
-              {{ formatCurrency(product.PrecioUnidadBase) }}
-            </strong>
-            <span class="text-slate-500"> X {{ product.UnidadBase }}</span>
-          </li>
-        </ul>
-        <el-tooltip placement="top" effect="light" content="Agregar producto">
-          <button class="bg-[#2c00d5] w-[40px] h-[40px] rounded-xl grid">
-            <font-awesome-icon class="text-white m-auto" :icon="faCartPlus"/>
-          </button>
-        </el-tooltip>
+    <el-card class="w-full max-w-[300px] h-[420px] place-self-center" v-for="product in props.productData"
+             :key="product.Id">
+      <div class="grid w-full h-[300px] cursor-pointer relative">
+        <el-button size="default" type="primary" plain class="absolute left-3 top-3 z-40">Disponible</el-button>
+        <el-image @click="goToProductDetails(product.Id)" class="w-[180px] h-[250px] object-cover aspect-square  m-auto"
+                  :src="product.ImagenProducto"
+                  alt="img"/>
       </div>
-    </div>
-  </el-card>
-
+      <div class="bg-[#f5f5f5] pt-2 px-4 flex flex-col h-[120px]">
+        <p @click="goToProductDetails(product.Id)" class="cursor-pointer flex-1 text-sm font-extrabold">{{ product.Nombre }}</p>
+        <div class="flex h-20  justify-between items-center w-full">
+          <ul>
+            <li class="font-thin text-slate-300 text-sm">Precio:<br>
+              <strong class="text-lg text-black font-extrabold">
+                {{ formatCurrency(product.PrecioUnidadBase) }}
+              </strong>
+              <span class="text-slate-500"> X {{ product.UnidadBase }}</span>
+            </li>
+          </ul>
+          <el-tooltip placement="top" effect="light" content="Agregar producto">
+            <button class="bg-[#2c00d5] w-[40px] h-[40px] rounded-xl grid">
+              <font-awesome-icon class="text-white m-auto" :icon="faCartPlus"/>
+            </button>
+          </el-tooltip>
+        </div>
+      </div>
+    </el-card>
 </template>
 
 <style>

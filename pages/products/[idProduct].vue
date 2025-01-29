@@ -4,12 +4,12 @@ import ProductDetailsSkeleton from "@/components/skeleton/productDetails-skeleto
 import {formatCurrency} from "@/composables/utils";
 
 const isLoading = ref(false);
-const product = computed(() => productStore.getProducts())
-const amount = ref(1)
+const product = computed(() => productStore.getProducts());
+const amount = ref(1);
 
 const fetchData = async () => {
   const {idProduct} = useRoute().params;
-  const api_url = `https://541d-132-251-65-21.ngrok-free.app/api/products/${idProduct}`;
+  const api_url = `https://c99d-132-251-65-11.ngrok-free.app/api/products/${idProduct}`;
 
 
   const response = await fetch(api_url, {headers: {'ngrok-skip-browser-warning': 'true'}});

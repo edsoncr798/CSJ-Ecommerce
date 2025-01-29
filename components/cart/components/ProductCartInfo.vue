@@ -9,7 +9,7 @@ import {faTrashCan} from "@fortawesome/free-solid-svg-icons";
   <div class="bg-white w-[100px] h-[100px]">
     <el-image alt="cart-info-img" />
   </div>
-  <div class="relative flex-1 ">
+  <div class="relative flex-1">
     <font-awesome-icon class="absolute top-2 right-2" :icon="faTrashCan"/>
     <p class="max-w-[200px]">titulo o descripcion asd asd del producto</p>
     <div>

@@ -4,32 +4,35 @@ const ProductCart = defineAsyncComponent(() => import('@/components/products/com
 const ProductCartSkeleton = defineAsyncComponent(() => import('@/components/skeleton/productCart-skeleton.vue'));
 
 const isLoading = ref(false);
-const productsData = ref({});
+const productsData = ref([]);
 
 
 const fetchProducts = async () => {
-  const api_url = `https://541d-132-251-65-21.ngrok-free.app/api/products`;
-  const response = await fetch(api_url,{headers: {'ngrok-skip-browser-warning': 'true'}});
-  if (!response.ok) {
-    throw new Error(`HTTP error! status: ${response.status}`);
+  const api_url = `https://c99d-132-251-65-11.ngrok-free.app/api/products`;
+  try {
+    const response = await fetch(api_url, { headers: { 'ngrok-skip-browser-warning': 'true' } });
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    const contentType = response.headers.get("content-type");
+    if (contentType && contentType.indexOf("application/json") !== -1) {
+      const data = await response.json();
+      if (Array.isArray(data.data) && data.data.length > 0) {  // Suponiendo que los datos están en la propiedad 'data'
+        productsData.value = data.data;
+      } else {
+        console.error("Received invalid product data");
+        productsData.value = [];
+      }
+    } else {
+      console.error("Received content is not JSON");
+      productsData.value = [];
+    }
+  } catch (error) {
+    console.error('Error fetching products:', error);
+    productsData.value = [];
   }
-  const contentType = response.headers.get("content-type");
-  if (contentType && contentType.indexOf("application/json") !== -1) {
-    productsData.value = await response.json();
-  } else {
-    console.error("Received content is not JSON");
-  }
-}
+};
 
-
-// const fetchProducts = async () => {
-//   const api_url = 'http://localhost:4000/api/products';
-//   const response = await fetch(api_url);
-//   if (!response.ok) {
-//       throw new Error(`HTTP error! status: ${response.status}`);
-//     }
-//   productsData.value = await response.json();
-// }
 
 onMounted(async () => {
   await fetchProducts();
