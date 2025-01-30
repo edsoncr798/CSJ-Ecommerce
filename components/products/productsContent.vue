@@ -5,10 +5,30 @@ const ProductCartSkeleton = defineAsyncComponent(() => import('@/components/skel
 
 const isLoading = ref(false);
 const productsData = ref([]);
+const route = useRoute();
 
 
-const fetchProducts = async () => {
-  const api_url = `https://c99d-132-251-65-11.ngrok-free.app/api/products`;
+
+
+
+const fetchProducts = async (filter: string) => {
+  const urlBase = 'https://5b0b-45-5-58-10.ngrok-free.app/api/products'
+  let api_url = '';
+
+  if (filter === 'essential') {
+    api_url = `${urlBase}/essential`;
+  } else if (filter === 'cleaning') {
+    api_url = `${urlBase}/category?id=04`;
+  } else if (filter === 'care') {
+    api_url = `${urlBase}/category?id=51`;
+  } else if (filter === 'confectionery') {
+    api_url = `${urlBase}/confectionery`;
+  } else if (filter === 'new') {
+    api_url = `${urlBase}`;
+  } else if (filter === 'all') {
+    api_url = `${urlBase}`;
+  }
+
   try {
     const response = await fetch(api_url, { headers: { 'ngrok-skip-browser-warning': 'true' } });
     if (!response.ok) {
@@ -35,8 +55,14 @@ const fetchProducts = async () => {
 
 
 onMounted(async () => {
-  await fetchProducts();
-  isLoading.value = true;
+  const filter = route.query.filter as string || '';
+  await fetchProducts(filter).then(() => {
+    isLoading.value = true;
+  });
+})
+
+watch(() => route.query.filter, (newFilter) => {
+  fetchProducts(newFilter as string);
 })
 
 </script>

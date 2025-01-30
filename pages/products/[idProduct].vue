@@ -9,7 +9,7 @@ const amount = ref(1);
 
 const fetchData = async () => {
   const {idProduct} = useRoute().params;
-  const api_url = `https://c99d-132-251-65-11.ngrok-free.app/api/products/${idProduct}`;
+  const api_url = `https://5b0b-45-5-58-10.ngrok-free.app/api/products/${idProduct}`;
 
 
   const response = await fetch(api_url, {headers: {'ngrok-skip-browser-warning': 'true'}});

@@ -79,12 +79,16 @@ window.addEventListener('scroll', () => {
 
 const showModal = ref(false)
 
-const openModal = (modalName: string) => {
-  showModal.value = modalName === 'Productos';
+const openModal = (text: string) => {
+  showModal.value = text=== 'Productos';
 }
 
-const closeModal = (modalName: string) => {
+const closeModal = (text: string) => {
   showModal.value = false;
+}
+
+const filterProducts = (filter: string) => {
+  router.push({path: `/products`, query: {filter}});
 }
 
 </script>
@@ -110,10 +114,9 @@ const closeModal = (modalName: string) => {
                 class="hover:text-[#FFDB00] cursor-pointer transition duration-500 ease-in-out">Inicio
             </li>
             <li class="hover:text-[#FFDB00] cursor-pointer transition duration-500 ease-in-out">Acerca de</li>
-            <li class="nav-item cursor-pointer ">
+            <li class="nav-item hover:text-[#FFDB00] cursor-default">
               <a
                   class="py-10 px-5"
-                  href="/"
                   @mouseover="openModal('Productos')"
                   @mouseleave="closeModal('Productos')"
               >
@@ -122,22 +125,25 @@ const closeModal = (modalName: string) => {
               <div
                   v-if="openModal"
                   class="w-[400px] hidden  opacity   duration-1000 transition modal-shadow text-white  left-1/2 -translate-x-1/2 z-50 bg-[#0371ABE5] fixed top-0 mt-8">
-                <h1 class="pl-2">Categorías</h1>
+                <h1 class="pl-2 cursor-default">Categorías</h1>
                 <ul class=" p-4 flex flex-col gap-3 font-normal">
                   <li>
-                    <a class="pt-4" href="/">Esenciales</a>
+                    <a class="pt-4" @click="filterProducts('essential')">Esenciales</a>
                   </li>
                   <li>
-                    <a class="pt-4" href="/">Limpieza</a>
+                    <a class="pt-4" @click="filterProducts('cleaning')">Limpieza</a>
                   </li>
                   <li>
-                    <a class="pt-4" href="/">Confiteria</a>
+                    <a class="pt-4" @click="filterProducts('care')">Cuidado personal</a>
                   </li>
                   <li>
-                    <a class="pt-4" href="/">Nuevos productos</a>
+                    <a class="pt-4" @click="filterProducts('confectionery')">Confitería o Golosinas</a>
                   </li>
                   <li>
-                    <a class="pt-4" href="/products">Todos los productos</a>
+                    <a class="pt-4" @click="filterProducts('new')">Nuevos productos</a>
+                  </li>
+                  <li>
+                    <a class="pt-4" @click="filterProducts('all')">Todos los productos</a>
                   </li>
                 </ul>
               </div>
