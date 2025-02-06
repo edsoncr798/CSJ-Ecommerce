@@ -48,6 +48,8 @@ export interface IProduct {
     UnidadReferencia: string;
     PrecioUnidadBase: number;
     PrecioUnidadRef: number;
+    StockFisico: number;
+    StockPorEntregar: number;
     Peso: number;
     Proveedor: string;
     IdProveedor: number;

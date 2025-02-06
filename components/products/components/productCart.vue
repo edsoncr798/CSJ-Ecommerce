@@ -21,13 +21,18 @@ const goToProductDetails = async (productId: number) => {
 <template>
     <el-card class="w-full max-w-[300px] h-[420px] place-self-center" v-for="product in props.productData"
              :key="product.Id">
-      <div class="grid w-full h-[300px] cursor-pointer relative">
-        <el-button size="default" type="primary" plain class="absolute left-3 top-3 z-40">Disponible</el-button>
+      <div class="grid w-full bg-[#f5f5f5]  h-[300px] cursor-pointer relative">
+        <el-button size="default"
+                   :type="product.StockFisico > product.StockPorEntregar ? 'primary' : 'danger'"
+                   plain class="absolute left-3 top-3 z-40"
+        >
+          {{product.StockFisico > product.StockPorEntregar ? 'Disponible' : 'No disponible'}}
+        </el-button>
         <el-image @click="goToProductDetails(product.Id)" class="w-[180px] h-[250px] object-cover aspect-square  m-auto"
                   :src="product.ImagenProducto"
                   alt="img"/>
       </div>
-      <div class="bg-[#f5f5f5] pt-2 px-4 flex flex-col h-[120px]">
+      <div class="bg-white pt-2 px-4 flex flex-col h-[120px]">
         <p @click="goToProductDetails(product.Id)" class="cursor-pointer flex-1 text-sm font-extrabold">{{ product.Nombre }}</p>
         <div class="flex h-20  justify-between items-center w-full">
           <ul>

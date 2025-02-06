@@ -1,5 +1,7 @@
 <script setup lang="ts">
 
+const productsContent = defineAsyncComponent(() => import('@/components/products/productsContent.vue'));
+
 </script>
 
 <template>

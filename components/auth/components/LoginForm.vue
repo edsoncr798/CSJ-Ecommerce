@@ -74,7 +74,7 @@ const signInWithGoogle = async () => {
     console.error('Error al iniciar sesión:', error);
     ElMessage.error(error.message);
   }
-}
+};
 
 const signInWithFacebook = async () => {
   if (!auth) return;
@@ -136,7 +136,6 @@ const signInWithFacebook = async () => {
     }
   }
 };
-
 
 const closed = () => {
   router.push('/');

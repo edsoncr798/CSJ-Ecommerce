@@ -12,7 +12,7 @@ const route = useRoute();
 
 
 const fetchProducts = async (filter: string) => {
-  const urlBase = 'https://5b0b-45-5-58-10.ngrok-free.app/api/products'
+  const urlBase = 'https://1097-181-176-22-207.ngrok-free.app/api/products'
   let api_url = '';
 
   if (filter === 'essential') {
@@ -24,7 +24,7 @@ const fetchProducts = async (filter: string) => {
   } else if (filter === 'confectionery') {
     api_url = `${urlBase}/confectionery`;
   } else if (filter === 'new') {
-    api_url = `${urlBase}`;
+    api_url = `${urlBase}/new`;
   } else if (filter === 'all') {
     api_url = `${urlBase}`;
   }

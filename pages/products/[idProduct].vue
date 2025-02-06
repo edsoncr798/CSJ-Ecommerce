@@ -4,24 +4,28 @@ import ProductDetailsSkeleton from "@/components/skeleton/productDetails-skeleto
 import {formatCurrency} from "@/composables/utils";
 
 const isLoading = ref(false);
-const product = computed(() => productStore.getProducts());
+const {idProduct} = useRoute().params;
+const product = computed(() => productStore.getProductById(Number(idProduct)));
 const amount = ref(1);
 
 const fetchData = async () => {
-  const {idProduct} = useRoute().params;
-  const api_url = `https://5b0b-45-5-58-10.ngrok-free.app/api/products/${idProduct}`;
-
-
-  const response = await fetch(api_url, {headers: {'ngrok-skip-browser-warning': 'true'}});
-  if (!response.ok) {
-    throw new Error('Network response was not ok');
-  }
-  const contentType = response.headers.get("content-type");
-  if (contentType && contentType.indexOf("application/json") !== -1) {
+  try {
+    const api_url = `https://1097-181-176-22-207.ngrok-free.app/api/products/${idProduct}`;
+    
+    const response = await fetch(api_url, {
+      headers: {'ngrok-skip-browser-warning': 'true'}
+    });
+    
+    if (!response.ok) {
+      throw new Error('Error al cargar el producto');
+    }
+    
     const data = await response.json();
-    productStore.setProducts(data);
-  } else {
-    console.error("Received content is not JSON");
+    productStore.setProducts([data]); // Asumiendo que la API devuelve un solo producto
+    isLoading.value = false;
+  } catch (error) {
+    console.error('Error:', error);
+    isLoading.value = false;
   }
 }
 
@@ -29,6 +33,7 @@ onMounted(async () => {
   await fetchData();
   isLoading.value = true;
 })
+
 </script>
 
 <template>
@@ -39,13 +44,13 @@ onMounted(async () => {
     <article v-else class="flex justify-center gap-8 shadow">
       <div class="h-[400px] w-[400px] bg-[#ffffff] grid rounded-sm p-2">
         <el-image class="w-full bg-auto object-cover bg-no-repeat bg-center h-full place-self-center"
-                  :src="product.ImagenProducto"/>
+                  :src="product?.ImagenProducto"/>
       </div>
       <div class="pr-5 flex flex-col gap-4">
         <ul class="text-[#FFDB00] text-2xl font-extrabold">
-          <li class="w-max max-w-[400px]">{{ product.Nombre }}</li>
-          <li class="text-[20px] font-thin mb-5 text-white">SKU: {{ product.Codigo }} </li>
-          <li class="text-lg text-white">{{ formatCurrency(product.PrecioUnidadBase) }}</li>
+          <li class="w-max max-w-[400px]">{{ product?.Nombre }}</li>
+          <li class="text-[20px] font-thin mb-5 text-white">SKU: {{ product?.Codigo }} </li>
+          <li class="text-lg text-white">{{ formatCurrency(product?.PrecioUnidadBase) }}</li>
         </ul>
 
         <div class="w-[70px] text-white">

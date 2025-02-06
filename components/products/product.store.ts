@@ -1,18 +1,27 @@
 import type {IProduct} from "@/module/intarfaces";
 
 
+
 const state = reactive({
-    product: [] as IProduct[],
+    products: [] as IProduct[],
 });
 
 
 const getters = {
-    getProducts: () => state.product,
+    getProducts: () => state.products,
+
+    getProductById: (idProduct: number) : IProduct | undefined=> {
+        const product = state.products.find((product) => product.Id === idProduct);
+        if(!product){
+            console.warn(`Producto con id ${idProduct} no encontrado`);
+        }
+        return product;
+    }
 }
 
 const mutations = {
     setProducts: (product: IProduct[]) => {
-        state.product= product;
+        state.products = product;
     }
 }
 
