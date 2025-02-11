@@ -11,7 +11,7 @@ const amount = ref(1);
 const fetchData = async () => {
   try {
     // const api_url = `http://localhost:4000/api/products/${idProduct}`;
-    const api_url = `https://dd12-181-176-22-64.ngrok-free.app/api/products/${idProduct}`;
+    const api_url = `https://7f9e-181-176-22-160.ngrok-free.app/api/products/${idProduct}`;
     
     const response = await fetch(api_url, {
       headers: {'ngrok-skip-browser-warning': 'true'}
