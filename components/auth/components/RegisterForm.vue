@@ -7,9 +7,9 @@ import logoGoogle from "@/static/images/PNG/GOOGLE LOGO COLOR.png";
 import {faFacebook} from "@fortawesome/free-brands-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {fetchSignInMethodsForEmail, GoogleAuthProvider, signInWithPopup} from "@firebase/auth";
-import {IDistrict, IDocument, IGender, type IUser} from "@/module/intarfaces";
+import { IDistrictType, IDocumentType, IGenderType, type IUserRegistration} from "@/module/intarfaces";
 import registerRules from "@/components/auth/rules/registerRules";
-import registerUser from "@/components/auth/actions/registerUser";
+import { registerUser } from "@/components/auth/actions/registerUser";
 
 const router = useRouter();
 const isAcceptTerm = ref(false);
@@ -45,36 +45,24 @@ const goToLogin = () => {
   router.push('/loginPage');
 }
 
-// const fetchDistricts = async () => {
-//   const api_url = `${import.meta.env.VITE_APP_BACKEND_URL}/api/productos`;
-//   const response = await fetch(api_url);
-//
-//   const data = await response.json();
-//   console.log('Datos:', data);
-//
-//   return {
-//     props: {data: data},
-//   }
-//
-// }
-
-const districts = ref<IDistrict[]>([IDistrict.district1, IDistrict.district2, IDistrict.district3, IDistrict.district4]);
-const genders = ref<IGender[]>([IGender.male, IGender.female]);
-const typeDocument = ref<IDocument[]>([IDocument.dni, IDocument.ruc])
+const districts = ref<IDistrictType[]>([IDistrictType.district1, IDistrictType.district2, IDistrictType.district3, IDistrictType.district4]);
+const genders = ref<IGenderType[]>([IGenderType.male, IGenderType.female]);
+const typeDocument = ref<IDocumentType[]>([IDocumentType.dni, IDocumentType.ruc])
 
 const initialData = ref({
-  first_name: '',
-  last_name: '',
-  document_number: '',
-  phone_number: '',
-  gender: '',
-  birthday: '',
-  address: '',
-  district: '',
+  Nombre: '',
+  Apellido: '',
   email: '',
   password: '',
-  confirm_password: '',
-} as IUser);
+  Genero: '',
+  FechaCumpleanio: '',
+  DocIdentidad: '',
+  Direccion1: '',
+  Distrito1: '',
+  TelefonoGeneral: ''
+} as IUserRegistration);
+
+const  confirm_password = ref('');
 
 
 const saveInitialData = async () => {
@@ -88,7 +76,7 @@ const saveInitialData = async () => {
       return;
     }
 
-    if (initialData.value.password != initialData.value.confirm_password) {
+    if (initialData.value.password != confirm_password.value) {
       ElMessage.error('Las contraseñas no coincides')
       return;
     }
@@ -173,16 +161,16 @@ const signInWithFacebook = async () => {
           <el-input
               style="width: 220px"
               class="el_input-design"
-              clearable v-model="initialData.first_name"
+              clearable v-model="initialData.Nombre"
               type="text"
               placeholder="Nombre"/>
         </el-form-item>
         <el-form-item prop="last_name">
-          <el-input class="el_input-design" style="width: 220px" clearable v-model="initialData.last_name" type="text"
+          <el-input class="el_input-design" style="width: 220px" clearable v-model="initialData.Apellido" type="text"
                     placeholder="Apellido"/>
         </el-form-item>
         <el-form-item prop="document_number">
-          <el-select class="" style="width: 220px;" v-model="initialData.document_number"
+          <el-select class="" style="width: 220px;" v-model="initialData.DocIdentidad"
                      placeholder="Tipo de documento">
             <el-option v-for="item in typeDocument" :key="item" :label="item" :value="item"/>
           </el-select>
@@ -190,12 +178,12 @@ const signInWithFacebook = async () => {
       </div>
       <div class="flex justify-center gap-5">
         <el-form-item prop="phone_number">
-          <el-input class="input-login-2" style="width: 220px" maxlength="9" clearable v-model.number="initialData.phone_number"
+          <el-input class="input-login-2" style="width: 220px" maxlength="9" clearable v-model.number="initialData.TelefonoGeneral"
                     type="text"
                     placeholder="Celular"/>
         </el-form-item>
         <el-form-item prop="address">
-          <el-input class="input-login-2" style="width: 220px" clearable v-model="initialData.address" type="text"
+          <el-input class="input-login-2" style="width: 220px" clearable v-model="initialData.Direccion1" type="text"
                     placeholder="Dirección"/>
         </el-form-item>
       </div>
@@ -203,19 +191,19 @@ const signInWithFacebook = async () => {
         <el-form-item prop="birthday">
           <el-date-picker
               style="width: 220px;"
-              v-model="initialData.birthday"
+              v-model="initialData.FechaCumpleanio"
               type="dates"
               placeholder="Fecha de nacimiento"
           />
         </el-form-item>
         <el-form-item prop="district">
-          <el-select class="" style="width: 220px;" v-model="initialData.district"
+          <el-select class="" style="width: 220px;" v-model="initialData.Distrito1"
                      placeholder="Seleccione su distrito">
             <el-option v-for="item in districts" :key="item" :label="item" :value="item"/>
           </el-select>
         </el-form-item>
         <el-form-item prop="gender">
-          <el-select class="" style="width: 220px;" v-model="initialData.gender"
+          <el-select class="" style="width: 220px;" v-model="initialData.Genero"
                      placeholder="Seleccione su sexo">
             <el-option v-for="item in genders" :key="item" :label="item" :value="item"/>
           </el-select>
@@ -245,7 +233,7 @@ const signInWithFacebook = async () => {
           </div>
         </div>
         <el-form-item prop="confirm_password">
-          <el-input class="input-login-2" style="width: 220px" show-password v-model="initialData.confirm_password" type="password"
+          <el-input class="input-login-2" style="width: 220px" show-password v-model="confirm_password" type="password"
                     placeholder="Confirmar contraseña"/>
         </el-form-item>
       </div>

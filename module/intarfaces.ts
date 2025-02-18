@@ -1,24 +1,9 @@
-export interface ILogin {
+export interface ILoginCredentials {
     email: string;
     password: string;
 }
 
-
-// export interface IUser {
-//     uid?: string;
-//     Nombre: string;
-//     Apellido: string;
-//     DocIdentidad: IDocument | string;
-//     TelefonoGeneral: string;
-//     Genero: IGender | string;
-//     birthdate?: string;
-//     address?: string;
-//     district: IDistrict | string;
-//     email: string;
-//     password?: string;
-// }
-
-export interface IUser {
+export interface IUserDB {
     uid?: string;
     IdUsuario: number;
     NombreCompleto?: string;
@@ -28,33 +13,43 @@ export interface IUser {
     SegundoNombre?: string;
     NumeroDocumento: string;
     Telefono: string;
-    Genero: IGender | string;
+    Genero:  string;
     Departamento: string;
     Direccion: string;
     FechaCumpleaños: string;
-    Distrito: IDistrict | string;
+    Distrito: string;
     Provincia: string;
-    TipoDocumento: IDocument | string;
+    TipoDocumento: string;
     Email: string;
     password?: string;
 }
 
+export interface IUserRegistration {
+    Nombre: string;
+    Apellido: string;
+    email: string;
+    password: string;
+    Genero: string;
+    FechaCumpleanio: string;
+    DocIdentidad: string;
+    Direccion1: string;
+    Distrito1: string;
+    TelefonoGeneral: string;
+}
 
-
-
-export enum IDistrict {
+export enum IDistrictType {
     district1 = "IQUITOS",
     district2 = "BELEN",
     district3 = "SAN JUAN",
     district4 = "PUNCHANA"
 }
 
-export enum IDocument {
+export enum IDocumentType {
     dni = 'DNI',
     ruc = 'RUC',
 }
 
-export enum IGender {
+export enum IGenderType {
     female = "Femenino",
     male = "Masculino",
 }

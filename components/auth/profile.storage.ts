@@ -1,10 +1,8 @@
-// import type {IUser} from "@/module/intarfaces";
-
-import type { IUser } from "@/module/intarfaces"
+import type { IUserDB } from "@/module/intarfaces"
 
 
 const state = reactive({
-    user: null as IUser | null,
+    user: null as IUserDB | null,
     isLoggedIn: false,
 })
 
@@ -16,7 +14,7 @@ const getters = {
 
 
 const actions = {
-    setUser: (user: IUser) => state.user = user,
+    setUser: (user: IUserDB) => state.user = user,
     setIsLoggedIn: (isLoggedIn: boolean) => state.isLoggedIn = isLoggedIn,
 }
 

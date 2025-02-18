@@ -13,7 +13,7 @@ import {
   signInWithPopup
 } from "@firebase/auth";
 import profileStorage from "@/components/auth/profile.storage";
-import type {ILogin} from "@/module/intarfaces";
+import type {ILoginCredentials } from "@/module/intarfaces";
 import setLocalstorageAuth from "@/components/auth/actions/setLocalstorageAuth";
 import signInWithEmailAndPass from "@/components/auth/actions/auth_login";
 
@@ -24,7 +24,7 @@ const auth = useFirebaseAuth();
 const userName = computed(() => profileStorage.getUsers()?.NombreCompleto);
 
 
-const model = reactive<ILogin>({
+const model = reactive<ILoginCredentials>({
   email: '',
   password: '',
 });

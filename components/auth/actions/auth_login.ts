@@ -1,4 +1,4 @@
-import {type ILogin, type IUser} from "@/module/intarfaces";
+import {type ILoginCredentials, type IUserDB} from "@/module/intarfaces";
 import {
     getAuth,
     signInWithEmailAndPassword,
@@ -7,7 +7,7 @@ import {ElMessage} from "element-plus";
 import setLocalstorageAuth from "@/components/auth/actions/setLocalstorageAuth";
 import profileStorage from "@/components/auth/profile.storage";
 
-export default async function signInWithEmailAndPass(model: ILogin) {
+export default async function signInWithEmailAndPass(model: ILoginCredentials) {
 
     try {
         // Intentar iniciar sesión con correo y contraseña
@@ -41,7 +41,7 @@ export default async function signInWithEmailAndPass(model: ILogin) {
         }
 
 
-        const user: IUser = {
+        const user: IUserDB = {
             uid: firebaseResponse.user.uid,
             IdUsuario: data.data.user.IdUsuario,
             FechaCumpleaños: data.data.user.FechaCumpleaños,
