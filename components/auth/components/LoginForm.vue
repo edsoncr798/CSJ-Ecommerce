@@ -21,7 +21,7 @@ const router = useRouter();
 const form = ref();
 const isLoading = ref(false);
 const auth = useFirebaseAuth();
-const userName = computed(() => profileStorage.getUsers()?.first_name);
+const userName = computed(() => profileStorage.getUsers()?.NombreCompleto);
 
 
 const model = reactive<ILogin>({
@@ -67,7 +67,7 @@ const signInWithGoogle = async () => {
     await router.push('/');
     ElMessage.success('Bienvenido' + user.displayName);
     console.log(user);
-    profileStorage.setUser(user);
+    profileStorage.getUsers(user)
     setLocalstorageAuth(user);
   } catch (error: any) {
     // Manejo de errores

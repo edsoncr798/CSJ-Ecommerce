@@ -4,20 +4,43 @@ export interface ILogin {
 }
 
 
+// export interface IUser {
+//     uid?: string;
+//     Nombre: string;
+//     Apellido: string;
+//     DocIdentidad: IDocument | string;
+//     TelefonoGeneral: string;
+//     Genero: IGender | string;
+//     birthdate?: string;
+//     address?: string;
+//     district: IDistrict | string;
+//     email: string;
+//     password?: string;
+// }
+
 export interface IUser {
-    uid: string;
-    first_name: string;
-    last_name: string;
-    document_number: IDocument | string;
-    phone_number: string;
-    gender: IGender | string;
-    birthday: string;
-    address: string;
-    district: IDistrict | string;
-    email: string;
+    uid?: string;
+    IdUsuario: number;
+    NombreCompleto?: string;
+    ApellidoPaterno: string;
+    ApellidoMaterno: string;
+    PrimerNombre: string;
+    SegundoNombre?: string;
+    NumeroDocumento: string;
+    Telefono: string;
+    Genero: IGender | string;
+    Departamento: string;
+    Direccion: string;
+    FechaCumpleaños: string;
+    Distrito: IDistrict | string;
+    Provincia: string;
+    TipoDocumento: IDocument | string;
+    Email: string;
     password?: string;
-    confirm_password?: string;
 }
+
+
+
 
 export enum IDistrict {
     district1 = "IQUITOS",

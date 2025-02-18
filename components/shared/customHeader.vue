@@ -128,22 +128,22 @@ const filterProducts = (filter: string) => {
                 <h1 class="pl-2 cursor-default">Categorías</h1>
                 <ul class=" p-4 flex flex-col gap-3 font-normal">
                   <li>
-                    <a class="pt-4" @click="filterProducts('essential')">Esenciales</a>
+                    <a class="pt-4 cursor-pointer" @click="filterProducts('essential')">Esenciales</a>
                   </li>
                   <li>
-                    <a class="pt-4" @click="filterProducts('cleaning')">Limpieza</a>
+                    <a class="pt-4 cursor-pointer" @click="filterProducts('cleaning')">Limpieza</a>
                   </li>
                   <li>
-                    <a class="pt-4" @click="filterProducts('care')">Cuidado personal</a>
+                    <a class="pt-4 cursor-pointer" @click="filterProducts('care')">Cuidado personal</a>
                   </li>
                   <li>
-                    <a class="pt-4" @click="filterProducts('confectionery')">Confitería o Golosinas</a>
+                    <a class="pt-4 cursor-pointer" @click="filterProducts('confectionery')">Confitería o Golosinas</a>
                   </li>
                   <li>
-                    <a class="pt-4" @click="filterProducts('new')">Nuevos productos</a>
+                    <a class="pt-4 cursor-pointer" @click="filterProducts('new')">Nuevos productos</a>
                   </li>
                   <li>
-                    <a class="pt-4" @click="filterProducts('all')">Todos los productos</a>
+                    <a class="pt-4 cursor-pointer" @click="filterProducts('all')">Todos los productos</a>
                   </li>
                 </ul>
               </div>
@@ -185,7 +185,7 @@ const filterProducts = (filter: string) => {
             <el-sub-menu index="0">
               <template #title>
                 <p class="whitespace-nowrap overflow-hidden text-ellipsis w-[90px]">
-                  {{ userData.first_name || userData.displayName }}
+                  {{ userData.PrimerNombre }} {{ userData.ApellidoPaterno }}	
                 </p>
               </template>
               <el-menu-item @click="goToProfile" index="0-1">Perfil</el-menu-item>
