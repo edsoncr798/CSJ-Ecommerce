@@ -2,11 +2,9 @@
 import {faCheck, faXmark} from "@fortawesome/free-solid-svg-icons";
 import {ElMessage} from "element-plus";
 import logoCSJ from '@/static/images/PNG/LOGOTIPO AL MARGEN.png'
-import {useFirebaseAuth} from "vuefire";
 import logoGoogle from "@/static/images/PNG/GOOGLE LOGO COLOR.png";
 import {faFacebook} from "@fortawesome/free-brands-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
-import {fetchSignInMethodsForEmail, GoogleAuthProvider, signInWithPopup} from "@firebase/auth";
 import { IDistrictType, IGenderType, type IUserRegistration} from "@/module/intarfaces";
 import registerRules from "@/components/auth/rules/registerRules";
 import { registerUser } from "@/components/auth/actions/registerUser";
@@ -15,10 +13,7 @@ import { consultDocument } from '@/components/auth/actions/consultDocument'
 const router = useRouter();
 const isAcceptTerm = ref(false);
 const isLoading = ref(false);
-const auth = useFirebaseAuth();
-const provider = new GoogleAuthProvider();
 const formRef = ref()
-
 const form = ref<IUserRegistration>({
   Nombre: '',
   Apellido: '',
@@ -122,41 +117,6 @@ const handleSubmit = async () => {
   } finally {
     isLoading.value = false
   }
-}
-
-const signInWithGoogle = async () => {
-  try {
-    if (!auth) return;
-    const result = await signInWithPopup(auth, provider);
-    const user = result.user;
-
-    if (user.email) {
-      // Verifica si el correo electrónico ya está registrado
-      const signInMethods = await fetchSignInMethodsForEmail(auth, user.email);
-
-      if (signInMethods.length > 0) {
-        // El correo electrónico ya está registrado
-        console.log(`Bienvenido de nuevo, ${user.displayName}`);
-        // Redirige al usuario a la página de inicio
-
-        await router.push('/');
-        ElMessage.success('Bienvenido ' + user.displayName);
-      } else {
-        // El correo electrónico no está registrado
-        console.log('El correo electrónico no está registrado.');
-        // Sugerir al usuario que se registre
-
-        await router.push('/registerPage');
-      }
-    }
-  } catch (error) {
-    // Manejo de errores
-    console.error('Error al iniciar sesión:', error);
-  }
-};
-
-const signInWithFacebook = async () => {
-  console.log('hola facebook')
 }
 
 const handleDocumentChange = async () => {
@@ -336,11 +296,11 @@ const handleDocumentChange = async () => {
 
 
       <div class="flex items-center gap flex-col gap-5 btn-social-network">
-        <el-button style="width: 263px" @click="signInWithGoogle">
+        <el-button style="width: 263px">
           <el-image :src="logoGoogle" alt="logo google" class="w-[30px] mr-5"/>
           <p>Iniciar sesión con Google</p>
         </el-button>
-        <el-button style="width: 263px" @click="signInWithFacebook">
+        <el-button style="width: 263px">
           <font-awesome-icon :icon="faFacebook" class="text-[30px] mr-5"/>
           <p>Continuar con Facebook</p>
         </el-button>
