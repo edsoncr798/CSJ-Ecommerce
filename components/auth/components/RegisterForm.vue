@@ -9,6 +9,8 @@ import { IDistrictType, IGenderType, type IUserRegistration} from "@/module/inta
 import registerRules from "@/components/auth/rules/registerRules";
 import { registerUser } from "@/components/auth/actions/registerUser";
 import { consultDocument } from '@/components/auth/actions/consultDocument'
+import { GoogleAuthProvider, signInWithPopup } from "@firebase/auth";
+import { FacebookAuthProvider } from "@firebase/auth";
 
 const router = useRouter();
 const isAcceptTerm = ref(false);

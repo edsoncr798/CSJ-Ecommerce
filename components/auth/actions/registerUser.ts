@@ -1,6 +1,6 @@
 import type { IUserRegistration } from '@/module/intarfaces'
 
-const API_URL = 'https://e6b7-181-176-22-208.ngrok-free.app/api'
+const API_URL = 'https://78ff-181-176-22-46.ngrok-free.app/api'
 
 export const registerUser = async (userData: IUserRegistration) => {
     try {
