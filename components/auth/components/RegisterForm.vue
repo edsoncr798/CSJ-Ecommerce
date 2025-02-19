@@ -7,23 +7,40 @@ import logoGoogle from "@/static/images/PNG/GOOGLE LOGO COLOR.png";
 import {faFacebook} from "@fortawesome/free-brands-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {fetchSignInMethodsForEmail, GoogleAuthProvider, signInWithPopup} from "@firebase/auth";
-import { IDistrictType, IDocumentType, IGenderType, type IUserRegistration} from "@/module/intarfaces";
+import { IDistrictType, IGenderType, type IUserRegistration} from "@/module/intarfaces";
 import registerRules from "@/components/auth/rules/registerRules";
 import { registerUser } from "@/components/auth/actions/registerUser";
+import { consultDocument } from '@/components/auth/actions/consultDocument'
 
 const router = useRouter();
 const isAcceptTerm = ref(false);
 const isLoading = ref(false);
 const auth = useFirebaseAuth();
 const provider = new GoogleAuthProvider();
-const form = ref();
-const passwordValidations = reactive([] as {
-  message: string;
-  valid: boolean;
-}[]);
+const formRef = ref()
+
+const form = ref<IUserRegistration>({
+  Nombre: '',
+  Apellido: '',
+  email: '',
+  password: '',
+  Genero: '',
+  FechaCumpleanio: '',
+  DocIdentidad: '',
+  Direccion1: '',
+  Distrito1: '',
+  TelefonoGeneral: ''
+})
+
+const confirmPassword = ref('')
+
+const formData = reactive({
+  ...form.value,
+  confirm_password: confirmPassword
+})
 
 const validatePassword = () => {
-  const password = initialData.value.password;
+  const password = formData.password;
   if (!password) return;
   const validations = [
     {message: 'Debe contener al menos una letra mayúscula.', valid: /[A-Z]/.test(password)},
@@ -45,52 +62,67 @@ const goToLogin = () => {
   router.push('/loginPage');
 }
 
-const districts = ref<IDistrictType[]>([IDistrictType.district1, IDistrictType.district2, IDistrictType.district3, IDistrictType.district4]);
 const genders = ref<IGenderType[]>([IGenderType.male, IGenderType.female]);
-const typeDocument = ref<IDocumentType[]>([IDocumentType.dni, IDocumentType.ruc])
 
-const initialData = ref({
-  Nombre: '',
-  Apellido: '',
-  email: '',
-  password: '',
-  Genero: '',
-  FechaCumpleanio: '',
-  DocIdentidad: '',
-  Direccion1: '',
-  Distrito1: '',
-  TelefonoGeneral: ''
-} as IUserRegistration);
+const passwordValidations = reactive([] as {
+  message: string;
+  valid: boolean;
+}[]);
 
-const  confirm_password = ref('');
+const districtOptions = [
+  { value: IDistrictType.district1, label: 'IQUITOS' },
+  { value: IDistrictType.district2, label: 'BELEN' },
+  { value: IDistrictType.district3, label: 'PUNCHANA' },
+  { value: IDistrictType.district4, label: 'SAN JUAN' }
+]
 
 
-const saveInitialData = async () => {
-  form.value.validate(async (valid: boolean) => {
-    if (!valid) {
-      ElMessage.warning('Por favor, rellenar los campos correctamente');
-      return;
+
+const handleSubmit = async () => {
+  if (!formRef.value) return
+
+  try {
+    isLoading.value = true
+    await formRef.value.validate()
+    
+    if (formData.password !== confirmPassword.value) {
+      ElMessage.error('Las contraseñas no coinciden')
+      return
     }
-    if (!isAcceptTerm) {
+
+    if (!isAcceptTerm.value) {
       ElMessage.warning('Debes acertar los terminos y condiciones')
       return;
     }
 
-    if (initialData.value.password != confirm_password.value) {
-      ElMessage.error('Las contraseñas no coincides')
-      return;
+    // Formatear los datos antes de enviar
+    const userData: IUserRegistration = {
+      Nombre: formData.Nombre,
+      Apellido: formData.Apellido,
+      email: formData.email.toLowerCase(), // Asegurar email en minúsculas
+      password: formData.password,
+      Genero: formData.Genero,
+      FechaCumpleanio: formData.FechaCumpleanio , // Formato YYYY-MM-DD
+      DocIdentidad: formData.DocIdentidad,
+      Direccion1: formData.Direccion1,
+      Distrito1: formData.Distrito1,
+      TelefonoGeneral: formData.TelefonoGeneral
     }
-    isLoading.value = true;
-    const status = await registerUser(initialData.value);
-    isLoading.value = false;
-    if (!status) {
-      ElMessage.warning('Error al registrar usuario');
-      return;
-    }
-    await router.push('/loginPage');
-  });
-}
 
+    const response = await registerUser(userData)
+    
+    if (response.success) {
+      ElMessage.success('Usuario registrado exitosamente')
+      await router.push('/loginPage');
+    } else {
+      ElMessage.error(response.error || 'Error al registrar usuario')
+    }
+  } catch (error) {
+    ElMessage.error('Por favor, complete todos los campos correctamente')
+  } finally {
+    isLoading.value = false
+  }
+}
 
 const signInWithGoogle = async () => {
   try {
@@ -123,15 +155,35 @@ const signInWithGoogle = async () => {
   }
 };
 
-
 const signInWithFacebook = async () => {
   console.log('hola facebook')
 }
 
-
-// onMounted(() => {
-//   fetchDistricts();
-// });
+const handleDocumentChange = async () => {
+  if (formData.DocIdentidad.length === 8 || formData.DocIdentidad.length === 11) {
+    try {
+      const data = await consultDocument(formData.DocIdentidad)
+      if (data?.success && data.data) {  // Verificamos que data y data.data existan
+        if (formData.DocIdentidad.length === 8) {
+          // Es DNI
+          formData.Nombre = data.data.Nombre || ''
+          formData.Apellido = data.data.Apellido || ''
+          formData.Direccion1 = data.data.Direccion1 || ''
+        } else {
+          // Es RUC
+          formData.Nombre = data.data.Nombre || ''
+          formData.Apellido = data.data.Apellido || ''
+          formData.Direccion1 = data.data.Direccion1 || ''
+        }
+        ElMessage.success('Datos completados automáticamente')
+      } else {
+        ElMessage.warning(data?.error || 'No se encontraron datos')
+      }
+    } catch (error) {
+      ElMessage.warning('No se pudieron obtener los datos')
+    }
+  }
+}
 
 </script>
 
@@ -151,59 +203,80 @@ const signInWithFacebook = async () => {
     <h1 class="font-bold text-start text-white text-lg mt-4">¡Regístrate ahora y compra más rápido! Aprovecha nuestros
       precios exclusivos y disfruta de grandes beneficios.</h1>
     <el-form
-        :model="initialData"
-        ref="form"
+        ref="formRef"
+        :model="formData"
         :rules="registerRules"
         class="flex flex-col w-full mt-5  gap-5"
     >
       <div class="flex justify-between">
-        <el-form-item prop="first_name">
+        <el-form-item prop="Nombre">
           <el-input
               style="width: 220px"
               class="el_input-design"
-              clearable v-model="initialData.Nombre"
+              clearable v-model="formData.Nombre"
               type="text"
               placeholder="Nombre"/>
         </el-form-item>
-        <el-form-item prop="last_name">
-          <el-input class="el_input-design" style="width: 220px" clearable v-model="initialData.Apellido" type="text"
+        <el-form-item prop="Apellido">
+          <el-input class="el_input-design" style="width: 220px" clearable v-model="formData.Apellido" type="text"
                     placeholder="Apellido"/>
         </el-form-item>
-        <el-form-item prop="document_number">
-          <el-select class="" style="width: 220px;" v-model="initialData.DocIdentidad"
-                     placeholder="Tipo de documento">
-            <el-option v-for="item in typeDocument" :key="item" :label="item" :value="item"/>
-          </el-select>
+        <el-form-item prop="DocIdentidad">
+          <el-input 
+            class="el_input-design" 
+            style="width: 220px" 
+            maxlength="11" 
+            clearable 
+            v-model="formData.DocIdentidad"
+            @input="handleDocumentChange"
+            type="text"
+            placeholder="DNI/RUC"
+          />
         </el-form-item>
       </div>
       <div class="flex justify-center gap-5">
-        <el-form-item prop="phone_number">
-          <el-input class="input-login-2" style="width: 220px" maxlength="9" clearable v-model.number="initialData.TelefonoGeneral"
-                    type="text"
-                    placeholder="Celular"/>
+        <el-form-item prop="TelefonoGeneral">
+          <el-input 
+            class="input-login-2" 
+            style="width: 220px" 
+            maxlength="9" 
+            clearable 
+            v-model="formData.TelefonoGeneral"
+            type="text"
+            placeholder="Celular"
+          />
         </el-form-item>
-        <el-form-item prop="address">
-          <el-input class="input-login-2" style="width: 220px" clearable v-model="initialData.Direccion1" type="text"
+        <el-form-item prop="Direccion1">
+          <el-input class="input-login-2" style="width: 220px" clearable v-model="formData.Direccion1" type="text"
                     placeholder="Dirección"/>
         </el-form-item>
       </div>
       <div class="flex justify-between">
-        <el-form-item prop="birthday">
+        <el-form-item prop="FechaCumpleanio">
           <el-date-picker
               style="width: 220px;"
-              v-model="initialData.FechaCumpleanio"
-              type="dates"
+              v-model="formData.FechaCumpleanio"
+              type="date"
               placeholder="Fecha de nacimiento"
           />
         </el-form-item>
-        <el-form-item prop="district">
-          <el-select class="" style="width: 220px;" v-model="initialData.Distrito1"
-                     placeholder="Seleccione su distrito">
-            <el-option v-for="item in districts" :key="item" :label="item" :value="item"/>
+        <el-form-item prop="Distrito1">
+          <el-select 
+            class="" 
+            style="width: 220px;" 
+            v-model="formData.Distrito1"
+            placeholder="Seleccione su distrito"
+          >
+            <el-option 
+              v-for="item in districtOptions" 
+              :key="item.value" 
+              :label="item.label" 
+              :value="item.value"
+            />
           </el-select>
         </el-form-item>
-        <el-form-item prop="gender">
-          <el-select class="" style="width: 220px;" v-model="initialData.Genero"
+        <el-form-item prop="Genero">
+          <el-select class="" style="width: 220px;" v-model="formData.Genero"
                      placeholder="Seleccione su sexo">
             <el-option v-for="item in genders" :key="item" :label="item" :value="item"/>
           </el-select>
@@ -211,14 +284,15 @@ const signInWithFacebook = async () => {
       </div>
       <div class="flex justify-between relative">
         <el-form-item prop="email">
-          <el-input class="input-login-2" style="width: 220px" clearable v-model="initialData.email" type="text"
+          <el-input class="input-login-2" style="width: 220px" clearable v-model="formData.email" type="text"
                     placeholder="Email"/>
         </el-form-item>
         <div>
           <el-form-item prop="password">
-            <el-input class="input-login-2" style="width: 220px" show-password v-model="initialData.password" type="password"
+            <el-input class="input-login-2" style="width: 220px" show-password v-model="formData.password" type="password"
                       placeholder="Crear contraseña" @input="validatePassword"/>
           </el-form-item>
+          
           <div class="absolute bottom-0 bg-white rounded-md backdrop-blur -mb-12 left-1/2 transform -translate-x-1/2">
             <p
                 v-for="(validation, i) in passwordValidations"
@@ -233,8 +307,14 @@ const signInWithFacebook = async () => {
           </div>
         </div>
         <el-form-item prop="confirm_password">
-          <el-input class="input-login-2" style="width: 220px" show-password v-model="confirm_password" type="password"
-                    placeholder="Confirmar contraseña"/>
+          <el-input 
+            class="input-login-2" 
+            style="width: 220px" 
+            show-password 
+            v-model="confirmPassword" 
+            type="password"
+            placeholder="Confirmar contraseña"
+          />
         </el-form-item>
       </div>
 
@@ -283,7 +363,7 @@ const signInWithFacebook = async () => {
             :loading="isLoading"
             color="#FFDB00"
             size="large"
-            style="border-radius:40px; height: 48px; width: 240px;" @click="saveInitialData">
+            style="border-radius:40px; height: 48px; width: 240px;" @click="handleSubmit">
           Regístrate
         </el-button>
       </div>

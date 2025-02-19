@@ -7,7 +7,8 @@ export const registerUser = async (userData: IUserRegistration) => {
         const response = await fetch(`${API_URL}/clients`, {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
             },
             body: JSON.stringify(userData)
         })

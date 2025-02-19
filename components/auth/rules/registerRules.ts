@@ -1,15 +1,14 @@
-
 const trigger = "blur";
 
 const registerRules = {
-  first_name: [
+  Nombre: [
     {
       required: true,
       message: 'Por favor ingrese su nombre',
       trigger: trigger,
     }
   ],
-  last_name: [
+  Apellido: [
     {
       required: true,
       message: 'Por favor ingrese su apellido',
@@ -29,23 +28,22 @@ const registerRules = {
       trigger: trigger,
     }
   ],
-  document_number: [
+  DocIdentidad: [
     {
       required: true,
-      message: 'Por favor ingrese su documento de indentidad',
+      message: 'Por favor ingrese su documento de identidad',
       trigger: trigger,
     },
     {
-      type: "number",
-      message: 'El dni solo debe contener numeros',
-      trigger: trigger,
       validator: (_: any, value: string) => {
-        const regex = /^[0-9.]+$/;
+        const regex = /^[0-9]+$/;
         return regex.test(value);
       },
+      message: 'El dni/ruc solo debe contener números',
+      trigger: trigger,
     }
   ],
-  phone_number:[
+  TelefonoGeneral:[
     {
       required: true,
       message: 'Por favor ingrese su numero de telefono',
@@ -61,25 +59,29 @@ const registerRules = {
       },
     }
   ],
-  address: [
+  Direccion1: [
     {
       required: true,
       message: 'Por favor ingrese su direccion',
       trigger: trigger,
     },
   ],
-  district: [
+  Distrito1: [
     {
       required: true,
       message: 'Por favor debe seleccionar al distrito que pertenece',
       trigger: trigger,
     },
   ],
-  confirm_password:[
-    {
-      required: true,
-      message: 'Por favor debe confirmar su contraseña',
-      trigger: trigger,
+  password: [
+    { required: true, message: 'La contraseña es requerida', trigger: 'blur' },
+    { min: 8, message: 'La contraseña debe tener al menos 8 caracteres', trigger: 'blur' }
+  ],
+  confirm_password: [
+    { 
+      required: true, 
+      message: 'Por favor confirme su contraseña', 
+      trigger: 'blur' 
     },
   ],
 } as Record<string, any>;

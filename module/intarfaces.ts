@@ -38,10 +38,10 @@ export interface IUserRegistration {
 }
 
 export enum IDistrictType {
-    district1 = "IQUITOS",
-    district2 = "BELEN",
-    district3 = "SAN JUAN",
-    district4 = "PUNCHANA"
+    district1 = "160101", // IQUITOS
+    district2 = "160112", // BELEN
+    district3 = "160108", // PUNCHANA
+    district4 = "160113"  // SAN JUAN
 }
 
 export enum IDocumentType {
