@@ -76,12 +76,12 @@ const districtOptions = [
 
 
 const handleSubmit = async () => {
-  if (!formRef.value) return
+  if (!formRef.value) return;
 
   try {
-    isLoading.value = true
-    await formRef.value.validate()
-    
+    isLoading.value = true;
+    await formRef.value.validate();
+
     if (formData.password !== confirmPassword.value) {
       ElMessage.error('Las contraseñas no coinciden')
       return
@@ -171,25 +171,6 @@ const handleDocumentChange = async () => {
         class="flex flex-col w-full mt-5  gap-5"
     >
       <div class="flex justify-between">
-        <el-form-item prop="Nombre">
-          <el-input
-              style="width: 220px"
-              class="el_input-design"
-              clearable v-model="formData.Nombre"
-              type="text"
-              placeholder="Nombre"/>
-        </el-form-item>
-        <el-form-item prop="Apellido">
-          <el-input 
-            class="el_input-design" 
-            style="width: 220px" 
-            :disabled="formData.DocIdentidad.length > 8"
-            clearable 
-            v-model="formData.Apellido" 
-            type="text"
-            placeholder="Apellido"
-          />
-        </el-form-item>
         <el-form-item prop="DocIdentidad">
           <el-input 
             class="el_input-design" 
@@ -200,6 +181,26 @@ const handleDocumentChange = async () => {
             @input="handleDocumentChange"
             type="text"
             placeholder="DNI/RUC"
+          />
+        </el-form-item>
+        <el-form-item prop="Nombre">
+          <el-input
+              style="width: 220px"
+              class="el_input-design"
+              clearable 
+              v-model="formData.Nombre"
+              type="text"
+              placeholder="Nombre"/>
+        </el-form-item>
+        <el-form-item prop="Apellido">
+          <el-input 
+            :disabled="formData.DocIdentidad.length > 8"
+            class="el_input-design" 
+            style="width: 220px" 
+            clearable 
+            v-model="formData.Apellido" 
+            type="text"
+            placeholder="Apellido"
           />
         </el-form-item>
       </div>
@@ -223,6 +224,7 @@ const handleDocumentChange = async () => {
       <div class="flex justify-between">
         <el-form-item prop="FechaCumpleanio">
           <el-date-picker
+              :disabled="formData.DocIdentidad.length > 8"
               style="width: 220px;"
               v-model="formData.FechaCumpleanio"
               type="date"
@@ -231,7 +233,6 @@ const handleDocumentChange = async () => {
         </el-form-item>
         <el-form-item prop="Distrito1">
           <el-select 
-            class="" 
             style="width: 220px;" 
             v-model="formData.Distrito1"
             placeholder="Seleccione su distrito"
@@ -245,8 +246,11 @@ const handleDocumentChange = async () => {
           </el-select>
         </el-form-item>
         <el-form-item prop="Genero">
-          <el-select class="" style="width: 220px;" v-model="formData.Genero"
-                     placeholder="Seleccione su sexo">
+          <el-select
+          :disabled="formData.DocIdentidad.length > 8" 
+            style="width: 220px;" 
+            v-model="formData.Genero"
+            placeholder="Seleccione su sexo">
             <el-option v-for="item in genders" :key="item" :label="item" :value="item"/>
           </el-select>
         </el-form-item>

@@ -185,7 +185,7 @@ const filterProducts = (filter: string) => {
             <el-sub-menu index="0">
               <template #title>
                 <p class="whitespace-nowrap overflow-hidden text-ellipsis w-[90px]">
-                  {{ userData.PrimerNombre }} {{ userData.ApellidoPaterno }}	
+                  {{ userData.PrimerNombre }} {{ userData.ApellidoPaterno }} {{ userData.NombreCompleto }}
                 </p>
               </template>
               <el-menu-item @click="goToProfile" index="0-1">Perfil</el-menu-item>

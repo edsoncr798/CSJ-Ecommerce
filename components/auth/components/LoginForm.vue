@@ -67,7 +67,6 @@ const signInWithGoogle = async () => {
     await router.push('/');
     ElMessage.success('Bienvenido' + user.displayName);
     console.log(user);
-    profileStorage.getUsers(user)
     setLocalstorageAuth(user);
   } catch (error: any) {
     // Manejo de errores
