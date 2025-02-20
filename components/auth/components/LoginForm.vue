@@ -182,6 +182,15 @@ const closed = () => {
         ¿Olvidaste la contraseña?
       </p>
 
+      <div class="flex justify-center">
+        <div class="w-[263px] flex items-center justify-center">
+          <p class="h-[1px] w-1/2 bg-slate-200"></p>
+
+          <p class="px-4 text-white">O</p>
+          <p class="h-[1px] w-1/2 bg-slate-200"></p>
+        </div>
+      </div>
+
       <div class="flex items-center flex-col gap-5 btn-social-network">
         <el-button @click="signInWithGoogle">
           <el-image :src="logoGoogle" alt="logo google" class="w-[30px] mr-5"/>
@@ -189,16 +198,27 @@ const closed = () => {
         </el-button>
         <el-button @click="signInWithFacebook">
           <font-awesome-icon :icon="faFacebook" class="text-[30px] mr-5"/>
-          <p>Continuar con Facebook</p>
+          <p>Inciar sesión con Facebook</p>
         </el-button>
       </div>
 
-      <p class="text-center text-sm text-white">¿Es tu primera vez? <a @click="goToRegister"
-                                                                       class="underline hover:text-[#FFDB00] cursor-pointer">Regístrate</a>
+      <p class="text-center text-sm text-white">¿Es tu primera vez? 
+        <a 
+          @click="goToRegister"
+          class="underline hover:text-[#FFDB00] cursor-pointer"
+        >
+          Regístrate
+        </a>
       </p>
 
-      <el-button :loading="isLoading" color="#FFDB00" size="large" style="border-radius:40px; height: 46px; font-size: 20px;"
-                 @click="startEmailAndPass"> Iniciar sesión
+      <el-button 
+        :loading="isLoading" 
+        color="#FFDB00" 
+        size="large" 
+        style="border-radius:40px; height: 46px; font-size: 20px;"
+        @click="startEmailAndPass"
+      > 
+        Iniciar sesión
       </el-button>
     </el-form>
   </article>

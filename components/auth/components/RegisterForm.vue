@@ -180,8 +180,15 @@ const handleDocumentChange = async () => {
               placeholder="Nombre"/>
         </el-form-item>
         <el-form-item prop="Apellido">
-          <el-input class="el_input-design" style="width: 220px" clearable v-model="formData.Apellido" type="text"
-                    placeholder="Apellido"/>
+          <el-input 
+            class="el_input-design" 
+            style="width: 220px" 
+            :disabled="formData.DocIdentidad.length > 8"
+            clearable 
+            v-model="formData.Apellido" 
+            type="text"
+            placeholder="Apellido"
+          />
         </el-form-item>
         <el-form-item prop="DocIdentidad">
           <el-input 
@@ -296,15 +303,23 @@ const handleDocumentChange = async () => {
           >Acepto los Términos y Condiciones</a>
         </div>
 
+      <div class="flex justify-center">
+        <div class="w-[263px] flex items-center justify-center">
+          <p class="h-[1px] w-1/2 bg-slate-200"></p>
+
+          <p class="px-4 text-white">O</p>
+          <p class="h-[1px] w-1/2 bg-slate-200"></p>
+        </div>
+      </div>
 
       <div class="flex items-center gap flex-col gap-5 btn-social-network">
         <el-button style="width: 263px">
           <el-image :src="logoGoogle" alt="logo google" class="w-[30px] mr-5"/>
-          <p>Iniciar sesión con Google</p>
+          <p>Registrarse con Google</p>
         </el-button>
         <el-button style="width: 263px">
           <font-awesome-icon :icon="faFacebook" class="text-[30px] mr-5"/>
-          <p>Continuar con Facebook</p>
+          <p>Registrarse con Facebook</p>
         </el-button>
       </div>
 
