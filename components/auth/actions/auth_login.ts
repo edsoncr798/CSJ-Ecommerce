@@ -16,7 +16,7 @@ export default async function signInWithEmailAndPass(model: ILoginCredentials) {
         const firebaseResponse = await signInWithEmailAndPassword(auth, email, password);
         console.log(auth);
         // 2. Si Firebase acepta, hacemos login en nuestra API
-        const apiResponse = await fetch('https://af98-181-176-22-85.ngrok-free.app/api/auth/login', {
+        const apiResponse = await fetch('https://34a1-181-176-22-95.ngrok-free.app/api/auth/login', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

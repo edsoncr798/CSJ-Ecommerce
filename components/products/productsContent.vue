@@ -13,7 +13,7 @@ const route = useRoute();
 
 const fetchProducts = async (filter: string) => {
   // const urlBase = 'http://localhost:4000/api/products';
-  const urlBase = 'https://af98-181-176-22-85.ngrok-free.app/api/products';
+  const urlBase = `https://34a1-181-176-22-95.ngrok-free.app/api/products`;
   let api_url = '';
 
   if (filter === 'essential') {

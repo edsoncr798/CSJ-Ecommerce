@@ -4,7 +4,7 @@ import logoGoogle from '@/static/images/PNG/GOOGLE LOGO COLOR.png'
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {faFacebook} from "@fortawesome/free-brands-svg-icons";
 import {ElMessage, ElMessageBox} from "element-plus";
-import {useFirebaseAuth} from "vuefire";
+import { auth } from "@/components/auth/firebase";
 import {
   FacebookAuthProvider,
   fetchSignInMethodsForEmail,
@@ -14,15 +14,14 @@ import {
 } from "@firebase/auth";
 import profileStorage from "@/components/auth/profile.storage";
 import type {ILoginCredentials } from "@/module/intarfaces";
-import setLocalstorageAuth from "@/components/auth/actions/setLocalstorageAuth";
 import signInWithEmailAndPass from "@/components/auth/actions/auth_login";
+import { signInWithGoogle } from "@/components/auth/actions/auth_google_login";
 
 const router = useRouter();
 const form = ref();
 const isLoading = ref(false);
-const auth = useFirebaseAuth();
 const userName = computed(() => profileStorage.getUsers()?.NombreCompleto);
-
+const isModalVisible = ref(false)
 
 const model = reactive<ILoginCredentials>({
   email: '',
@@ -56,23 +55,15 @@ const startEmailAndPass = async () => {
   })
 }
 
-
-const signInWithGoogle = async () => {
-  try {
-    if (!auth) return;
-    const provider = new GoogleAuthProvider();
-    const result = await signInWithPopup(auth, provider);
-    const user = result.user;
-
-    await router.push('/');
-    ElMessage.success('Bienvenido' + user.displayName);
-    console.log(user);
-    setLocalstorageAuth(user);
-  } catch (error: any) {
-    // Manejo de errores
-    console.error('Error al iniciar sesión:', error);
-    ElMessage.error(error.message);
-  }
+const signInWithGoogleHandler = async () => {
+    try {
+        const userData = await signInWithGoogle();
+        await router.push('/');
+        ElMessage.success('Bienvenido ' + userData.NombreCompleto);
+    } catch (error) {
+        ElMessage.warning('Aun no tienes una cuenta csj, Registrate')
+        isModalVisible.value = true;
+    }
 };
 
 const signInWithFacebook = async () => {
@@ -139,9 +130,20 @@ const signInWithFacebook = async () => {
 const closed = () => {
   router.push('/');
 }
+const docIdentidad = ref('')
+
 </script>
 
 <template>
+
+  <div
+     v-if="isModalVisible" 
+     class="bg-red-500 z-50 absolute"
+  >
+    <el-input v-model="docIdentidad" placeholder="DNI/RUC"></el-input>
+    <el-button @click="">Aceptar Términos y Condiciones</el-button>
+    <el-button @click="">Registrar</el-button>
+</div>
 
   <article class="section_content section-content_login relative">
     <div
@@ -191,7 +193,7 @@ const closed = () => {
       </div>
 
       <div class="flex items-center flex-col gap-5 btn-social-network">
-        <el-button @click="signInWithGoogle">
+        <el-button @click="signInWithGoogleHandler">
           <el-image :src="logoGoogle" alt="logo google" class="w-[30px] mr-5"/>
           <p>Iniciar sesión con Google</p>
         </el-button>

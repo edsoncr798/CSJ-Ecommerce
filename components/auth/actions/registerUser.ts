@@ -1,10 +1,10 @@
 import type { IUserRegistration } from '@/module/intarfaces'
 
-const API_URL = 'https://af98-181-176-22-85.ngrok-free.app/api'
+const API_URL = 'https://34a1-181-176-22-95.ngrok-free.app'
 
 export const registerUser = async (userData: IUserRegistration) => {
     try {
-        const response = await fetch(`${API_URL}/clients`, {
+        const response = await fetch(`${API_URL}/api/clients`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
