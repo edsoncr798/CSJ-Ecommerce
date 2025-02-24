@@ -1,46 +1,34 @@
 <script setup lang="ts">
-import productStore from "@/components/products/product.store";
+import { useRoute } from 'vue-router';
+import { getProductById } from "@/components/products/actions/getProductById";
 import ProductDetailsSkeleton from "@/components/skeleton/productDetails-skeleton.vue";
-import {formatCurrency} from "@/composables/utils";
+import { formatCurrency } from "@/composables/utils";
 
 const isLoading = ref(false);
-const {idProduct} = useRoute().params;
-const product = computed(() => productStore.getProductById(Number(idProduct)));
+const { idProduct } = useRoute().params;
+const product = ref(null);
 const amount = ref(1);
 
 const fetchData = async () => {
+  isLoading.value = true;
   try {
-    // const api_url = `http://localhost:4000/api/products/${idProduct}`;
-    const api_url = `https://34a1-181-176-22-95.ngrok-free.app/api/products/${idProduct}`;
-    
-    const response = await fetch(api_url, {
-      headers: {'ngrok-skip-browser-warning': 'true'}
-    });
-    
-    if (!response.ok) {
-      throw new Error('Error al cargar el producto');
-    }
-    
-    const data = await response.json();
-    productStore.setProducts([data]); // Asumiendo que la API devuelve un solo producto
+    product.value = await getProductById(idProduct as string);
     isLoading.value = false;
   } catch (error) {
-    console.error('Error:', error);
+    console.error('Error al cargar el producto:', error);
     isLoading.value = false;
   }
-}
+};
 
 onMounted(async () => {
   await fetchData();
-  isLoading.value = true;
-})
+});
 
 </script>
 
 <template>
-
   <div class="w-full h-screen bg-[#001e4c] grid place-items-center">
-    <product-details-skeleton v-if="!isLoading"/>
+    <product-details-skeleton v-if="isLoading"/>
 
     <article v-else class="flex justify-center gap-8 shadow">
       <div class="h-[400px] w-[400px] bg-[#ffffff] grid rounded-sm p-2">
@@ -70,11 +58,9 @@ onMounted(async () => {
       </div>
     </article>
   </div>
-
 </template>
 
 <style>
-
 .btn-function .el-button {
   width: 100%;
   border: #FFDB00 solid 2px;
@@ -100,7 +86,7 @@ onMounted(async () => {
   margin: 0;
 }
 
-input{
+input {
   border: black solid 1px;
 }
 
@@ -108,6 +94,4 @@ input:focus {
   outline: none;
   box-shadow: none;
 }
-
-
 </style>

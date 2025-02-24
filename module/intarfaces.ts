@@ -28,12 +28,12 @@ export interface IUserRegistration {
     Nombre: string;
     Apellido: string;
     email: string;
-    password: string;
-    Genero: string;
-    FechaCumpleanio: string;
+    password?: string;
+    Genero?: string;
+    FechaCumpleanio?: string;
     DocIdentidad: string;
-    Direccion1: string;
-    Distrito1: string;
+    Direccion1?: string;
+    Distrito1?: string;
     TelefonoGeneral: string;
 }
 

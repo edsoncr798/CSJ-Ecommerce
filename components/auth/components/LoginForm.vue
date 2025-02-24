@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import loginRules from "@/components/auth/rules/loginRules";
 import logoGoogle from '@/static/images/PNG/GOOGLE LOGO COLOR.png'
+import logoCSJ from '@/static/images/PNG/LOGOTIPO AL MARGEN.png'
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {faFacebook} from "@fortawesome/free-brands-svg-icons";
 import {ElMessage, ElMessageBox} from "element-plus";
@@ -21,7 +22,15 @@ const router = useRouter();
 const form = ref();
 const isLoading = ref(false);
 const userName = computed(() => profileStorage.getUsers()?.NombreCompleto);
-const isModalVisible = ref(false)
+
+const isModalVisible = computed({
+  get: () => profileStorage.getIsModalVisible(),
+  set: (NewValue) => {
+    profileStorage.setIsModalVisible(NewValue)
+  }
+})
+
+const signUpFederated = defineAsyncComponent( () => import("@/components/auth/components/SignUpFederated.vue"));
 
 const model = reactive<ILoginCredentials>({
   email: '',
@@ -40,14 +49,13 @@ const goToRegister = () => {
 const startEmailAndPass = async () => {
     form.value.validate(async (valid: boolean) =>{
     if(!valid){
-      ElMessage.warning('Por favor, rellenar los campos correctamente');
+      ElMessage.warning('Debe ingresar sus credenciales');
       return;
     }
     isLoading.value = true;
     const status = await signInWithEmailAndPass(model)
     isLoading.value = false;
     if(!status){
-      ElMessage.warning('Email o contraseña incorrecta');
       return;
     }
     await router.push('/');
@@ -57,12 +65,13 @@ const startEmailAndPass = async () => {
 
 const signInWithGoogleHandler = async () => {
     try {
-        const userData = await signInWithGoogle();
+        const status = await signInWithGoogle();
+        if(!status) return;
         await router.push('/');
-        ElMessage.success('Bienvenido ' + userData.NombreCompleto);
+        ElMessage.success('Bienvenido ' + userName.value);
     } catch (error) {
         ElMessage.warning('Aun no tienes una cuenta csj, Registrate')
-        isModalVisible.value = true;
+        profileStorage.setIsModalVisible(true)
     }
 };
 
@@ -130,98 +139,105 @@ const signInWithFacebook = async () => {
 const closed = () => {
   router.push('/');
 }
-const docIdentidad = ref('')
 
 </script>
 
 <template>
+  <sign-up-federated v-if="isModalVisible"/>
+  
 
-  <div
-     v-if="isModalVisible" 
-     class="bg-red-500 z-50 absolute"
-  >
-    <el-input v-model="docIdentidad" placeholder="DNI/RUC"></el-input>
-    <el-button @click="">Aceptar Términos y Condiciones</el-button>
-    <el-button @click="">Registrar</el-button>
-</div>
+  <article v-else class="section_content section-content_login relative">
+    
+      <div
+          @click="closed"
+          class="flex cursor-pointer justify-center font-bold text-white items-center absolute w-[30px] h-[30px] rounded-[50%] border-2 border-slate-50 top-0 right-0 -mr-10"
+      >
+        X
+      </div>
+      <h1 class="font-bold text-center text-white text-2xl font-quicksand">
+        Iniciar sesión
+      </h1>
 
-  <article class="section_content section-content_login relative">
-    <div
-        @click="closed"
-        class="flex cursor-pointer justify-center font-bold text-white items-center absolute w-[30px] h-[30px] rounded-[50%] border-2 border-slate-50 top-0 right-0 -mr-10"
-    >
-      X
-    </div>
-    <h1 class="font-bold text-center text-white text-4xl font-quicksand">
-      Iniciar sesión
-    </h1>
+      <div>
+        <el-image :src="logoCSJ" alt="logo CSJ" class="w-[60px] mt-4"/>
+      </div>
 
-    <el-form
+      <p class="text-[20px] text-[#FFDB00] font-bold">¡Bienvenido a Comsanjuan.com!</p>
+      <p class="text-[17px] font-serif text-center text-white font-light">Ingresa tu usuario y contraseña para iniciar sesión</p>
+
+      <el-form
         ref="form"
         :model="model"
         :rules="loginRules"
-        class="mt-10 flex pb-10 flex-col w-full  gap-5"
-    >
-      <el-form-item prop="email">
-        <el-input class="el_input-design" v-model="model.email" clearable
-                  placeholder="Email" size="large" type="text"></el-input>
-      </el-form-item>
+        class="mt-5 flex pb-10 flex-col w-full gap-5"
+      >
+        <el-form-item prop="email">
+          <el-input 
+            class="el_input-design" 
+            v-model="model.email" 
+            clearable
+            placeholder="Correo" 
+            size="large" 
+            type="text"
+          >
+          </el-input>
+        </el-form-item>
+        <el-form-item prop="password">
+          <el-input
+              class="input-login-2"
+              v-model="model.password"
+              placeholder="Contraseña"
+              show-password
+              size="large"
+              type="password"
+              @keyup.enter="startEmailAndPass"
+          ></el-input>
+        </el-form-item>
 
-      <el-form-item prop="password">
-        <el-input
-            class="input-login-2"
-            v-model="model.password"
-            placeholder="password"
-            show-password
-            size="large"
-            type="password"
-            @keyup.enter="startEmailAndPass"
-        ></el-input>
-      </el-form-item>
+        <p @click="goResetPassword" class="text-sm -mt-6 max-w-max underline cursor-pointer mx-auto text-white">
+          ¿Olvidaste la contraseña?
+        </p>
 
-      <p @click="goResetPassword" class="text-sm -mt-6 max-w-max underline cursor-pointer mx-auto text-white">
-        ¿Olvidaste la contraseña?
-      </p>
+        <el-button 
+          :loading="isLoading" 
+          color="#FFDB00" 
+          size="large" 
+          style="border-radius:40px; height: 46px; font-size: 20px; font-family: sans-serif; font-weight: 700;"
+          @click="startEmailAndPass"
+        > 
+          Iniciar sesión
+        </el-button>
 
-      <div class="flex justify-center">
-        <div class="w-[263px] flex items-center justify-center">
-          <p class="h-[1px] w-1/2 bg-slate-200"></p>
+        <div class="flex justify-center">
+          <div class="w-[263px] flex items-center justify-center">
+            <p class="h-[1px] w-1/2 bg-slate-200"></p>
 
-          <p class="px-4 text-white">O</p>
-          <p class="h-[1px] w-1/2 bg-slate-200"></p>
+            <p class="px-4 text-white">O</p>
+            <p class="h-[1px] w-1/2 bg-slate-200"></p>
+          </div>
         </div>
-      </div>
 
-      <div class="flex items-center flex-col gap-5 btn-social-network">
-        <el-button @click="signInWithGoogleHandler">
-          <el-image :src="logoGoogle" alt="logo google" class="w-[30px] mr-5"/>
-          <p>Iniciar sesión con Google</p>
-        </el-button>
-        <el-button @click="signInWithFacebook">
-          <font-awesome-icon :icon="faFacebook" class="text-[30px] mr-5"/>
-          <p>Inciar sesión con Facebook</p>
-        </el-button>
-      </div>
+        <div class="flex items-center flex-col gap-5 btn-social-network">
+          <el-button @click="signInWithGoogleHandler">
+            <el-image :src="logoGoogle" alt="logo google" class="w-[30px] mr-2"/>
+            <p class="text-[16px] font-bold font-sans">Iniciar sesión con Google</p>
+          </el-button>
+          <el-button @click="signInWithFacebook">
+            <font-awesome-icon :icon="faFacebook" class="text-[30px] mr-2"/>
+            <p class="text-[16px] font-bold font-sans">Inciar sesión con Facebook</p>
+          </el-button>
+        </div>
 
-      <p class="text-center text-sm text-white">¿Es tu primera vez? 
-        <a 
-          @click="goToRegister"
-          class="underline hover:text-[#FFDB00] cursor-pointer"
-        >
-          Regístrate
-        </a>
-      </p>
-
-      <el-button 
-        :loading="isLoading" 
-        color="#FFDB00" 
-        size="large" 
-        style="border-radius:40px; height: 46px; font-size: 20px;"
-        @click="startEmailAndPass"
-      > 
-        Iniciar sesión
-      </el-button>
-    </el-form>
+        <p class="text-center text-sm text-white">¿Eres nuevo en Comsanjuan.com?</p>
+        <div class="w-full flex justify-center">
+          <a 
+            @click="goToRegister"
+            class="hover:text-[#FFDB00] max-w-max cursor-pointer text-white"
+          >
+            Crear cuenta
+          </a>
+        </div>
+      </el-form>
   </article>
 
 

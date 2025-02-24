@@ -2,8 +2,8 @@
 import {faCheck, faXmark} from "@fortawesome/free-solid-svg-icons";
 import {ElMessage} from "element-plus";
 import logoCSJ from '@/static/images/PNG/LOGOTIPO AL MARGEN.png'
-import logoGoogle from "@/static/images/PNG/GOOGLE LOGO COLOR.png";
-import {faFacebook} from "@fortawesome/free-brands-svg-icons";
+// import logoGoogle from "@/static/images/PNG/GOOGLE LOGO COLOR.png";
+// import {faFacebook} from "@fortawesome/free-brands-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import { IDistrictType, IGenderType, type IUserRegistration} from "@/module/intarfaces";
 import registerRules from "@/components/auth/rules/registerRules";
@@ -46,7 +46,7 @@ const validatePassword = () => {
 }
 
 const closed = () => {
-  router.push('/loginPage');
+  router.push('/');
 }
 
 const isCheck = () => {
@@ -137,7 +137,7 @@ const handleDocumentChange = async () => {
         }
         ElMessage.success('Datos completados automáticamente')
       } else {
-        ElMessage.warning(data?.error || 'No se encontraron datos')
+        ElMessage.warning('Documento de identidad invalido')
       }
     } catch (error) {
       ElMessage.warning('No se pudieron obtener los datos')
@@ -171,7 +171,7 @@ const handleDocumentChange = async () => {
         <el-form-item prop="DocIdentidad">
           <el-input 
             class="el_input-design" 
-            style="width: 220px" 
+            style="width: 220px; height: 40px;" 
             maxlength="11" 
             clearable 
             v-model="formData.DocIdentidad"
@@ -182,7 +182,7 @@ const handleDocumentChange = async () => {
         </el-form-item>
         <el-form-item prop="Nombre">
           <el-input
-              style="width: 220px"
+              style="width: 220px; height: 40px;"
               class="el_input-design"
               clearable 
               v-model="formData.Nombre"
@@ -193,7 +193,7 @@ const handleDocumentChange = async () => {
           <el-input 
             :disabled="formData.DocIdentidad.length > 8"
             class="el_input-design" 
-            style="width: 220px" 
+            style="width: 220px; height: 40px" 
             clearable 
             v-model="formData.Apellido" 
             type="text"
@@ -205,7 +205,7 @@ const handleDocumentChange = async () => {
         <el-form-item prop="TelefonoGeneral">
           <el-input 
             class="input-login-2" 
-            style="width: 220px" 
+            style="width: 220px; height: 40px" 
             maxlength="9" 
             clearable 
             v-model="formData.TelefonoGeneral"
@@ -214,15 +214,21 @@ const handleDocumentChange = async () => {
           />
         </el-form-item>
         <el-form-item prop="Direccion1">
-          <el-input class="input-login-2" style="width: 220px" clearable v-model="formData.Direccion1" type="text"
-                    placeholder="Dirección"/>
+          <el-input 
+            class="input-login-2" 
+            style="width: 220px; height: 40px" 
+            clearable 
+            v-model="formData.Direccion1" 
+            type="text"
+            placeholder="Dirección"/>
         </el-form-item>
       </div>
       <div class="flex justify-between">
         <el-form-item prop="FechaCumpleanio">
           <el-date-picker
+              class="el_input-design"
               :disabled="formData.DocIdentidad.length > 8"
-              style="width: 220px;"
+              style="width: 220px; height: 40px;"
               v-model="formData.FechaCumpleanio"
               type="date"
               placeholder="Fecha de nacimiento"
@@ -230,6 +236,7 @@ const handleDocumentChange = async () => {
         </el-form-item>
         <el-form-item prop="Distrito1">
           <el-select 
+            class="el_input-design"
             style="width: 220px;" 
             v-model="formData.Distrito1"
             placeholder="Seleccione su distrito"
@@ -244,23 +251,38 @@ const handleDocumentChange = async () => {
         </el-form-item>
         <el-form-item prop="Genero">
           <el-select
-          :disabled="formData.DocIdentidad.length > 8" 
+            class="el_input-design"
+            :disabled="formData.DocIdentidad.length > 8" 
             style="width: 220px;" 
             v-model="formData.Genero"
             placeholder="Seleccione su sexo">
-            <el-option v-for="item in genders" :key="item" :label="item" :value="item"/>
-          </el-select>
+            <el-option 
+              v-for="item in genders" 
+              :key="item" 
+              :label="item" 
+              :value="item"
+            /></el-select>
         </el-form-item>
       </div>
       <div class="flex justify-between relative">
         <el-form-item prop="email">
-          <el-input class="input-login-2" style="width: 220px" clearable v-model="formData.email" type="text"
-                    placeholder="Email"/>
+          <el-input 
+            class="input-login-2" 
+            style="width: 220px; height: 40px" 
+            clearable v-model="formData.email" 
+            type="text"
+            placeholder="Correo"/>
         </el-form-item>
         <div>
           <el-form-item prop="password">
-            <el-input class="input-login-2" style="width: 220px" show-password v-model="formData.password" type="password"
-                      placeholder="Crear contraseña" @input="validatePassword"/>
+            <el-input 
+              class="input-login-2" 
+              style="width: 220px; height: 40px" 
+              show-password 
+              v-model="formData.password" 
+              type="password"
+              placeholder="Crear contraseña" 
+              @input="validatePassword"/>
           </el-form-item>
           
           <div class="absolute bottom-0 bg-white rounded-md backdrop-blur -mb-12 left-1/2 transform -translate-x-1/2">
@@ -279,7 +301,7 @@ const handleDocumentChange = async () => {
         <el-form-item prop="confirm_password">
           <el-input 
             class="input-login-2" 
-            style="width: 220px" 
+            style="width: 220px; height: 40px" 
             show-password 
             v-model="confirmPassword" 
             type="password"
@@ -304,16 +326,16 @@ const handleDocumentChange = async () => {
           >Acepto los Términos y Condiciones</a>
         </div>
 
-      <div class="flex justify-center">
+      <!-- <div class="flex justify-center">
         <div class="w-[263px] flex items-center justify-center">
           <p class="h-[1px] w-1/2 bg-slate-200"></p>
 
           <p class="px-4 text-white">O</p>
           <p class="h-[1px] w-1/2 bg-slate-200"></p>
         </div>
-      </div>
+      </div> -->
 
-      <div class="flex items-center gap flex-col gap-5 btn-social-network">
+      <!-- <div class="flex items-center gap flex-col gap-5 btn-social-network">
         <el-button style="width: 263px">
           <el-image :src="logoGoogle" alt="logo google" class="w-[30px] mr-5"/>
           <p>Registrarse con Google</p>
@@ -322,28 +344,32 @@ const handleDocumentChange = async () => {
           <font-awesome-icon :icon="faFacebook" class="text-[30px] mr-5"/>
           <p>Registrarse con Facebook</p>
         </el-button>
-      </div>
-
-      <p
-          class="text-sm text-center text-white"
-      >
-        ¿Ya eres miembro?
-        <a
-            @click="goToLogin"
-            class="underline cursor-pointer hover:text-[#FFDB00]"
-        >
-          Inicia sesión
-        </a>
-      </p>
+      </div> -->
 
       <div class="w-full flex justify-center ">
         <el-button
             :loading="isLoading"
             color="#FFDB00"
             size="large"
-            style="border-radius:40px; height: 48px; width: 240px;" @click="handleSubmit">
-          Regístrate
+            style="border-radius:40px; height: 48px; width: 298px; font-size: 20px; font-weight: 700;font-family: sans-serif;" 
+            @click="handleSubmit"
+          >
+          Crear cuenta
         </el-button>
+      </div>
+
+      <p
+          class="text-sm text-center cursor-default text-white"
+      >
+        ¿Ya eres miembro?
+      </p>
+      <div class="w-full flex justify-center">
+        <a
+            @click="goToLogin"
+            class="cursor-pointer hover:text-[#FFDB00] text-white"
+        >
+          Inicia sesión
+        </a>
       </div>
 
     </el-form>
@@ -352,6 +378,19 @@ const handleDocumentChange = async () => {
 </template>
 
 <style>
+
+div.el-select__wrapper.el-tooltip__trigger{
+  height: 40px;
+  font-size: 16px;
+}
+
+div.el-select__selected-item.el-select__placeholder{
+  color: #fff;
+}
+
+div.el-select__selected-item.el-select__placeholder.is-transparent{
+  color: #9aa3b4;
+}
 
 .scroll-style::-webkit-scrollbar {
   @apply bg-slate-200 rounded-lg w-1;

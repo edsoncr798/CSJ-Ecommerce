@@ -2,8 +2,10 @@ import { auth } from "@/components/auth/firebase";
 import { GoogleAuthProvider, signInWithPopup } from "@firebase/auth";
 import profileStorage from "@/components/auth/profile.storage";
 import { type IUserDB } from "@/module/intarfaces";
+import { apiFetch } from "@/services/apiService";
+import setLocalstorageAuth from "./setLocalstorageAuth";
 
-const API_URL = 'https://34a1-181-176-22-95.ngrok-free.app';
+const API_URL = '/auth/login-google';
 
 export const signInWithGoogle = async () => {
     try {
@@ -14,46 +16,43 @@ export const signInWithGoogle = async () => {
         const token = await user.getIdToken(); // Obtén el token de ID
 
         // Envía el token al backend para verificar
-        const response = await fetch(`${API_URL}/api/auth/login-google`, {
+        const response = await apiFetch( API_URL, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-            },
             body: JSON.stringify({ token }),
         });
 
-        const data = await response.json();
-        console.log('respuesta del json: ', data);
+        console.log('user data: ', response.data.user)
 
-        if (data.success) {
+        if (response.success) {
             const userData: IUserDB = {
                 uid: user.uid,
-                IdUsuario: data.data.user.IdUsuario,
-                FechaCumpleaños: data.data.user.FechaCumpleaños,
-                Provincia: data.data.user.Provincia,
-                TipoDocumento: data.data.user.TipoDocumento,
-                Email: data.data.user.Email,
-                NombreCompleto: data.data.user.NombreCompleto,
-                ApellidoPaterno: data.data.user.ApellidoPaterno,
-                ApellidoMaterno: data.data.user.ApellidoMaterno,
-                PrimerNombre: data.data.user.PrimerNombre,
-                SegundoNombre: data.data.user.SegundoNombre,
-                NumeroDocumento: data.data.user.NumeroDocumento,
-                Genero: data.data.user.Genero,
-                Departamento: data.data.user.Departamento,
-                Direccion: data.data.user.Direccion,
-                Distrito: data.data.user.Distrito,
-                Telefono: data.data.user.Telefono,
+                IdUsuario: response.data.user.IdUsuario,
+                FechaCumpleaños: response.data.user.FechaCumpleaños,
+                Provincia: response.data.user.Provincia,
+                TipoDocumento: response.data.user.TipoDocumento,
+                Email: response.data.user.Email,
+                NombreCompleto: response.data.user.NombreCompleto,
+                ApellidoPaterno: response.data.user.ApellidoPaterno,
+                ApellidoMaterno: response.data.user.ApellidoMaterno,
+                PrimerNombre: response.data.user.PrimerNombre,
+                SegundoNombre: response.data.user.SegundoNombre,
+                NumeroDocumento: response.data.user.NumeroDocumento,
+                Genero: response.data.user.Genero,
+                Departamento: response.data.user.Departamento,
+                Direccion: response.data.user.Direccion,
+                Distrito: response.data.user.Distrito,
+                Telefono: response.data.user.Telefono,
             };
 
             // Almacena los datos del usuario y el token
-            localStorage.setItem('api_token', data.data.token);
+            setLocalstorageAuth(userData)
+            localStorage.setItem('api_token', response.data.token);
             profileStorage.setUser(userData);
             profileStorage.setIsLoggedIn(true); // Cambia a true si el usuario está autenticado
 
             return userData; // Devuelve los datos del usuario
         } else {
+            return user
             throw new Error('Usuario no encontrado, por favor complete el registro');
         }
     } catch (error) {

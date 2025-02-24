@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { apiFetch } from "@/services/apiService";
 
 const ProductCart = defineAsyncComponent(() => import('@/components/products/components/productCart.vue'));
 const ProductCartSkeleton = defineAsyncComponent(() => import('@/components/skeleton/productCart-skeleton.vue'));
@@ -7,53 +8,36 @@ const isLoading = ref(false);
 const productsData = ref([]);
 const route = useRoute();
 
-
-
-
-
 const fetchProducts = async (filter: string) => {
-  // const urlBase = 'http://localhost:4000/api/products';
-  const urlBase = `https://34a1-181-176-22-95.ngrok-free.app/api/products`;
   let api_url = '';
 
   if (filter === 'essential') {
-    api_url = `${urlBase}/essential`;
+    api_url = `/products/essential`;
   } else if (filter === 'cleaning') {
-    api_url = `${urlBase}/category?id=04`;
+    api_url = `/products/category?id=04`;
   } else if (filter === 'care') {
-    api_url = `${urlBase}/category?id=51`;
+    api_url = `/products/category?id=51`;
   } else if (filter === 'confectionery') {
-    api_url = `${urlBase}/confectionery`;
+    api_url = `/products/confectionery`;
   } else if (filter === 'new') {
-    api_url = `${urlBase}/new`;
+    api_url = `/products/new`;
   } else if (filter === 'all') {
-    api_url = `${urlBase}`;
+    api_url = `/products`;
   }
 
   try {
-    const response = await fetch(api_url, { headers: { 'ngrok-skip-browser-warning': 'true' } });
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-    const contentType = response.headers.get("content-type");
-    if (contentType && contentType.indexOf("application/json") !== -1) {
-      const data = await response.json();
-      if (Array.isArray(data.data) && data.data.length > 0) {  // Suponiendo que los datos están en la propiedad 'data'
-        productsData.value = data.data;
-      } else {
-        console.error("Received invalid product data");
-        productsData.value = [];
-      }
+    const data = await apiFetch(api_url);
+    if (Array.isArray(data.data) && data.data.length > 0) {
+      productsData.value = data.data;
     } else {
-      console.error("Received content is not JSON");
+      console.error("Received invalid product data");
       productsData.value = [];
     }
   } catch (error) {
-    console.error('Error fetching products:', error);
+    console.error('Error al obtener los productos:', error);
     productsData.value = [];
   }
 };
-
 
 onMounted(async () => {
   const filter = route.query.filter as string || '';

@@ -1,4 +1,6 @@
-const API_URL = 'https://af98-181-176-22-85.ngrok-free.app'
+import { apiFetch } from "@/services/apiService";
+
+const API_URL = '/document/';
 
 interface DocumentResponse {
     success: boolean;
@@ -12,30 +14,21 @@ interface DocumentResponse {
 
 export const consultDocument = async (document: string): Promise<DocumentResponse | null> => {
     try {
-        console.log('URL completa:', `${API_URL}/api/document/${document}`) // Debug URL
+        const fullUrl = `${API_URL}${document}`; // URL completa
+        console.log('URL completa:', fullUrl); // Debug URL
         
-        const response = await fetch(`${API_URL}/api/document/${document}`, {
-            method: 'GET',
-            headers: {
-                'Accept': 'application/json',
-                'Content-Type': 'application/json',
-                'ngrok-skip-browser-warning': 'true'
-            }
-        })
-        
-        console.log('Status:', response.status) // Debug status
-        console.log('Headers:', response.headers) // Debug headers
-        
-        const text = await response.text()
-        console.log('Respuesta raw:', text) // Debug respuesta raw
-        
-        if (!response.ok) throw new Error('Error en la consulta')
-        
-        const data = JSON.parse(text)
-        console.log('Respuesta parseada:', data) // Debug respuesta parseada
-        return data
+        const response = await apiFetch(fullUrl); // Llama a apiFetch
+        console.log('Respuesta de la API:', response); // Debug respuesta
+
+        // Verifica si la respuesta es exitosa
+        if (!response.success) {
+            throw new Error(response.error || 'Error en la consulta');
+        }
+
+        console.log('Respuesta parseada:', response.data); // Debug respuesta parseada
+        return response; // Devuelve la respuesta completa
     } catch (error) {
-        console.error('Error detallado:', error)
-        return null
+        console.error('Error detallado:', error);
+        return null; // Devuelve null en caso de error
     }
-}
+};
