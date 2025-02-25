@@ -1,7 +1,7 @@
 import { auth } from "@/components/auth/firebase";
 import { GoogleAuthProvider, signInWithPopup } from "@firebase/auth";
 import profileStorage from "@/components/auth/profile.storage";
-import { type IUserDB } from "@/module/intarfaces";
+import { type IUserDB, type IUserGoogle } from "@/module/intarfaces";
 import { apiFetch } from "@/services/apiService";
 import setLocalstorageAuth from "./setLocalstorageAuth";
 
@@ -12,8 +12,15 @@ export const signInWithGoogle = async () => {
         const provider = new GoogleAuthProvider();
         const result = await signInWithPopup(auth, provider);
         const user = result.user;
-
+        console.log('resul firebase: ', result)
         const token = await user.getIdToken(); // Obtén el token de ID
+
+        const userGoogle: IUserGoogle = {
+            uid: result.user.uid,
+            displayName: result.user.displayName,
+            email: result.user.email
+        }
+        profileStorage.setUserGoogle(userGoogle)
 
         // Envía el token al backend para verificar
         const response = await apiFetch( API_URL, {
@@ -52,13 +59,12 @@ export const signInWithGoogle = async () => {
 
             return userData; // Devuelve los datos del usuario
         } else {
-            return user
             throw new Error('Usuario no encontrado, por favor complete el registro');
         }
     } catch (error) {
-        console.error('Error al iniciar sesión con Google:', error);
         // Verifica si el error tiene una propiedad message
         const errorMessage = (error as Error).message || 'Error desconocido';
         throw new Error(errorMessage); // Lanza el error con un mensaje
+        
     }
 }; 

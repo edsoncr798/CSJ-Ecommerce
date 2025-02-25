@@ -24,6 +24,12 @@ export interface IUserDB {
     password?: string;
 }
 
+export interface IUserGoogle{
+    uid: string,
+    displayName: string | null,
+    email:string | null
+}
+
 export interface IUserRegistration {
     Nombre: string;
     Apellido: string;

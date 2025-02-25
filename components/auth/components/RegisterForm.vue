@@ -211,7 +211,11 @@ const handleDocumentChange = async () => {
             v-model="formData.TelefonoGeneral"
             type="text"
             placeholder="Celular"
-          />
+          >
+          <template #prefix>
+            <p class="text-white">+51</p>
+          </template>
+        </el-input>
         </el-form-item>
         <el-form-item prop="Direccion1">
           <el-input 

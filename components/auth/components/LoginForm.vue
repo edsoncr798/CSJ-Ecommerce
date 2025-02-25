@@ -16,7 +16,7 @@ import {
 import profileStorage from "@/components/auth/profile.storage";
 import type {ILoginCredentials } from "@/module/intarfaces";
 import signInWithEmailAndPass from "@/components/auth/actions/auth_login";
-import { signInWithGoogle } from "@/components/auth/actions/auth_google_login";
+import  {signInWithGoogle}  from "@/components/auth/actions/auth_google_login";
 
 const router = useRouter();
 const form = ref();
@@ -66,12 +66,12 @@ const startEmailAndPass = async () => {
 const signInWithGoogleHandler = async () => {
     try {
         const status = await signInWithGoogle();
-        if(!status) return;
+        if (!status) return;
         await router.push('/');
         ElMessage.success('Bienvenido ' + userName.value);
     } catch (error) {
-        ElMessage.warning('Aun no tienes una cuenta csj, Registrate')
-        profileStorage.setIsModalVisible(true)
+        ElMessage.warning('¡Aun no tienes una cuenta Comsanjuan.com, Registrate!');
+        profileStorage.setIsModalVisible(true);
     }
 };
 
