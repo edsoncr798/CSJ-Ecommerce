@@ -1,4 +1,4 @@
-const API_URL = 'https://519c-181-176-22-236.ngrok-free.app/api';
+const API_URL = 'https://bbe1-132-251-65-20.ngrok-free.app/api';
 
 const defaultHeaders = {
     'Content-Type': 'application/json',

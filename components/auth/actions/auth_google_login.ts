@@ -12,18 +12,19 @@ export const signInWithGoogle = async () => {
         const provider = new GoogleAuthProvider();
         const result = await signInWithPopup(auth, provider);
         const user = result.user;
-        console.log('resul firebase: ', result)
+        console.log('resul firebase: ', result.user)
         const token = await user.getIdToken(); // Obtén el token de ID
 
         const userGoogle: IUserGoogle = {
             uid: result.user.uid,
             displayName: result.user.displayName,
-            email: result.user.email
+            email: result.user.email,
+            emailVerified: result.user.emailVerified
         }
         profileStorage.setUserGoogle(userGoogle)
 
         // Envía el token al backend para verificar
-        const response = await apiFetch( API_URL, {
+        const response = await apiFetch(API_URL, {
             method: 'POST',
             body: JSON.stringify({ token }),
         });

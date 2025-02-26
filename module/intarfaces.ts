@@ -27,7 +27,8 @@ export interface IUserDB {
 export interface IUserGoogle{
     uid: string,
     displayName: string | null,
-    email:string | null
+    email:string | null,
+    emailVerified: boolean
 }
 
 export interface IUserRegistration {

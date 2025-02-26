@@ -6,14 +6,14 @@ const registerRules = {
   Nombre: [
     {
       required: true,
-      message: 'Por favor ingrese su nombre',
+      message: 'Debe ingresar su nombre',
       trigger: trigger,
     }
   ],
   Apellido: [
     {
       required: true,
-      message: 'Por favor ingrese su apellido',
+      message: 'Debe ingresar su apellido',
       trigger: trigger,
     }
   ],
@@ -21,19 +21,19 @@ const registerRules = {
   email: [
     {
       required: true,
-      message: 'Por favor ingrese su correo electrónico',
+      message: 'Debe ingresar su correo electrónico',
       trigger: trigger,
     },
     {
       type: "email",
-      message: 'Por favor ingrese un correo electrónico válido',
+      message: 'Debe ingresar un correo electrónico válido',
       trigger: trigger,
     }
   ],
   DocIdentidad: [
     {
       required: true,
-      message: 'Por favor ingrese su documento de identidad',
+      message: 'Debe ingresar su documento',
       trigger: trigger,
     },
     {
@@ -48,7 +48,7 @@ const registerRules = {
   TelefonoGeneral:[
     {
       required: true,
-      message: 'Por favor ingrese su numero de telefono',
+      message: 'Debe ingresar su telefono',
       trigger: trigger,
     },
     {
@@ -64,14 +64,14 @@ const registerRules = {
   Direccion1: [
     {
       required: true,
-      message: 'Por favor ingrese su direccion',
+      message: 'Debe ingresar su direccion',
       trigger: trigger,
     },
   ],
   Distrito1: [
     {
       required: true,
-      message: 'Por favor debe seleccionar al distrito que pertenece',
+      message: 'Debe seleccionar al distrito que pertenece',
       trigger: trigger,
     },
   ],
@@ -82,7 +82,7 @@ const registerRules = {
   confirm_password: [
     { 
       required: true, 
-      message: 'Por favor confirme su contraseña', 
+      message: 'Debe confirmar su contraseña', 
       trigger: 'blur' 
     },
   ],

@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { type IUserRegistration } from '@/module/intarfaces';
+import { IDistrictType, type IUserRegistration } from '@/module/intarfaces';
 import logoCSJ from '@/static/images/PNG/LOGOTIPO AL MARGEN.png'
 import { ElMessage, ElMessageBox } from 'element-plus';
 import registerRules from "@/components/auth/rules/registerRules";
 import {faCheck} from "@fortawesome/free-solid-svg-icons";
-import { registerUser } from '../actions/registerUser';
 import profileStorage from '../profile.storage';
 import { validateDNI } from '../actions/validateDNI';
 import { generateWhatsAppLink } from '@/composables/utils';
+import { registerWithGoogle } from '../actions/registerWithGoogle';
 
 
 const router = useRouter();
@@ -17,6 +17,14 @@ const formRef = ref();
 const googleUserData = computed(() => profileStorage.getUsersGoogle());
 
 console.log('response google: ', googleUserData.value)
+
+
+const districtOptions = [
+  { value: IDistrictType.district1, label: 'IQUITOS' },
+  { value: IDistrictType.district2, label: 'BELEN' },
+  { value: IDistrictType.district3, label: 'PUNCHANA' },
+  { value: IDistrictType.district4, label: 'SAN JUAN' }
+]
 
 const arrayNames = googleUserData.value?.displayName?.trim().split(' ') || [];
 const userName1 = arrayNames[0] || '';
@@ -30,6 +38,8 @@ const form = ref({
   Apellido: userLastNames,
   email: googleUserData.value?.email || '',
   DocIdentidad: '',
+  Direccion1: '',
+  Distrito1: '',
   TelefonoGeneral: ''
 } as IUserRegistration) 
 
@@ -98,33 +108,30 @@ const handleSubmit = async () => {
       });
       return; // Salir de la función para no continuar con el registro
     } else if (dniValidationResult.isPerson) {
-      ElMessage.warning('El DNI está registrado, pero no como cliente. Por favor, complete el registro.');
-    }
 
-    // Formatear los datos antes de enviar
-    const userData: IUserRegistration = {
-      Nombre: form.value.Nombre,
-      Apellido: form.value.Apellido,
-      email: form.value.email.toLowerCase(), // Asegurar email en minúsculas
-      password: '',
-      Genero: '',
-      FechaCumpleanio: '',
-      DocIdentidad: form.value.DocIdentidad,
-      Direccion1: '',
-      Distrito1: '',
-      TelefonoGeneral: form.value.TelefonoGeneral
-    };
+      // Formatear los datos antes de enviar
+      const userData: IUserRegistration = {
+        Nombre: form.value.Nombre,
+        Apellido: form.value.Apellido,
+        email: form.value.email.toLowerCase(), // Asegurar email en minúsculas
+        DocIdentidad: form.value.DocIdentidad,
+        Direccion1: form.value.Direccion1,
+        Distrito1: form.value.Distrito1,
+        TelefonoGeneral: form.value.TelefonoGeneral
+      };
 
-    // Proceder a registrar al usuario
-    const response = await registerUser(userData);
-    console.log('Register User Response:', response);
+      // Proceder a registrar al usuario
+      const response = await registerWithGoogle(userData);
+      console.log('Register User Response:', response);
 
-    if (response.success) {
-      ElMessage.success('Usuario registrado exitosamente');
-      await router.push('/loginPage');
-    } else {
-      ElMessage.error(response.error || 'Error al registrar usuario');
-    }
+      if (response.success) {
+        ElMessage.success('Usuario registrado exitosamente');
+        await router.push('/loginPage');
+      } else {
+        ElMessage.error(response.error || 'Error al registrar usuario');
+      }
+  }
+    
   } catch (error) {
     console.error('Error en el proceso de registro:', error); // Log del error
     ElMessage.error('Por favor, complete todos los campos correctamente');
@@ -141,7 +148,7 @@ const handleSubmit = async () => {
 
     <h1 class="font-bold text-center text-white text-2xl font-quicksand">
         Crear cuenta
-      </h1>
+    </h1>
     <el-image :src="logoCSJ" alt="logo csj" class="w-[70px] mt-4"/>
     
     <h1 class="text-[20px] text-center text-[#FFDB00] font-bold mt-4">
@@ -158,18 +165,6 @@ const handleSubmit = async () => {
       class="flex flex-col w-full mt-5 gap-5"
     >
       <div class="flex flex-col gap-2">
-        <el-form-item prop="email">
-          <el-input 
-            style=" height: 38px"
-            class="el_input-design" 
-            v-model="form.email" 
-            clearable
-            placeholder="Correo" 
-            size="large" 
-            type="text"
-          >
-          </el-input>
-        </el-form-item>
         <el-form-item prop="Nombre">
         <el-input
             style=" height: 38px;"
@@ -179,44 +174,84 @@ const handleSubmit = async () => {
             type="text"
             placeholder="Nombre"/>
         </el-form-item>
-        <el-form-item prop="Apellido">
-        <el-input 
-            :disabled="form.DocIdentidad.length > 8"
-            class="el_input-design" 
-            style=" height: 38px" 
-            clearable 
-            v-model="form.Apellido" 
-            type="text"
-            placeholder="Apellido"
-        />
-        </el-form-item>
-        <el-form-item prop="TelefonoGeneral">
-        <el-input
-            class="el_input-design" 
-            style=" height: 38px" 
-            maxlength="9" 
-            clearable 
-            v-model="form.TelefonoGeneral"
-            type="text"
-            placeholder="Celular"
-        >
-          <template #prefix>
-            <p class="text-white">+51</p>
-          </template>
-        </el-input>
-        </el-form-item>
 
-        <el-form-item prop="DocIdentidad">
-        <el-input 
+        <div class="w-full flex justify-between gap-2">
+          <el-form-item prop="Apellido">
+            <el-input 
+              :disabled="form.DocIdentidad.length > 8"
+              class="el_input-design" 
+              style="width: 190px; height: 38px" 
+              clearable 
+              v-model="form.Apellido" 
+              type="text"
+              placeholder="Apellido"
+            />
+          </el-form-item>
+          <el-form-item 
+            prop="DocIdentidad"
+            class="w-1/2"
+          >
+            <el-input 
+              class="el_input-design" 
+              style=" height: 38px" 
+              maxlength="11" 
+              clearable 
+              v-model="form.DocIdentidad"
+              type="text"
+              placeholder="DNI"
+            />
+          </el-form-item>
+
+        </div>
+
+        <el-form-item prop="Direccion1">
+          <el-input 
             class="el_input-design" 
-            style=" height: 38px" 
-            maxlength="11" 
+            style="height: 38px" 
             clearable 
-            v-model="form.DocIdentidad"
+            v-model="form.Direccion1" 
             type="text"
-            placeholder="DNI"
-        />
+            placeholder="Dirección"/>
         </el-form-item>
+        
+
+        <div class="w-full flex justify-between gap-2">
+          <el-form-item  
+            prop="TelefonoGeneral"
+            class="w-1/2"
+          >
+            <el-input
+              class="el_input-design" 
+              style=" height: 38px;" 
+              maxlength="9" 
+              clearable 
+              v-model="form.TelefonoGeneral"
+              type="text"
+              placeholder="Celular"
+            >
+              <template #prefix>
+                <p class="text-white">+51</p>
+              </template>
+            </el-input>
+          </el-form-item>
+
+          <el-form-item prop="Distrito1">
+            <el-select 
+              class="el_input-design"
+              style="width: 200px;"
+              v-model="form.Distrito1"
+              placeholder="Seleccione su distrito"
+            >
+              <el-option 
+                v-for="item in districtOptions" 
+                :key="item.value" 
+                :label="item.label" 
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+          
+        </div>
       </div>
 
       <div class="max-w-max mx-auto mt-5 flex justify-center items-center gap-2">
@@ -266,3 +301,19 @@ const handleSubmit = async () => {
     </el-form>
   </article>
 </template>
+
+<style>
+div.el-select__wrapper.el-tooltip__trigger{
+  height: 38px;
+  font-size: 16px;
+}
+
+div.el-select__selected-item.el-select__placeholder{
+  color: #fff;
+}
+
+div.el-select__selected-item.el-select__placeholder.is-transparent{
+  color: #9aa3b4;
+}
+
+</style>
