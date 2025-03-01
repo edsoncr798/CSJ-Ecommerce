@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { IDistrictType, type IUserRegistration } from '@/module/intarfaces';
-import logoCSJ from '@/static/images/PNG/LOGOTIPO AL MARGEN.png'
+import logoCSJ from '@/static/images/PNG/LOGOTIPO AL MARGEN.png';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import registerRules from "@/components/auth/rules/registerRules";
 import {faCheck} from "@fortawesome/free-solid-svg-icons";
@@ -8,13 +8,16 @@ import profileStorage from '../profile.storage';
 import { validateDNI } from '../actions/validateDNI';
 import { generateWhatsAppLink } from '@/composables/utils';
 import { registerWithGoogle } from '../actions/registerWithGoogle';
+import setLocalstorageAuth from '../actions/setLocalstorageAuth';
 
 
 const router = useRouter();
 const isAcceptTerm = ref(false);
 const isLoading = ref(false);
 const formRef = ref();
-const googleUserData = computed(() => profileStorage.getUsersGoogle());
+const googleUserData = computed(() => profileStorage?.getUsersGoogle());
+
+const uid = googleUserData.value?.uid 
 
 console.log('response google: ', googleUserData.value)
 
@@ -48,7 +51,7 @@ const isModalVisible = computed({
   get: () => profileStorage.getIsModalVisible(),
   set: (NewValue) => {
     profileStorage.setIsModalVisible(NewValue)
-  },
+  },        
 });
 
 
@@ -69,16 +72,12 @@ const handleSubmit = async () => {
 
   try {
     isLoading.value = true;
-    console.log('hola ya entre1:');
     await formRef.value.validate();
-    console.log('hola ya entre2:');
 
     if (!isAcceptTerm.value) {
       ElMessage.warning('Debes aceptar los términos y condiciones');
       return;
     }
-
-    console.log('hola ya entre3:');
     // Validar el DNI antes de registrar al usuario
     const dniValidationResult = await validateDNI(form.value.DocIdentidad);
     console.log('hola ya entre4:', dniValidationResult); // Imprime el resultado
@@ -107,30 +106,44 @@ const handleSubmit = async () => {
         router.push('/loginPage');
       });
       return; // Salir de la función para no continuar con el registro
-    } else if (dniValidationResult.isPerson) {
+    } else if (dniValidationResult.isPerson || !dniValidationResult.isClient && !dniValidationResult.isPerson) {
 
       // Formatear los datos antes de enviar
       const userData: IUserRegistration = {
         Nombre: form.value.Nombre,
         Apellido: form.value.Apellido,
         email: form.value.email.toLowerCase(), // Asegurar email en minúsculas
+        idToken: googleUserData.value?.idToken,
         DocIdentidad: form.value.DocIdentidad,
         Direccion1: form.value.Direccion1,
         Distrito1: form.value.Distrito1,
-        TelefonoGeneral: form.value.TelefonoGeneral
+        TelefonoGeneral: form.value.TelefonoGeneral,
       };
 
       // Proceder a registrar al usuario
       const response = await registerWithGoogle(userData);
       console.log('Register User Response:', response);
+      console.log('telefono: ', form.value.TelefonoGeneral)
+      const uderDb = response.data.user
 
+        console.log('user of uid: ', uid)
+      const dataUser= {
+        uid,
+        ...uderDb
+      }
       if (response.success) {
+        
+        localStorage.setItem('token', response.data.token);
+        setLocalstorageAuth(dataUser);
+        profileStorage.setIsLoggedIn(true);
+
         ElMessage.success('Usuario registrado exitosamente');
-        await router.push('/loginPage');
+        profileStorage.setIsModalVisible(false);
+        await router.push('/');
       } else {
         ElMessage.error(response.error || 'Error al registrar usuario');
       }
-  }
+    }
     
   } catch (error) {
     console.error('Error en el proceso de registro:', error); // Log del error
@@ -228,11 +241,7 @@ const handleSubmit = async () => {
               v-model="form.TelefonoGeneral"
               type="text"
               placeholder="Celular"
-            >
-              <template #prefix>
-                <p class="text-white">+51</p>
-              </template>
-            </el-input>
+            />
           </el-form-item>
 
           <el-form-item prop="Distrito1">

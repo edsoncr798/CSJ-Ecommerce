@@ -51,8 +51,7 @@ export default async function signInWithEmailAndPass(model: ILoginCredentials) {
         }
 
         setLocalstorageAuth(user);
-        localStorage.setItem('api_token', apiResponse.data.token);
-        profileStorage.setUser(user);
+        localStorage.setItem('token', apiResponse.data.token);
         profileStorage.setIsLoggedIn(true);
         return user;
     } catch (error: any) {

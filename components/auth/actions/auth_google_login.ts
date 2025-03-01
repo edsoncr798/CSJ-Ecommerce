@@ -15,8 +15,11 @@ export const signInWithGoogle = async () => {
         console.log('resul firebase: ', result.user)
         const token = await user.getIdToken(); // Obtén el token de ID
 
+        console.log('Token de ID: ', token)
+
         const userGoogle: IUserGoogle = {
             uid: result.user.uid,
+            idToken: token,
             displayName: result.user.displayName,
             email: result.user.email,
             emailVerified: result.user.emailVerified
@@ -54,8 +57,7 @@ export const signInWithGoogle = async () => {
 
             // Almacena los datos del usuario y el token
             setLocalstorageAuth(userData)
-            localStorage.setItem('api_token', response.data.token);
-            profileStorage.setUser(userData);
+            localStorage.setItem('token', response.data.token);
             profileStorage.setIsLoggedIn(true); // Cambia a true si el usuario está autenticado
 
             return userData; // Devuelve los datos del usuario

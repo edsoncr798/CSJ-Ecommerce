@@ -7,7 +7,7 @@ import {Avatar} from "@element-plus/icons-vue";
 import profileStorage from "@/components/auth/profile.storage";
 import {ElMessage} from "element-plus";
 import {signOut, getAuth} from "@firebase/auth";
-import type {IUser} from "@/module/intarfaces";
+import type {IUserDB} from "@/module/intarfaces";
 import cartStore from "@/components/cart/cart.store";
 
 const userData = computed(() => profileStorage.getUsers())
@@ -55,7 +55,8 @@ const logOut = async () => {
       message: 'Sesión cerrada con éxito',
     });
     localStorage.removeItem('user');
-    profileStorage.setUser({} as IUser);
+    localStorage.removeItem('token');
+    profileStorage.setUser({} as IUserDB);
     await router.push('/loginPage');
   } catch (error: any) {
     ElMessage({

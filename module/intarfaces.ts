@@ -26,6 +26,7 @@ export interface IUserDB {
 
 export interface IUserGoogle{
     uid: string,
+    idToken: string,
     displayName: string | null,
     email:string | null,
     emailVerified: boolean
@@ -36,6 +37,7 @@ export interface IUserRegistration {
     Apellido: string;
     email: string;
     password?: string;
+    idToken?: string;
     Genero?: string;
     FechaCumpleanio?: string;
     DocIdentidad: string;
@@ -49,11 +51,6 @@ export enum IDistrictType {
     district2 = "160112", // BELEN
     district3 = "160108", // PUNCHANA
     district4 = "160113"  // SAN JUAN
-}
-
-export enum IDocumentType {
-    dni = 'DNI',
-    ruc = 'RUC',
 }
 
 export enum IGenderType {

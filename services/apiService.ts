@@ -1,4 +1,4 @@
-const API_URL = 'https://bbe1-132-251-65-20.ngrok-free.app/api';
+const API_URL = 'https://c48d-132-251-65-20.ngrok-free.app/api';
 
 const defaultHeaders = {
     'Content-Type': 'application/json',
@@ -27,5 +27,5 @@ export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
         return await response.json();
     }
 
-    return response; // Devuelve la respuesta si no es JSON
+    return response.json(); // Devuelve la respuesta si no es JSON
 }; 
