@@ -20,7 +20,7 @@ const model = ref({
 })
 
 const isOpen = computed({
-  get: () => cartStore.getCart(),
+  get: () => cartStore.openCart(),
   set: (value) => {
     cartStore.setIsOpenCart(value);
   },
@@ -56,6 +56,7 @@ const logOut = async () => {
     });
     localStorage.removeItem('user');
     localStorage.removeItem('token');
+    localStorage.removeItem('cart');
     profileStorage.setUser({} as IUserDB);
     await router.push('/loginPage');
   } catch (error: any) {
@@ -97,7 +98,7 @@ const filterProducts = (filter: string) => {
 <template>
   <header id="mainHeader" class="bg-header w-full h-[150px] sticky top-0 z-50 header-style">
     <div class="w-[95%] h-full mx-auto flex justify-between items-center">
-
+      
       <img @click="goToHome" :src="logoCSJ" alt="logo CSJ" class="hover:cursor-pointer w-[80px] -mt-3">
 
       <div>

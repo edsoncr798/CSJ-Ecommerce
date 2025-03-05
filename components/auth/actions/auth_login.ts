@@ -1,4 +1,4 @@
-import {type ILoginCredentials, type IUserDB} from "@/module/intarfaces";
+import {type ICart, type ILoginCredentials, type IUserDB} from "@/module/intarfaces";
 import {
     getAuth,
     signInWithEmailAndPassword,
@@ -7,6 +7,8 @@ import {ElMessage} from "element-plus";
 import setLocalstorageAuth from "@/components/auth/actions/setLocalstorageAuth";
 import profileStorage from "@/components/auth/profile.storage";
 import { apiFetch } from "@/services/apiService";
+import { doc, getDoc, getFirestore, setDoc } from "firebase/firestore";
+import cartStore from "@/components/cart/cart.store";
 
 const API_URL = '/auth/login'; // Endpoint para iniciar sesión
 
@@ -14,6 +16,7 @@ export default async function signInWithEmailAndPass(model: ILoginCredentials) {
 
     try {
         // Intentar iniciar sesión con correo y contraseña
+        const db = getFirestore();
         const auth = getAuth();
         const {email, password} = model;
         const firebaseResponse = await signInWithEmailAndPassword(auth, email, password);
@@ -29,6 +32,7 @@ export default async function signInWithEmailAndPass(model: ILoginCredentials) {
         }
 
         console.log('User data: ', apiResponse.data.user);
+        
 
         const user: IUserDB = {
             uid: firebaseResponse.user.uid,
@@ -48,9 +52,31 @@ export default async function signInWithEmailAndPass(model: ILoginCredentials) {
             Direccion: apiResponse.data.user.Direccion,
             Distrito: apiResponse.data.user.Distrito,
             Telefono: apiResponse.data.user.Telefono,
-        }
+        };
 
+        const cartRef = doc(db, 'carts', firebaseResponse.user.uid);
+        const cartSnap = await getDoc(cartRef);
+
+        if(!cartSnap.exists()){
+            const cart: ICart = {
+                uid: firebaseResponse.user.uid,
+                products: [],
+                totalPrice: 0,
+                createdAt: new Date(),
+                updatedAt: new Date(),
+            };
+
+            await setDoc(cartRef, cart);
+
+            localStorage.setItem('cart', JSON.stringify(cart.products))
+        } else {
+            const existingCart = cartSnap.data();
+            localStorage.setItem('cart', JSON.stringify(existingCart.products));
+            cartStore.setProductCart(existingCart.products);
+        }
+        
         setLocalstorageAuth(user);
+
         localStorage.setItem('token', apiResponse.data.token);
         profileStorage.setIsLoggedIn(true);
         return user;

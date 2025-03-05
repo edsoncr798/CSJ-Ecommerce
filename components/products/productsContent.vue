@@ -55,7 +55,7 @@ watch(() => route.query.filter, (newFilter) => {
 <template>
   <article class="p-10 w-full flex flex-wrap gap-10 justify-center ">
     <product-cart-skeleton v-if="!isLoading"/>
-    <ProductCart v-else v-for="(product, i) in productsData" :key="i" :productData="product"/>
+    <ProductCart v-else v-for="(product, i) in productsData" :key="i" :arrayProducts="product"/>
   </article>
 </template>
 

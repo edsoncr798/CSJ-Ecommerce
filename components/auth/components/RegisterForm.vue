@@ -8,7 +8,9 @@ import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import { IDistrictType, IGenderType, type IUserRegistration} from "@/module/intarfaces";
 import registerRules from "@/components/auth/rules/registerRules";
 import { registerUser } from "@/components/auth/actions/registerUser";
-import { consultDocument } from '@/components/auth/actions/consultDocument'
+import { consultDocument } from '@/components/auth/actions/consultDocument';
+
+
 
 const router = useRouter();
 const isAcceptTerm = ref(false);
@@ -104,8 +106,7 @@ const handleSubmit = async () => {
       TelefonoGeneral: formData.TelefonoGeneral
     }
 
-    const response = await registerUser(userData)
-    
+    const response = await registerUser(userData)    
     if (response.success) {
       ElMessage.success('Usuario registrado exitosamente')
       await router.push('/loginPage');

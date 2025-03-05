@@ -3,23 +3,44 @@
 import {faCartPlus} from "@fortawesome/free-solid-svg-icons";
 import { formatCurrency } from "@/composables/utils";
 import type {IProduct} from "@/module/intarfaces";
-const router = useRouter();
+import { addToCart } from "@/components/cart/actions/cart_actions";
+import profileStorage from "@/components/auth/profile.storage";
 
+
+const router = useRouter();
+const userId = computed(() => profileStorage.getUsers()?.uid);
 const props = defineProps<{
-  productData: IProduct[];
+  arrayProducts: IProduct[];
 }>();
 
-console.log('productos', props.productData)
+console.log('datos del productos', props.arrayProducts)
+
 
 const goToProductDetails = async (productId: number) => {
   await router.push(`/products/${productId}`);
+}
+
+const addProductToCart = async(product: IProduct) => {
+
+  if(userId.value){
+    const cartProducts = {
+      id: product.Codigo,
+      image: product.ImagenProducto,
+      name: product.Nombre,
+      price: product.PrecioUnidadBase,
+      quantity: 1
+    };
+    await addToCart(userId.value, cartProducts)
+  } else {
+    await router.push('/loginPage')
+  }
 }
 
 
 </script>
 
 <template>
-    <el-card class="w-full max-w-[300px] h-[420px] place-self-center" v-for="product in props.productData"
+    <el-card class="w-full max-w-[300px] h-[420px] place-self-center" v-for="product in props.arrayProducts"
              :key="product.Id">
       <div class="grid w-full bg-[#f5f5f5]  h-[300px] cursor-pointer relative">
         <el-button size="default"
@@ -44,7 +65,7 @@ const goToProductDetails = async (productId: number) => {
             </li>
           </ul>
           <el-tooltip placement="top" effect="light" content="Agregar producto">
-            <button class="bg-[#2c00d5] w-[40px] h-[40px] rounded-xl grid">
+            <button @click="addProductToCart(product)" class="bg-[#2c00d5] w-[40px] h-[40px] rounded-xl grid">
               <font-awesome-icon class="text-white m-auto" :icon="faCartPlus"/>
             </button>
           </el-tooltip>

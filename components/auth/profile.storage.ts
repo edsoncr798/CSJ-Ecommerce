@@ -2,7 +2,7 @@ import type { IUserDB, IUserGoogle } from "@/module/intarfaces"
 
 
 const state = reactive({
-    user: null as IUserDB | null,
+    user: {} as IUserDB,
     userGoogle: null as IUserGoogle | null,
     isLoggedIn: false,
     isModalVisible: false,

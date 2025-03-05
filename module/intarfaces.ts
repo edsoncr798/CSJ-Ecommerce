@@ -4,7 +4,7 @@ export interface ILoginCredentials {
 }
 
 export interface IUserDB {
-    uid?: string;
+    uid: string;
     IdUsuario: number;
     NombreCompleto?: string;
     ApellidoPaterno: string;
@@ -78,10 +78,19 @@ export interface IProduct {
     IdCategoria: number
 }
 
+export interface ICartProduct{
+    id: string;
+    image: string;
+    name: string;
+    price: number;
+    quantity: number;
+}
+
 export interface ICart {
     uid: string;
-    userId: string;
-    productId:string;
-    quantity: number;
+    products: ICartProduct[];
+    totalPrice?: number;
+    createdAt: Date;
+    updatedAt: Date;
 }
 

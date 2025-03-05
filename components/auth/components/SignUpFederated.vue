@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IDistrictType, type IUserRegistration } from '@/module/intarfaces';
+import { IDistrictType, type ICart, type IUserRegistration } from '@/module/intarfaces';
 import logoCSJ from '@/static/images/PNG/LOGOTIPO AL MARGEN.png';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import registerRules from "@/components/auth/rules/registerRules";
@@ -9,12 +9,14 @@ import { validateDNI } from '../actions/validateDNI';
 import { generateWhatsAppLink } from '@/composables/utils';
 import { registerWithGoogle } from '../actions/registerWithGoogle';
 import setLocalstorageAuth from '../actions/setLocalstorageAuth';
+import { doc, getFirestore, setDoc } from 'firebase/firestore';
 
 
 const router = useRouter();
 const isAcceptTerm = ref(false);
 const isLoading = ref(false);
 const formRef = ref();
+const db = getFirestore();
 const googleUserData = computed(() => profileStorage?.getUsersGoogle());
 
 const uid = googleUserData.value?.uid 
@@ -80,7 +82,6 @@ const handleSubmit = async () => {
     }
     // Validar el DNI antes de registrar al usuario
     const dniValidationResult = await validateDNI(form.value.DocIdentidad);
-    console.log('hola ya entre4:', dniValidationResult); // Imprime el resultado
 
     if (!dniValidationResult) return;
     if (dniValidationResult.isClient) {
@@ -122,16 +123,22 @@ const handleSubmit = async () => {
 
       // Proceder a registrar al usuario
       const response = await registerWithGoogle(userData);
-      console.log('Register User Response:', response);
-      console.log('telefono: ', form.value.TelefonoGeneral)
       const uderDb = response.data.user
-
-        console.log('user of uid: ', uid)
       const dataUser= {
         uid,
         ...uderDb
       }
       if (response.success) {
+
+        const cart: ICart = {
+            uid: dataUser.uid,
+            products: [],
+            totalPrice: 0,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+        }
+
+        await setDoc(doc(db, "carts", dataUser.uid), cart);
         
         localStorage.setItem('token', response.data.token);
         setLocalstorageAuth(dataUser);

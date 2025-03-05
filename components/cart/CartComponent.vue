@@ -5,15 +5,40 @@ import {formatCurrency} from "@/composables/utils";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {faLock} from "@fortawesome/free-solid-svg-icons";
 import ProductCartInfo from "@/components/cart/components/ProductCartInfo.vue";
+import { getCart } from "./actions/cart_actions";
+import profileStorage from "../auth/profile.storage";
 
 const total = ref(0)
+const isLoading = ref(false);
+const isMounted = ref(false);
+const userUid = computed(() => profileStorage.getUsers().uid);
+const cartProducts = computed(() => cartStore.getProductCart());
+
+
+
+console.log('datos del carrito: ', cartProducts.value);
+
+
+const setData =  async() => {
+  isLoading.value = true;
+  await getCart(userUid.value);
+  isLoading.value = false;
+}
 
 const isOpen = computed({
-  get: () => cartStore.getCart(),
+  get: () => cartStore.openCart(),
   set: (value) => {
     cartStore.setIsOpenCart(value);
   },
 })
+
+
+onMounted( async() =>{
+  isMounted.value = true;
+  await setData();
+  isMounted.value = false;
+})
+
 
 </script>
 
@@ -32,10 +57,13 @@ const isOpen = computed({
               X
             </p>
           </div>
+          <div v-if="cartProducts.length === 0">
+            <p>No hay productos en el carrito.</p>
+          </div>
           <div class="w-[350px] border-t-2 pt-1 border-slate-300"></div>
         </div>
         <div class="cart-content border-b-[1px] border-slate-300 overflow-auto h-[calc(100vh-257px)]">
-          <product-cart-info v-for="i in 9" :key="i" />
+          <product-cart-info v-for="(product, i) in cartProducts" :key="i" :productItem="product" />
         </div>
 
         <div class="pt-1 flex flex-col gap-2">
