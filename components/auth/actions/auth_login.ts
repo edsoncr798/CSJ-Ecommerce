@@ -68,10 +68,10 @@ export default async function signInWithEmailAndPass(model: ILoginCredentials) {
 
             await setDoc(cartRef, cart);
 
-            localStorage.setItem('cart', JSON.stringify(cart.products))
+            localStorage.setItem('carts', JSON.stringify(cart.products));
         } else {
             const existingCart = cartSnap.data();
-            localStorage.setItem('cart', JSON.stringify(existingCart.products));
+            localStorage.setItem('carts', JSON.stringify(existingCart.products));
             cartStore.setProductCart(existingCart.products);
         }
         

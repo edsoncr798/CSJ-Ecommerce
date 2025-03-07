@@ -8,11 +8,12 @@ import ProductCartInfo from "@/components/cart/components/ProductCartInfo.vue";
 import { getCart } from "./actions/cart_actions";
 import profileStorage from "../auth/profile.storage";
 
-const total = ref(0)
 const isLoading = ref(false);
 const isMounted = ref(false);
 const userUid = computed(() => profileStorage.getUsers().uid);
 const cartProducts = computed(() => cartStore.getProductCart());
+const totalPrice = computed(() => cartStore.getTotalPrice());
+
 
 
 
@@ -69,7 +70,7 @@ onMounted( async() =>{
         <div class="pt-1 flex flex-col gap-2">
           <div class="flex justify-between items-center">
             <strong>Subtotal:</strong>
-            <p>{{ formatCurrency(total) }}</p>
+            <p>{{ formatCurrency(totalPrice) }}</p>
           </div>
           <p class="max-w-[350px] text-[13px]">Los impuestos y costos de envío se calculan en la página de pago.</p>
 

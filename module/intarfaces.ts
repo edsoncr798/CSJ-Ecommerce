@@ -79,10 +79,11 @@ export interface IProduct {
 }
 
 export interface ICartProduct{
-    id: string;
+    id: number;
     image: string;
     name: string;
     price: number;
+    stock: number;
     quantity: number;
 }
 

@@ -3,10 +3,16 @@ import { useRoute } from 'vue-router';
 import { getProductById } from "@/components/products/actions/getProductById";
 import ProductDetailsSkeleton from "@/components/skeleton/productDetails-skeleton.vue";
 import { formatCurrency } from "@/composables/utils";
+import { addToCart } from '@/components/cart/actions/cart_actions';
+import profileStorage from '@/components/auth/profile.storage';
+import type { IProduct } from '@/module/intarfaces';
+import {faMinus, faPlus} from "@fortawesome/free-solid-svg-icons";
+
 
 const isLoading = ref(false);
 const { idProduct } = useRoute().params;
-const product = ref(null);
+const userId = computed(() => profileStorage.getUsers()?.uid)
+const product = ref<IProduct | null>(null);
 const amount = ref(1);
 
 const fetchData = async () => {
@@ -17,6 +23,29 @@ const fetchData = async () => {
   } catch (error) {
     console.error('Error al cargar el producto:', error);
     isLoading.value = false;
+  }
+};
+
+const decrementQuantity = () => {
+  alert(`restando: ${amount.value--}`)
+}
+
+const incrementQuantity = () => {
+  alert(`sumando: ${amount.value++}`)
+}
+
+const addProductToCart = async () => {
+  if(userId.value && product.value){
+    const cartProducts = {
+      id: product.value?.Id,
+      image: product.value?.ImagenProducto,
+      name: product.value?.Nombre,
+      price: product.value?.PrecioUnidadBase,
+      stock: product.value?.StockFisico,
+      quantity: amount.value
+    };
+    await addToCart(userId.value, cartProducts, amount.value);
+    console.log('agregado:', cartProducts);
   }
 };
 
@@ -44,12 +73,21 @@ onMounted(async () => {
 
         <div class="w-[70px] text-white">
           <p>Cantidad:</p>
-          <input v-model="amount" class="w-full h-[30px] pl-1 text-black focus-none" type="number"/>
+          <div class="flex justify-between w-[80px] items-center border-2 rounded-lg">
+          <button class="bg-slate-200 text-black rounded-l-md w-5" @click="decrementQuantity">
+            <font-awesome-icon size="xs" :icon="faMinus"/>
+          </button>
+            {{ amount }}
+          <button class="bg-slate-200 text-black rounded-r-md w-5" @click="incrementQuantity">
+            <font-awesome-icon size="xs" :icon="faPlus"/>
+          </button>
+        </div>
+          <!-- <input v-model="amount" class="w-full h-[30px] pl-1 text-black focus-none" type="number"/> -->
         </div>
 
         <div class="flex w-[300px] gap-4 flex-col justify-center btn-function">
           <div class="btn_1">
-            <el-button size="large" round>Agregar al carrito</el-button>
+            <el-button @click="addProductToCart" size="large" round>Agregar al carrito</el-button>
           </div>
           <el-button size="large" round class="btn_2 hover:scale-105 cursor-pointer transition duration-500 ease-in-out">Realizar
             compra

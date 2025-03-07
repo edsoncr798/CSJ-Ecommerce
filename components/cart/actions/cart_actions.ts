@@ -1,40 +1,83 @@
 import type { ICartProduct } from "@/module/intarfaces";
-import { arrayUnion, doc, getDoc, getFirestore, updateDoc } from "firebase/firestore";
+import { doc, getDoc, getFirestore, updateDoc } from "firebase/firestore";
 import cartStore from "../cart.store";
+import { ElMessage } from "element-plus";
 
 
 
-export async function addToCart(userId: string, product: ICartProduct){
+export async function addToCart(userId: string, product: ICartProduct, quantity: number){
+
+    console.log('no entre')
+    if(!userId) return;
+
+    console.log('entramos')
+    const db = getFirestore();
+    const cartRef = doc(db, 'carts', userId);
+
+    try{
+
+        // Actualizar el localStorage
+        const cartData = await getDoc(cartRef);
+        const currentCart = cartData.exists() ? cartData.data().products : [];
+
+        const existingProductIndex = currentCart.findIndex((p: ICartProduct) => p.id === product.id);
+        
+
+        
+        if (existingProductIndex > -1) {
+            // Si el producto ya existe, actualizar la cantidad
+            currentCart[existingProductIndex].quantity += quantity;
+        } else {
+            // Si no existe, agregar el nuevo producto
+            currentCart.push({ ...product, quantity });
+        };
+
+        // Actualizamos firestore
+        await updateDoc(cartRef, {
+            products: currentCart
+        });
+
+        cartStore.setProductCart(currentCart);
+        localStorage.setItem('carts', JSON.stringify(currentCart));
+        console.log('agregado');
+    } catch(error){
+        console.log('Error al agregar porducto al carrito:', error);
+    }
+};
+
+
+export async function removeFromCart(userId:string, productId: number) {
 
     if(!userId) return;
 
     const db = getFirestore();
     const cartRef = doc(db, 'carts', userId);
 
+
     try{
+        //obtener el carrito actual desde localStorage
+        const currentCart = JSON.parse(localStorage.getItem('carts') || '[]');
+
+        //Filtrar el producto que se desea eliminar
+        const updatedCart = currentCart.filter((product: ICartProduct) => product.id !== productId);
+
+        //actualizar el carrito  en firestore
         await updateDoc(cartRef, {
-            products: arrayUnion(product)
+            products: updatedCart
         });
 
-        // Actualizar el localStorage
-        const currentCart = JSON.parse(localStorage.getItem('cart') || '[]');
-        const existingProductIndex = currentCart.findIndex((p: ICartProduct) => p.id === product.id);
 
-        if (existingProductIndex > -1) {
-            // Si el producto ya existe, actualizar la cantidad
-            currentCart[existingProductIndex].quantity += 1;
-        } else {
-            // Si no existe, agregar el nuevo producto
-            currentCart.push({ ...product, quantity: 1 });
-        };
-
-        cartStore.setProductCart(currentCart);
-        localStorage.setItem('cart', JSON.stringify(currentCart));
-        console.log('agregado');
-    } catch(error){
-        console.log('Error al agregar porducto al carrito:', error);
+        //actializar en store y localStorage
+        cartStore.setProductCart(updatedCart);
+        localStorage.setItem('carts', JSON.stringify(updatedCart));
+        console.log('Producto elimina del carrito');
+        return true;
+    } catch (error){
+        console.log('Error al eliminar el producto del carrito: ', error)
+        return false;
     }
-}
+    
+};
 
 
 
@@ -61,4 +104,39 @@ export async function getCart(userId: string){
         return null;
     }
     
-}
+};
+
+
+export async function updateProductQuantity(userId:string, product: ICartProduct, newQuantity: number){
+
+    if(newQuantity < 1) return;
+    if(newQuantity > product.stock){
+        ElMessage.warning(`No puedes seleccionar mas de ${product.stock} unidades de este producto`);
+        return;
+    }
+
+    try{   
+        const cartData = localStorage.getItem('carts')
+        const currentCart =  cartData ? JSON.parse(cartData) : [];
+
+        const productIndex = currentCart.findIndex((p: ICartProduct) => p.id === product.id);
+
+        if(productIndex > -1){
+            currentCart[productIndex].quantity = newQuantity;
+            
+            //actualizar firestore
+            const db = getFirestore();
+            const cartRef = doc(db, 'carts', userId);
+            await updateDoc(cartRef, {
+                products: currentCart //actualizamos el carrito en firebase
+            });
+               
+            //actualizamos el store y localStorage
+            cartStore.setProductCart(currentCart);
+            localStorage.setItem('carts', JSON.stringify(currentCart));
+        }
+    } catch(error) {
+        console.error('Error al actualizar la cantidad del producto:', error);
+        ElMessage.error('Error al actualizar la cantidad del producto.'); 
+    }
+};

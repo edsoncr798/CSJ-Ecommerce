@@ -24,13 +24,14 @@ const addProductToCart = async(product: IProduct) => {
 
   if(userId.value){
     const cartProducts = {
-      id: product.Codigo,
+      id: product.Id,
       image: product.ImagenProducto,
       name: product.Nombre,
       price: product.PrecioUnidadBase,
+      stock: product.StockFisico,
       quantity: 1
     };
-    await addToCart(userId.value, cartProducts)
+    await addToCart(userId.value, cartProducts, 1)
   } else {
     await router.push('/loginPage')
   }
@@ -43,9 +44,11 @@ const addProductToCart = async(product: IProduct) => {
     <el-card class="w-full max-w-[300px] h-[420px] place-self-center" v-for="product in props.arrayProducts"
              :key="product.Id">
       <div class="grid w-full bg-[#f5f5f5]  h-[300px] cursor-pointer relative">
-        <el-button size="default"
-                   :type="product.StockFisico > product.StockPorEntregar ? 'primary' : 'danger'"
-                   plain class="absolute left-3 top-3 z-40"
+        <el-button 
+          size="default"
+          :type="product.StockFisico > product.StockPorEntregar ? 'primary' : 'danger'"
+          plain 
+          class="absolute left-3 top-3 z-40"
         >
           {{product.StockFisico > product.StockPorEntregar ? 'Disponible' : 'No disponible'}}
         </el-button>

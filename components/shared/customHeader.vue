@@ -19,6 +19,9 @@ const model = ref({
   textSearch: '',
 })
 
+const totalAmount = computed(() => cartStore.getTotalAmount());
+const totalPrice = computed(() => cartStore.getTotalPrice());
+
 const isOpen = computed({
   get: () => cartStore.openCart(),
   set: (value) => {
@@ -56,7 +59,7 @@ const logOut = async () => {
     });
     localStorage.removeItem('user');
     localStorage.removeItem('token');
-    localStorage.removeItem('cart');
+    localStorage.removeItem('carts');
     profileStorage.setUser({} as IUserDB);
     await router.push('/loginPage');
   } catch (error: any) {
@@ -199,12 +202,12 @@ const filterProducts = (filter: string) => {
         </div>
 
         <div>
-          <el-badge class="" :value="0">
+          <el-badge :value="totalAmount">
             <el-image @click="openCart"
                       class="w-[40px] cursor-pointer hover:scale-105 transition duration-500 ease-in-out" :src="cart"
                       alt="cart img"/>
           </el-badge>
-          <p class="-mt-2 text-sm text-white">S/ 0.00</p>
+          <p class="-mt-2 text-sm text-white">{{ formatCurrency(totalPrice) }}</p>
         </div>
       </div>
     </div>
