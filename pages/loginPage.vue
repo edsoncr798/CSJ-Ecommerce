@@ -1,5 +1,7 @@
 <script setup lang="ts">
+
 const LoginForm = defineAsyncComponent( () => import("@/components/auth/components/LoginForm.vue"));
+
 </script>
 
 <template>

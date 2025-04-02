@@ -2,8 +2,6 @@
 import {faCheck, faXmark} from "@fortawesome/free-solid-svg-icons";
 import {ElMessage} from "element-plus";
 import logoCSJ from '@/static/images/PNG/LOGOTIPO AL MARGEN.png'
-// import logoGoogle from "@/static/images/PNG/GOOGLE LOGO COLOR.png";
-// import {faFacebook} from "@fortawesome/free-brands-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import { IDistrictType, IGenderType, type IUserRegistration} from "@/module/intarfaces";
 import registerRules from "@/components/auth/rules/registerRules";
@@ -15,7 +13,7 @@ import { consultDocument } from '@/components/auth/actions/consultDocument';
 const router = useRouter();
 const isAcceptTerm = ref(false);
 const isLoading = ref(false);
-const formRef = ref()
+const formRef = ref();
 const form = ref<IUserRegistration>({
   Nombre: '',
   Apellido: '',
@@ -27,7 +25,7 @@ const form = ref<IUserRegistration>({
   Direccion1: '',
   Distrito1: '',
   TelefonoGeneral: ''
-})
+});
 
 const confirmPassword = ref('')
 
@@ -71,7 +69,7 @@ const districtOptions = [
   { value: IDistrictType.district2, label: 'BELEN' },
   { value: IDistrictType.district3, label: 'PUNCHANA' },
   { value: IDistrictType.district4, label: 'SAN JUAN' }
-]
+];
 
 
 
@@ -125,16 +123,17 @@ const handleDocumentChange = async () => {
     try {
       const data = await consultDocument(formData.DocIdentidad)
       if (data?.success && data.data) {  // Verificamos que data y data.data existan
-        if (formData.DocIdentidad.length === 8) {
-          // Es DNI
-          formData.Nombre = data.data.Nombre || ''
-          formData.Apellido = data.data.Apellido || ''
-          formData.Direccion1 = data.data.Direccion1 || ''
-        } else {
+        if (formData.DocIdentidad.length === 11) {
           // Es RUC
           formData.Nombre = data.data.Nombre || ''
           formData.Apellido = data.data.Apellido || ''
           formData.Direccion1 = data.data.Direccion1 || ''
+          formData.Distrito1 = data.data.Distrito1 || ''
+          
+        } else {
+          // Es DNI
+          formData.Nombre = data.data.Nombre || ''
+          formData.Apellido = data.data.Apellido || ''
         }
         ElMessage.success('Datos completados automáticamente')
       } else {
@@ -231,12 +230,12 @@ const handleDocumentChange = async () => {
       <div class="flex justify-between">
         <el-form-item prop="FechaCumpleanio">
           <el-date-picker
-              class="el_input-design"
-              :disabled="formData.DocIdentidad.length > 8"
-              style="width: 220px; height: 40px;"
-              v-model="formData.FechaCumpleanio"
-              type="date"
-              placeholder="Fecha de nacimiento"
+            class="el_input-design"
+            :disabled="formData.DocIdentidad.length > 8"
+            style="width: 220px; height: 40px;"
+            v-model="formData.FechaCumpleanio"
+            type="date"
+            placeholder="Fecha de nacimiento"
           />
         </el-form-item>
         <el-form-item prop="Distrito1">
@@ -331,27 +330,7 @@ const handleDocumentChange = async () => {
           >Acepto los Términos y Condiciones</a>
         </div>
 
-      <!-- <div class="flex justify-center">
-        <div class="w-[263px] flex items-center justify-center">
-          <p class="h-[1px] w-1/2 bg-slate-200"></p>
-
-          <p class="px-4 text-white">O</p>
-          <p class="h-[1px] w-1/2 bg-slate-200"></p>
-        </div>
-      </div> -->
-
-      <!-- <div class="flex items-center gap flex-col gap-5 btn-social-network">
-        <el-button style="width: 263px">
-          <el-image :src="logoGoogle" alt="logo google" class="w-[30px] mr-5"/>
-          <p>Registrarse con Google</p>
-        </el-button>
-        <el-button style="width: 263px">
-          <font-awesome-icon :icon="faFacebook" class="text-[30px] mr-5"/>
-          <p>Registrarse con Facebook</p>
-        </el-button>
-      </div> -->
-
-      <div class="w-full flex justify-center ">
+      <div class="w-full flex justify-center">
         <el-button
             :loading="isLoading"
             color="#FFDB00"

@@ -30,7 +30,7 @@ export default async function signInWithEmailAndPass(model: ILoginCredentials) {
         if (!apiResponse.success) {
             throw new Error(apiResponse.message || 'Error en la autenticación');
         }
-
+        
         console.log('User data: ', apiResponse.data.user);
         
 
@@ -46,10 +46,12 @@ export default async function signInWithEmailAndPass(model: ILoginCredentials) {
             ApellidoMaterno: apiResponse.data.user.ApellidoMaterno,
             PrimerNombre: apiResponse.data.user.PrimerNombre,
             SegundoNombre: apiResponse.data.user.SegundoNombre,
+            Image: '',
             NumeroDocumento: apiResponse.data.user.NumeroDocumento,
             Genero: apiResponse.data.user.Genero,
             Departamento: apiResponse.data.user.Departamento,
             Direccion: apiResponse.data.user.Direccion,
+            IdDireccion: apiResponse.data.user.IdDireccion,
             Distrito: apiResponse.data.user.Distrito,
             Telefono: apiResponse.data.user.Telefono,
         };
@@ -72,7 +74,7 @@ export default async function signInWithEmailAndPass(model: ILoginCredentials) {
         } else {
             const existingCart = cartSnap.data();
             localStorage.setItem('carts', JSON.stringify(existingCart.products));
-            cartStore.setProductCart(existingCart.products);
+            cartStore.setCartProducts(existingCart.products);
         }
         
         setLocalstorageAuth(user);

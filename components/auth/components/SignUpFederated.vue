@@ -248,7 +248,11 @@ const handleSubmit = async () => {
               v-model="form.TelefonoGeneral"
               type="text"
               placeholder="Celular"
-            />
+            >
+            <template #prefix>
+              <p>+51</p>
+            </template>
+          </el-input>
           </el-form-item>
 
           <el-form-item prop="Distrito1">

@@ -7,10 +7,10 @@ import { ElMessage } from "element-plus";
 
 export async function addToCart(userId: string, product: ICartProduct, quantity: number){
 
-    console.log('no entre')
+    console.log('no entre');
     if(!userId) return;
-
-    console.log('entramos')
+    
+    console.log('entramos');
     const db = getFirestore();
     const cartRef = doc(db, 'carts', userId);
 
@@ -37,7 +37,7 @@ export async function addToCart(userId: string, product: ICartProduct, quantity:
             products: currentCart
         });
 
-        cartStore.setProductCart(currentCart);
+        cartStore.setCartProducts(currentCart);
         localStorage.setItem('carts', JSON.stringify(currentCart));
         console.log('agregado');
     } catch(error){
@@ -68,7 +68,7 @@ export async function removeFromCart(userId:string, productId: number) {
 
 
         //actializar en store y localStorage
-        cartStore.setProductCart(updatedCart);
+        cartStore.setCartProducts(updatedCart);
         localStorage.setItem('carts', JSON.stringify(updatedCart));
         console.log('Producto elimina del carrito');
         return true;
@@ -93,7 +93,7 @@ export async function getCart(userId: string){
 
         if(cartSnap.exists()){
             const cartData = cartSnap.data();
-            cartStore.setProductCart(cartData.products);
+            cartStore.setCartProducts(cartData.products);
             return cartData;//Devolvemos los datos del carrito
         } else {
             console.log('No hay carrito encontrado para este usuario')
@@ -132,7 +132,7 @@ export async function updateProductQuantity(userId:string, product: ICartProduct
             });
                
             //actualizamos el store y localStorage
-            cartStore.setProductCart(currentCart);
+            cartStore.setCartProducts(currentCart);
             localStorage.setItem('carts', JSON.stringify(currentCart));
         }
     } catch(error) {

@@ -1,7 +1,7 @@
 import { apiFetch } from "@/services/apiService";
 import type { IUserRegistration } from '@/module/intarfaces'
 
-const API_URL = '/clients'; // Endpoint para crear un usuario
+const API_URL = '/create-client'; // Endpoint para crear un usuario
 
 export const registerUser = async (userData: IUserRegistration) => {
     try {

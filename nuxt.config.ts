@@ -24,7 +24,6 @@ export default defineNuxtConfig({
     $development: undefined,
     compatibilityDate: '2024-11-01',
     devtools: {enabled: true},
-
     typescript: {
         shim: false
     },

@@ -1,0 +1,274 @@
+<script setup lang="ts">
+import { ElMessage } from 'element-plus';
+import profileStorage from '../auth/profile.storage';
+import cartStore from '../cart/cart.store';
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
+import { CircleCheckFilled } from '@element-plus/icons-vue';
+import { faBagShopping, faMapLocation, faPenToSquare, faCheck } from '@fortawesome/free-solid-svg-icons';
+import { insertOrder } from './actions/createOrder';
+import type { IListAddress, IUserDB } from '@/module/intarfaces';
+import checkStore from './check.store';
+
+
+
+const cartProducts = computed(() => cartStore.getCartProducts());
+const userId = computed(() => profileStorage.getUsers().IdUsuario);
+const totalPrice = computed(() => cartStore.getTotalPrice());
+const totalWeight = computed(() => cartStore.getTotalWeight());
+const userData = computed(() => profileStorage.getUsers());
+const rucData = computed(() => profileStorage.getRucData());
+const paymentMethod = ref(4411);
+const isLoading = ref(false);
+const isAcceptTerm = ref(false);
+
+
+const isCheck = () => {
+  isAcceptTerm.value = !isAcceptTerm.value;
+}
+
+const deliveryAddress = computed(() => profileStorage.getSelectedAddress()); 
+const isOpenModal = computed({
+  get: () => checkStore.getIsOpenModalNewAddress(),
+  set: (value) => {
+    checkStore.setIsOpenModalNewAddress(value)
+  } 
+});
+
+// Cargar dirección almacenada o la predeterminada del usuario
+const addressSelection = ref<IListAddress | null>(null);
+
+onMounted(() => {
+
+  if (rucData.value.IdUsuario) {
+    // Si hay datos de RUC, usar esos datos
+    addressSelection.value = {
+      Id: rucData.value.IdUsuario,
+      Descripcion: rucData.value.Direccion,
+      Distrito: rucData.value.Distrito,
+      Departamento: rucData.value.Departamento || '',
+      Provincia: rucData.value.Provincia || ''
+    };
+  } else {
+    // Si no hay RUC, usar la dirección del usuario
+    const storedAddress = profileStorage.getSelectedAddress();
+    if (storedAddress && Object.keys(storedAddress).length > 0) {
+      addressSelection.value = storedAddress as IListAddress;
+    } else {
+      // Si no hay dirección almacenada, usar los datos del usuario
+      if (userData.value && userData.value.IdDireccion) {
+        addressSelection.value = {
+          Id: userData.value.IdDireccion,
+          Descripcion: userData.value.Direccion,
+          Distrito: userData.value.Distrito,
+          Departamento: userData.value.Departamento,
+          Provincia: userData.value.Provincia
+        };
+      }
+    }
+  }
+});
+
+// **Actualizar la dirección y guardarla en profileStorage**
+watch(deliveryAddress, (newAddress) => {
+  if (newAddress && Object.keys(newAddress).length > 0) {
+    addressSelection.value = newAddress as IListAddress;
+    profileStorage.setSelectedAddress(newAddress);
+  }
+});
+
+const orderData = computed(() => ({
+    IdPersona: rucData.value.IdUsuario == null ? userId.value : rucData.value.IdUsuario,
+    IdDireccionEntrega: addressSelection.value?.Id, // Cambia esto según la dirección seleccionada
+    TotalVenta: totalPrice.value,
+    Peso: totalWeight.value,
+    TipoCp: paymentMethod.value,
+    items: cartProducts.value.map(product => ({
+        IdProducto: product.id,
+        IdUnidad: product.idUnidad,
+        Peso: product.weight * product.quantity,
+        Descripcion: product.name,
+        Cantidad: product.quantity,
+        Precio: product.price,
+        Total: product.price * product.quantity
+    })),
+}));
+
+
+const createOrder = async () => {
+  try{
+    isLoading.value = true;
+    await insertOrder(orderData.value);
+    isLoading.value = false;
+    profileStorage.setRucData({} as IUserDB);
+    ElMessage({
+      type: 'success',
+      message: '¡Gracias por tu compra! Tu pedido ha sido procesado con éxito. 🎉',
+      duration: 5000,
+      icon: CircleCheckFilled,
+    });
+    await navigateTo('/products?filter=all')
+  } catch{
+    isLoading.value = false
+  }
+};
+
+</script>
+
+<template> 
+    <shared-new-address-modal v-model="isOpenModal"/>
+    <article class="w-[80%] gap-5 pt-5 mt-10 h-[calc(100vh-40px)] flex justify-between">
+      <div class="w-[70%]"> 
+        <h1 class="text-3xl font-semibold">Verificar</h1>
+        <div class="min-w-[400px] mt-8">
+          <div>
+            <p class="mb-5">1. Entrega</p>
+            <el-card class="relative">
+              <div @click="() => isOpenModal = true" class="flex cursor-pointer items-center gap-1 absolute right-0 mr-5 top-0 mt-5">
+                <p class="underline hover:no-underline text-sm">Modificar</p>
+                <font-awesome-icon size="sm" :icon="faPenToSquare"/>
+              </div>
+              <div class="flex items-center gap-2">
+                <font-awesome-icon size="lg" class="text-slate-400" :icon="faMapLocation"/>
+                <p>{{ addressSelection?.Descripcion }}, {{ addressSelection?.Distrito }}</p>
+              </div>
+              <h2>{{ addressSelection?.Departamento }}, {{ addressSelection?.Provincia }}</h2>
+            </el-card>
+          </div>
+          <div>
+            <p class="my-5">2. Comprobante de pago</p>
+            <check-out-components-proof-payment />
+          </div>
+          <div>
+            <p class="my-5">3. Metodo de pago</p>
+            <check-out-components-payment-method />
+          </div>
+        </div>
+      </div>
+      <div class="w-[30%] swipe">
+        <el-card>
+          <div class="flex items-center gap-4 border-b-[1px] py-2">
+            <font-awesome-icon class="" size="2xl" :bounce="true" :icon="faBagShopping"/>
+            <h1 class="text-2xl font-black">Mis Pedidos</h1>
+          </div>
+
+          <div class="flex justify-center border-b mt-5 mb-5">
+            <el-carousel indicator-position="none" style="height: 250px;">
+              <el-carousel-item
+                v-for=" product in cartProducts" 
+                :key="product.id"
+                style="width: 100%;"
+              >
+                <div class="flex w-full flex-col gap-2 items-center">
+                  <div class="w-full grid place-items-center h-[150px] bg-[#f5f5f5] p-2">
+                    <el-image class="h-full object-contain" :src="product.image"/>
+                  </div>
+                  <div class="w-full">
+                    <p class="text-sm text-start font-semibold">{{ product.name }}</p>
+                  </div>
+                  <div class="flex w-full items-center gap-2">
+                    <p class="font-bold text-[12px]">Total:</p>
+                    <strong class="text-red-500 text-[12px]">{{ formatCurrency(product.price * product.quantity) }}</strong>
+                  </div>
+                </div>
+              </el-carousel-item>
+            </el-carousel>
+          </div>
+
+          <div class="border-b mb-5">
+            <ul class="mb-5">
+              <li class="flex justify-between items-center">
+                <p class="text-[12px] text-[#707070]">SUBTOTAL</p>
+                <p class="font-bold text-sm">{{ formatCurrency(totalPrice) }}</p>
+              </li>
+              <li class="flex justify-between items-center">
+                <p class="text-[12px] text-[#707070]">ENVIO</p>
+                <p class="font-bold text-sm">GRATIS</p>
+              </li>
+            </ul>
+          </div>
+
+          <div class="flex justify-between items-center mb-5">
+            <p class="text-[12px] font-extrabold">TOTAL</p>
+            <p class="text-sm font-extrabold">{{ formatCurrency(totalPrice) }}</p>
+          </div>
+          <div
+            :class="isAcceptTerm ? 'btn_pay': ' '" 
+            class='grid place-items-center' 
+          >
+            <el-button 
+              :loading="isLoading"
+              :disabled="!isAcceptTerm" 
+              size="large" 
+              class="w-full" 
+              type="primary" 
+              round 
+              @click="createOrder"
+            >
+              Pagar
+            </el-button>
+          </div>
+
+          <div 
+            class="max-w-max mx-auto mt-5 flex justify-center items-center gap-2"
+          >
+            <button
+              @click.prevent="isCheck"
+              :class="isAcceptTerm ? 'bg-blue-600 border-none' : ''"
+              class="w-[20px] flex justify-center items-center h-[20px] rounded-[50%] border-[1px] border-slate-400"
+            >
+              <font-awesome-icon 
+                v-if="isAcceptTerm" 
+                size="sm" 
+                :class="isAcceptTerm ? 'text-white' : ''"
+                :icon="faCheck"
+              />
+            </button>
+            <a
+              href="https://publuu.com/flip-book/767042/1701495"
+              target="_blank"
+              class="text-sm cursor-pointer hover:underline"
+            >Acepto los Términos y Condiciones</a>
+          </div>
+        </el-card>
+      </div>
+    </article>
+</template>
+
+<style> 
+.btn_pay .el-button{
+  transition: 1s;
+  color: aliceblue;
+  border: none;
+  background: #1554db;
+}
+
+.btn_pay .el-button:hover {
+  background: #2f58ae;
+  transition: 1s;
+}
+
+.swipe .el-carousel__container{
+  width: 250px;
+}
+
+.el-select .el-select__wrapper {
+    background-color: #fff;
+    border: 1px solid #dcdfe6;
+    border-radius: 5px;
+}
+
+.swipe .el-carousel__arrow{
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  font-size: 10px;
+  top: 25%;
+}
+
+.swipe .el-carousel__arrow:hover{
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 30px rgba(227, 228, 237, 0.37);
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  transition: 1s;
+}
+</style>

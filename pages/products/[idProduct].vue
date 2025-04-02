@@ -7,6 +7,7 @@ import { addToCart } from '@/components/cart/actions/cart_actions';
 import profileStorage from '@/components/auth/profile.storage';
 import type { IProduct } from '@/module/intarfaces';
 import {faMinus, faPlus} from "@fortawesome/free-solid-svg-icons";
+import { ElMessage } from 'element-plus';
 
 
 const isLoading = ref(false);
@@ -14,6 +15,7 @@ const { idProduct } = useRoute().params;
 const userId = computed(() => profileStorage.getUsers()?.uid)
 const product = ref<IProduct | null>(null);
 const amount = ref(1);
+const router = useRouter();
 
 const fetchData = async () => {
   isLoading.value = true;
@@ -27,11 +29,16 @@ const fetchData = async () => {
 };
 
 const decrementQuantity = () => {
-  alert(`restando: ${amount.value--}`)
+  if(amount.value > 1){
+    amount.value--
+  }
 }
 
 const incrementQuantity = () => {
-  alert(`sumando: ${amount.value++}`)
+  if(!product.value) return;
+  if(amount.value < product.value?.StockFisico){
+    amount.value++
+  }
 }
 
 const addProductToCart = async () => {
@@ -42,12 +49,21 @@ const addProductToCart = async () => {
       name: product.value?.Nombre,
       price: product.value?.PrecioUnidadBase,
       stock: product.value?.StockFisico,
+      idUnidad: product.value.IDUnidadBase,
+      weight: product.value.Peso,
       quantity: amount.value
     };
     await addToCart(userId.value, cartProducts, amount.value);
     console.log('agregado:', cartProducts);
-  }
+  } else{
+    ElMessage.warning('Estimado cliente debe inciar sesion para continuar con su compra')
+  } 
+
 };
+
+const goToPaymentPage = async () => {
+  router.push('/paymentPage')
+}
 
 onMounted(async () => {
   await fetchData();
@@ -61,8 +77,10 @@ onMounted(async () => {
 
     <article v-else class="flex justify-center gap-8 shadow">
       <div class="h-[400px] w-[400px] bg-[#ffffff] grid rounded-sm p-2">
-        <el-image class="w-full bg-auto object-cover bg-no-repeat bg-center h-full place-self-center"
-                  :src="product?.ImagenProducto"/>
+        <el-image 
+          class="w-full bg-auto object-cover bg-no-repeat bg-center h-full place-self-center"
+          :src="product?.ImagenProducto"
+        />
       </div>
       <div class="pr-5 flex flex-col gap-4">
         <ul class="text-[#FFDB00] text-2xl font-extrabold">
@@ -73,23 +91,34 @@ onMounted(async () => {
 
         <div class="w-[70px] text-white">
           <p>Cantidad:</p>
-          <div class="flex justify-between w-[80px] items-center border-2 rounded-lg">
-          <button class="bg-slate-200 text-black rounded-l-md w-5" @click="decrementQuantity">
-            <font-awesome-icon size="xs" :icon="faMinus"/>
-          </button>
-            {{ amount }}
-          <button class="bg-slate-200 text-black rounded-r-md w-5" @click="incrementQuantity">
-            <font-awesome-icon size="xs" :icon="faPlus"/>
-          </button>
-        </div>
-          <!-- <input v-model="amount" class="w-full h-[30px] pl-1 text-black focus-none" type="number"/> -->
+          <div class="flex w-[100px] justify-between h-[40px] items-center border-2 rounded-lg">
+            <button 
+              :class="amount <= 1 ? 'cursor-default': ''"
+               class="bg-slate-200 h-full text-black rounded-l-sm w-6" 
+               @click="decrementQuantity">
+              <font-awesome-icon size="xs" :icon="faMinus"/>
+            </button>
+              {{ amount }}
+            <button
+              :class="amount <= (product?.StockFisico || 0) ? '' : 'bg-slate-600' " 
+              class="bg-slate-200 h-full text-black rounded-r-sm -mr-[.5px] w-6" @click="incrementQuantity">
+              <font-awesome-icon size="xs" :icon="faPlus"/>
+            </button>
+          </div>
         </div>
 
         <div class="flex w-[300px] gap-4 flex-col justify-center btn-function">
           <div class="btn_1">
-            <el-button @click="addProductToCart" size="large" round>Agregar al carrito</el-button>
+            <el-button 
+              :disabled="(product?.StockFisico ?? 0) <= (product?.StockPorEntregar ?? 0)"
+              @click="addProductToCart" 
+              size="large" 
+              round
+            >
+            Agregar al carrito
+          </el-button>
           </div>
-          <el-button size="large" round class="btn_2 hover:scale-105 cursor-pointer transition duration-500 ease-in-out">Realizar
+          <el-button @click="goToPaymentPage" size="large" round class="btn_2 hover:scale-105 cursor-pointer transition duration-500 ease-in-out">Realizar
             compra
           </el-button>
         </div>

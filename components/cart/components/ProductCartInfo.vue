@@ -69,13 +69,13 @@ const goToProductDetails = async () => {
   <div class="flex flex-col w-full justify-between">
     <div class="flex justify-between px-1">
       <p class="max-w-[200px] font-semibold text-[12px]">{{ productItem.name }}</p>
-      <font-awesome-icon @click="removeProduct" :icon="faTrashCan" class="hover:text-red-600 cursor-pointer"/>
+      <font-awesome-icon @click="removeProduct" :icon="faTrashCan" class="hover:text-red-600 text-[#e0e0e0] cursor-pointer"/>
     </div>
     <div class="">
 
       <p class="text-[12px] pl-1">{{ formatCurrency(productItem.price) }}</p>
 
-      <div class="flex justify-between px-1">
+      <div class="flex justify-between items-center px-1">
         <div class="flex justify-between w-[80px] items-center border-2 rounded-lg">
           <button class="bg-slate-200 text-black rounded-l-md w-5" @click="decrementQuantity">
             <font-awesome-icon size="xs" :icon="faMinus"/>
@@ -86,8 +86,8 @@ const goToProductDetails = async () => {
           </button>
         </div>
 
-        <div class="">
-          <strong>{{ formatCurrency(productItem.price * productItem.quantity) }}</strong>
+        <div>
+          <p class="text-sm">{{ formatCurrency(productItem.price * productItem.quantity) }}</p>
         </div>
       </div>
 

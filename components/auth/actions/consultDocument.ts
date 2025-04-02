@@ -8,6 +8,7 @@ interface DocumentResponse {
         Nombre: string;
         Apellido: string;
         Direccion1: string;
+        Distrito1:  string;
     };
     error?: string;
 }

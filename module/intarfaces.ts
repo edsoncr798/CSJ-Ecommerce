@@ -4,7 +4,7 @@ export interface ILoginCredentials {
 }
 
 export interface IUserDB {
-    uid: string;
+    uid?: string;
     IdUsuario: number;
     NombreCompleto?: string;
     ApellidoPaterno: string;
@@ -12,10 +12,12 @@ export interface IUserDB {
     PrimerNombre: string;
     SegundoNombre?: string;
     NumeroDocumento: string;
+    Image: string | null;
     Telefono: string;
     Genero:  string;
     Departamento: string;
     Direccion: string;
+    IdDireccion: number;
     FechaCumpleaños: string;
     Distrito: string;
     Provincia: string;
@@ -25,11 +27,12 @@ export interface IUserDB {
 }
 
 export interface IUserGoogle{
-    uid: string,
-    idToken: string,
-    displayName: string | null,
-    email:string | null,
-    emailVerified: boolean
+    uid: string;
+    idToken: string;
+    displayName: string | null;
+    email:string | null;
+    photoUrl: string | null;
+    emailVerified: boolean;
 }
 
 export interface IUserRegistration {
@@ -44,6 +47,13 @@ export interface IUserRegistration {
     Direccion1?: string;
     Distrito1?: string;
     TelefonoGeneral: string;
+}
+
+export interface IRegisterRuc{
+    Nombre:string;
+    DocIdentidad: string;
+    Direccion1: string;
+    Distrito1: string;
 }
 
 export enum IDistrictType {
@@ -75,7 +85,7 @@ export interface IProduct {
     Peso: number;
     Proveedor: string;
     IdProveedor: number;
-    IdCategoria: number
+    IdCategoria: number;
 }
 
 export interface ICartProduct{
@@ -84,6 +94,8 @@ export interface ICartProduct{
     name: string;
     price: number;
     stock: number;
+    idUnidad: number;
+    weight: number;
     quantity: number;
 }
 
@@ -93,5 +105,22 @@ export interface ICart {
     totalPrice?: number;
     createdAt: Date;
     updatedAt: Date;
+}
+
+export interface IListAddress{
+    Id: number;
+    Descripcion: string;
+    Distrito: string;
+    Departamento: string;
+    Provincia: string;
+}
+
+
+export interface IDebitCard{
+    number: string;
+    name: string;
+    validity: string;
+    cvv: string;
+    isFlipped : boolean;
 }
 

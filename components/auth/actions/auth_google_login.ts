@@ -24,10 +24,11 @@ export const signInWithGoogle = async () => {
             idToken: token,
             displayName: result.user.displayName,
             email: result.user.email,
+            photoUrl: result.user.photoURL,
             emailVerified: result.user.emailVerified
         }
 
-        profileStorage.setUserGoogle(userGoogle)
+        profileStorage.setUserGoogle(userGoogle);
 
         // Envía el token al backend para verificar
         const response = await apiFetch(API_URL, {
@@ -35,7 +36,7 @@ export const signInWithGoogle = async () => {
             body: JSON.stringify({ token }),
         });
 
-        console.log('user data: ', response.data.user)
+        console.log('user data: ', response.data.user);
 
         if (response.success) {
             const userData: IUserDB = {
@@ -50,10 +51,12 @@ export const signInWithGoogle = async () => {
                 ApellidoMaterno: response.data.user.ApellidoMaterno,
                 PrimerNombre: response.data.user.PrimerNombre,
                 SegundoNombre: response.data.user.SegundoNombre,
+                Image: userGoogle.photoUrl,
                 NumeroDocumento: response.data.user.NumeroDocumento,
                 Genero: response.data.user.Genero,
                 Departamento: response.data.user.Departamento,
                 Direccion: response.data.user.Direccion,
+                IdDireccion: response.data.user.IdDireccion,
                 Distrito: response.data.user.Distrito,
                 Telefono: response.data.user.Telefono,
             };
@@ -76,7 +79,7 @@ export const signInWithGoogle = async () => {
             } else {
                 const existingCart = cartSnap.data();
                 localStorage.setItem('carts', JSON.stringify(existingCart.products));
-                cartStore.setProductCart(existingCart.products);
+                cartStore.setCartProducts(existingCart.products);
             };
 
             setLocalstorageAuth(userData)

@@ -18,7 +18,7 @@ console.log('datos del productos', props.arrayProducts)
 
 const goToProductDetails = async (productId: number) => {
   await router.push(`/products/${productId}`);
-}
+};
 
 const addProductToCart = async(product: IProduct) => {
 
@@ -29,6 +29,8 @@ const addProductToCart = async(product: IProduct) => {
       name: product.Nombre,
       price: product.PrecioUnidadBase,
       stock: product.StockFisico,
+      idUnidad: product.IDUnidadBase,
+      weight: product.Peso,
       quantity: 1
     };
     await addToCart(userId.value, cartProducts, 1)
@@ -52,9 +54,11 @@ const addProductToCart = async(product: IProduct) => {
         >
           {{product.StockFisico > product.StockPorEntregar ? 'Disponible' : 'No disponible'}}
         </el-button>
-        <el-image @click="goToProductDetails(product.Id)" class="w-[180px] h-[250px] object-cover aspect-square  m-auto"
-                  :src="product.ImagenProducto"
-                  alt="img"/>
+        <el-image @click="goToProductDetails(product.Id)" 
+          class="w-[180px] h-[250px] object-cover aspect-square  m-auto"
+          :src="product.ImagenProducto"
+          alt="img"
+        />
       </div>
       <div class="bg-white pt-2 px-4 flex flex-col h-[120px]">
         <p @click="goToProductDetails(product.Id)" class="cursor-pointer flex-1 text-sm font-extrabold">{{ product.Nombre }}</p>
@@ -67,10 +71,21 @@ const addProductToCart = async(product: IProduct) => {
               <span class="text-slate-500"> X {{ product.UnidadBase }}</span>
             </li>
           </ul>
-          <el-tooltip placement="top" effect="light" content="Agregar producto">
-            <button @click="addProductToCart(product)" class="bg-[#2c00d5] w-[40px] h-[40px] rounded-xl grid">
-              <font-awesome-icon class="text-white m-auto" :icon="faCartPlus"/>
-            </button>
+          <el-tooltip 
+            placement="top" 
+            effect="light" 
+            :content=" product.StockFisico > product.StockPorEntregar ? 'Agregar producto' : 'Producto agotado'"
+          >
+            <div :class=" product.StockFisico > product.StockPorEntregar ? 'btn_add': 'btn-not_add'">
+              <el-button 
+                :disabled="product.StockFisico <= product.StockPorEntregar"
+                @click="addProductToCart(product)" 
+                type="primary"
+                class="bg-[#2c00d5] w-[40px] h-[40px] rounded-xl grid"
+              >
+                <font-awesome-icon class="text-white m-auto" :icon="faCartPlus"/>
+              </el-button>
+            </div>
           </el-tooltip>
         </div>
       </div>
@@ -78,6 +93,21 @@ const addProductToCart = async(product: IProduct) => {
 </template>
 
 <style>
+.btn-not_add .el-button{
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+}
+
+.btn_add .el-button{
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  background: #2c00d5;
+}
+
 .el-card {
   border-radius: 15px;
 }

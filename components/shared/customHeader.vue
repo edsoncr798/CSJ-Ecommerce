@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import logoCSJ from '@/static/images/PNG/LOGOTIPO AL MARGEN.png'
 import cart from '@/static/images/PNG/carrito 3.png'
-import {Search} from '@element-plus/icons-vue'
 import {faUserCircle} from "@fortawesome/free-solid-svg-icons";
 import {Avatar} from "@element-plus/icons-vue";
 import profileStorage from "@/components/auth/profile.storage";
@@ -9,18 +8,29 @@ import {ElMessage} from "element-plus";
 import {signOut, getAuth} from "@firebase/auth";
 import type {IUserDB} from "@/module/intarfaces";
 import cartStore from "@/components/cart/cart.store";
+// import { searchProducts } from '../products/actions/product_actions';
 
+
+const productsSearchModal = defineAsyncComponent(() => import('@/components/shared/productsSearchModal.vue'))
 const userData = computed(() => profileStorage.getUsers())
 const router = useRouter();
+// const filteredData = ref<IProduct[]>([]);
 
 const auth = getAuth();
 
-const model = ref({
-  textSearch: '',
-})
-
+// const textQuery = ref('');
 const totalAmount = computed(() => cartStore.getTotalAmount());
 const totalPrice = computed(() => cartStore.getTotalPrice());
+
+
+// const clickFiletered = () => {
+//   filterProducts('search')
+//   productStore.setSearchQuery('ace')
+// };
+
+// setTimeout(() => {
+//  clickFiletered(); 
+// }, 3000)
 
 const isOpen = computed({
   get: () => cartStore.openCart(),
@@ -105,14 +115,7 @@ const filterProducts = (filter: string) => {
       <img @click="goToHome" :src="logoCSJ" alt="logo CSJ" class="hover:cursor-pointer w-[80px] -mt-3">
 
       <div>
-        <el-input
-            size="large"
-            style="width: 600px; margin: 0 auto;"
-            class="input_search"
-            v-model="model.textSearch"
-            :suffix-icon="Search"
-            placeholder="Buscar producto..."
-        />
+        <productsSearchModal />
         <div class="absolute bottom-0 left-1/2 transform pb-2 -translate-x-1/2  w-[1000px] min-w-[700px]">
           <ul class="flex text-white justify-between items-center">
             <li @click="(() =>(router.push('/')))"
@@ -174,13 +177,13 @@ const filterProducts = (filter: string) => {
 
         <div v-else class="flex items-center">
 
-          <div v-if="!userData?.photoURL"
+          <div v-if="!userData?.Image"
                class="text-white w-[30px] h-[30px] rounded-full bg-slate-500 flex justify-center items-center">
             <el-icon size="25">
               <Avatar/>
             </el-icon>
           </div>
-          <el-image v-else class="rounded-[100%] w-[30px] h-[30px]" :src="userData.photoURL" alt="photo"/>
+          <el-image v-else class="rounded-[100%] w-[30px] h-[30px]" :src="userData.Image" alt="photo"/>
 
           <el-menu
               mode="horizontal"
@@ -190,12 +193,12 @@ const filterProducts = (filter: string) => {
             <el-sub-menu index="0">
               <template #title>
                 <p class="whitespace-nowrap overflow-hidden text-ellipsis w-[90px]">
-                  {{ userData.PrimerNombre }} {{ userData.ApellidoPaterno }} {{ userData.NombreCompleto }}
+                 ¡Hola  {{ userData.PrimerNombre }}!
                 </p>
               </template>
               <el-menu-item @click="goToProfile" index="0-1">Perfil</el-menu-item>
               <el-menu-item index="0-2">Mi cuenta</el-menu-item>
-              <el-menu-item index="0-3">Mis Pedidos</el-menu-item>
+              <el-menu-item @click="() => navigateTo('/purchaseHistoryPage')" index="0-3">Mis Compras</el-menu-item>
               <el-menu-item @click="logOut" index="0-3">Cerrar sesión</el-menu-item>
             </el-sub-menu>
           </el-menu>
