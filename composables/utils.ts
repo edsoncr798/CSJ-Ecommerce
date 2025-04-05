@@ -33,3 +33,17 @@ export const formatCurrency = (num: number | null | undefined) => {
     currency: 'PEN',
   });
 };
+
+
+export const formatFechaHora = (date: string): string => {
+    const fechaUTC = new Date(date);
+
+    // Convertir a la hora local del usuario
+    const fechaLocal = new Date(fechaUTC.getTime() - fechaUTC.getTimezoneOffset() * 60000);
+  
+    return fechaLocal.toLocaleDateString("es-ES", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    });
+  };

@@ -67,7 +67,7 @@ export async function removeFromCart(userId:string, productId: number) {
         });
 
 
-        //actializar en store y localStorage
+        //actualizar en store y localStorage
         cartStore.setCartProducts(updatedCart);
         localStorage.setItem('carts', JSON.stringify(updatedCart));
         console.log('Producto elimina del carrito');
@@ -78,6 +78,32 @@ export async function removeFromCart(userId:string, productId: number) {
     }
     
 };
+
+export async function removeAllFromCart(userId: string) {
+    if (!userId) return;
+  
+    const db = getFirestore();
+    const cartRef = doc(db, 'carts', userId);  // Referencia al carrito del usuario en Firestore
+  
+    try {
+      // Establecer el carrito vacío en Firestore
+      await updateDoc(cartRef, {
+        products: []  // Vacía el campo 'products'
+      });
+  
+      // Limpiar el carrito en localStorage
+      localStorage.setItem('carts', JSON.stringify([]));  // Elimina los datos del carrito en localStorage
+  
+      // Limpiar el carrito en el store (si estás usando Vuex o alguna librería de gestión de estado)
+      cartStore.setCartProducts([]);  // Vaciar el carrito en el estado
+  
+      console.log('Todos los productos han sido eliminados del carrito');
+      return true;
+    } catch (error) {
+      console.log('Error al eliminar todos los productos del carrito: ', error);
+      return false;
+    }
+  }
 
 
 

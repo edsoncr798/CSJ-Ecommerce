@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
 import { formatCurrency } from '@/composables/utils';
 import { apiFetch } from '@/services/apiService';
 import profileStorage from '../auth/profile.storage';
@@ -74,11 +73,6 @@ const parseOrderItems = (itemsJson: string | undefined): IOrderItem[] => {
   }
 };
 
-const formatDate = (dateString: string, timeString: string) => {
-  const date = new Date(dateString);
-  const time = new Date(timeString);
-  return `${date.toLocaleDateString()} ${time.toLocaleTimeString()}`;
-};
 
 onMounted(() => {
   fetchOrderHistory();
@@ -103,7 +97,7 @@ onMounted(() => {
           <div class="flex justify-between items-center">
             <div>
               <span class="font-bold">Orden #{{ order.IdOrden }}</span>
-              <span class="ml-4 text-sm text-gray-500">{{ formatDate(order.Fecha, order.Hora) }}</span>
+              <span class="ml-4 text-sm text-gray-500">{{ formatFechaHora(order.Hora) }}</span>
             </div>
             <el-tag :type="order.Estado === 'COMPLETADO' ? 'success' : 'danger'">
               {{ order.Estado }}

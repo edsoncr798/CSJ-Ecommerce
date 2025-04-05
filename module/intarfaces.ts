@@ -4,7 +4,7 @@ export interface ILoginCredentials {
 }
 
 export interface IUserDB {
-    uid?: string;
+    uid: string;
     IdUsuario: number;
     NombreCompleto?: string;
     ApellidoPaterno: string;
