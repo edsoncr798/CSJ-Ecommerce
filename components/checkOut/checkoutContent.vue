@@ -116,7 +116,7 @@ const createOrder = async () => {
 
     const payload = computed(() => ({
       order_id,
-      amount: totalPrice.value,
+      amount: parseFloat(totalPrice.value.toString()).toFixed(2),
       name: userData.value.PrimerNombre,
       last_name: userData.value.ApellidoPaterno,
       phone_number: userData.value.Telefono,
