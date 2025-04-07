@@ -17,6 +17,7 @@ export interface IUserDB {
     Genero:  string;
     Departamento: string;
     Direccion: string;
+    UbigeoDistrito: string;
     IdDireccion: number;
     FechaCumpleaños: string;
     Distrito: string;

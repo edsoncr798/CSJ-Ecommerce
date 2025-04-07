@@ -45,7 +45,12 @@ const handleDocumentChange = async () => {
         isLoading.value = false;
         invoiceData.value.Nombre = data.data.Nombre || ''
         invoiceData.value.Direccion1 = data.data.Direccion1 == '-' ? userData.value.Direccion : data.data.Direccion1
-        invoiceData.value.Distrito1 = data.data.Distrito1 == '' ? userData.value.Distrito : data.data.Distrito1
+        invoiceData.value.Distrito1 = data.data.Distrito1 == '-' ? userData.value.UbigeoDistrito : data.data.Distrito1
+
+        console.log('ruc:', invoiceData.value.DocIdentidad)
+        console.log('rz:', invoiceData.value.Nombre)
+        console.log('direccion:', invoiceData.value.Direccion1)
+        console.log('idUbigeo:', invoiceData.value.Distrito1)
         ElMessage.success('Datos completados automáticamente')
       } else {
         ElMessage.warning('Documento de identidad invalido')

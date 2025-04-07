@@ -51,6 +51,7 @@ export default async function signInWithEmailAndPass(model: ILoginCredentials) {
             Genero: apiResponse.data.user.Genero,
             Departamento: apiResponse.data.user.Departamento,
             Direccion: apiResponse.data.user.Direccion,
+            UbigeoDistrito: apiResponse.data.user.UbigeoDistrito,
             IdDireccion: apiResponse.data.user.IdDireccion,
             Distrito: apiResponse.data.user.Distrito,
             Telefono: apiResponse.data.user.Telefono,

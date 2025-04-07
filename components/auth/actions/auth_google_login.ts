@@ -56,6 +56,7 @@ export const signInWithGoogle = async () => {
                 Genero: response.data.user.Genero,
                 Departamento: response.data.user.Departamento,
                 Direccion: response.data.user.Direccion,
+                UbigeoDistrito: response.data.user.UbigeoDistrito,
                 IdDireccion: response.data.user.IdDireccion,
                 Distrito: response.data.user.Distrito,
                 Telefono: response.data.user.Telefono,

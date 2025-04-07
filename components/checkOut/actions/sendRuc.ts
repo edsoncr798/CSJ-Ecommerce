@@ -27,6 +27,7 @@ export const rucRegistration = async (data: IRegisterRuc) => {
             NumeroDocumento: response.data.NumeroDocumento,
             TipoDocumento: response.data.TipoDocumento,
             Direccion: response.data.Direccion,
+            UbigeoDistrito: response.data.UbigeoDistrito,
             IdDireccion: response.data.IdDireccion,
             Distrito: response.data.Distrito,
             Departamento: response.data.Departamento,
