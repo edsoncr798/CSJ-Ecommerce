@@ -6,7 +6,10 @@ import { consultDocument } from '@/components/auth/actions/consultDocument';
 import registerRules from '@/components/auth/rules/registerRules';
 import type { IRegisterRuc } from '@/module/intarfaces';
 import { rucRegistration } from '../actions/sendRuc';
+import profileStorage from '@/components/auth/profile.storage';
 
+
+const userData = computed(() => profileStorage.getUsers());
 const isLoading = ref(false);
 const invoiceData = ref({
   Nombre: '',
@@ -41,8 +44,8 @@ const handleDocumentChange = async () => {
         // Es RUC
         isLoading.value = false;
         invoiceData.value.Nombre = data.data.Nombre || ''
-        invoiceData.value.Direccion1 = data.data.Direccion1 || ''
-        invoiceData.value.Distrito1 = data.data.Distrito1 || ''
+        invoiceData.value.Direccion1 = data.data.Direccion1 == '-' ? userData.value.Direccion : data.data.Direccion1
+        invoiceData.value.Distrito1 = data.data.Distrito1 == '' ? userData.value.Distrito : data.data.Distrito1
         ElMessage.success('Datos completados automáticamente')
       } else {
         ElMessage.warning('Documento de identidad invalido')

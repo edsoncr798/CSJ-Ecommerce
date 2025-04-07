@@ -18,6 +18,7 @@ export const rucRegistration = async (data: IRegisterRuc) => {
         };
 
         const rucData: IUserDB = {
+            uid: '',
             IdUsuario: response.data.IdUsuario,
             NombreCompleto: response.data.NombreCompleto,
             ApellidoPaterno: '',
@@ -35,7 +36,6 @@ export const rucRegistration = async (data: IRegisterRuc) => {
             FechaCumpleaños: '',
             Image: '',
             Telefono: '',
-
         }
 
         profileStorage.setRucData(rucData);
