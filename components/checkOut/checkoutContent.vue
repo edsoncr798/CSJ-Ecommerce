@@ -247,17 +247,7 @@ const createOrder = async () => {
 </template>
 
 <style>
-.btn_pay .el-button {
-  transition: 1s;
-  color: aliceblue;
-  border: none;
-  background: #1554db;
-}
 
-.btn_pay .el-button:hover {
-  background: #2f58ae;
-  transition: 1s;
-}
 
 .swipe .el-carousel__container {
   width: 250px;

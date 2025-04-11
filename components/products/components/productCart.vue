@@ -1,6 +1,6 @@
 <script setup lang="ts">
 
-import { faCartPlus } from "@fortawesome/free-solid-svg-icons";
+import { faCartPlus, faImage } from "@fortawesome/free-solid-svg-icons";
 import { formatCurrency } from "@/composables/utils";
 import type { IProduct } from "@/module/intarfaces";
 import { addToCart } from "@/components/cart/actions/cart_actions";
@@ -43,40 +43,51 @@ const addProductToCart = async (product: IProduct) => {
 </script>
 
 <template>
-    <el-card style="border-radius: 15px;" class="card_product w-full max-w-[300px] h-[420px] place-self-center" v-for="product in props.arrayProducts"
-      :key="product.Id">
-      <div class="grid w-full bg-[#f5f5f5]  h-[300px] cursor-pointer relative">
-        <el-button size="default" :type="product.StockFisico > product.StockPorEntregar ? 'primary' : 'danger'" plain
-          class="absolute left-3 top-3 z-40">
-          {{ product.StockFisico > product.StockPorEntregar ? 'Disponible' : 'No disponible' }}
-        </el-button>
-        <el-image @click="goToProductDetails(product.Id)" class="w-[180px] h-[250px] object-cover aspect-square  m-auto"
-          :src="product.ImagenProducto" alt="img" />
+  <el-card 
+    style="border-radius: 15px;" 
+    class="card_product transition-all duration-700 
+      ease-out opacity-0 translate-y-5 w-full 
+      max-w-[300px] h-[420px] place-self-center animate-fade-in"
+    v-for="product in props.arrayProducts" :key="product.Id">
+    <div class="grid w-full bg-[#f5f5f5]  h-[300px] cursor-pointer relative">
+      <el-button size="default" :type="product.StockFisico > product.StockPorEntregar ? 'primary' : 'danger'" plain
+        class="absolute left-3 top-3 z-40">
+        {{ product.StockFisico > product.StockPorEntregar ? 'Disponible' : 'No disponible' }}
+      </el-button>
+      <el-image @click="goToProductDetails(product.Id)" class="w-[180px] h-[250px] object-cover aspect-square  m-auto"
+        :src="product.ImagenProducto" alt="img">
+        <template #error>
+          <div class="w-[180px] h-[250px] flex items-center justify-center bg-gray-100 text-gray-500 text-sm">
+            <font-awesome-icon :icon="faImage" size="2x" class="text-4xl mb-2" />
+            <p class="text-xs text-center px-2">Imagen no disponible</p>
+          </div>
+        </template>
+      </el-image>
+    </div>
+    <div class="bg-white pt-2 px-4 flex flex-col h-[120px]">
+      <p @click="goToProductDetails(product.Id)" class="cursor-pointer flex-1 text-sm font-extrabold">{{
+        product.Nombre }}</p>
+      <div class="flex h-20  justify-between items-center w-full">
+        <ul>
+          <li class="font-thin text-slate-300 text-sm">Precio:<br>
+            <strong class="text-lg text-black font-extrabold">
+              {{ formatCurrency(product.PrecioUnidadBase) }}
+            </strong>
+            <span class="text-slate-500"> X {{ product.UnidadBase }}</span>
+          </li>
+        </ul>
+        <el-tooltip placement="top" effect="light"
+          :content="product.StockFisico > product.StockPorEntregar ? 'Agregar producto' : 'Producto agotado'">
+          <div :class="product.StockFisico > product.StockPorEntregar ? 'btn_add' : 'btn-not_add'">
+            <el-button :disabled="product.StockFisico <= product.StockPorEntregar" @click="addProductToCart(product)"
+              type="primary" class="bg-[#2c00d5] w-[40px] h-[40px] rounded-xl grid">
+              <font-awesome-icon class="text-white m-auto" :icon="faCartPlus" />
+            </el-button>
+          </div>
+        </el-tooltip>
       </div>
-      <div class="bg-white pt-2 px-4 flex flex-col h-[120px]">
-        <p @click="goToProductDetails(product.Id)" class="cursor-pointer flex-1 text-sm font-extrabold">{{
-          product.Nombre }}</p>
-        <div class="flex h-20  justify-between items-center w-full">
-          <ul>
-            <li class="font-thin text-slate-300 text-sm">Precio:<br>
-              <strong class="text-lg text-black font-extrabold">
-                {{ formatCurrency(product.PrecioUnidadBase) }}
-              </strong>
-              <span class="text-slate-500"> X {{ product.UnidadBase }}</span>
-            </li>
-          </ul>
-          <el-tooltip placement="top" effect="light"
-            :content="product.StockFisico > product.StockPorEntregar ? 'Agregar producto' : 'Producto agotado'">
-            <div :class="product.StockFisico > product.StockPorEntregar ? 'btn_add' : 'btn-not_add'">
-              <el-button :disabled="product.StockFisico <= product.StockPorEntregar" @click="addProductToCart(product)"
-                type="primary" class="bg-[#2c00d5] w-[40px] h-[40px] rounded-xl grid">
-                <font-awesome-icon class="text-white m-auto" :icon="faCartPlus" />
-              </el-button>
-            </div>
-          </el-tooltip>
-        </div>
-      </div>
-    </el-card>
+    </div>
+  </el-card>
 </template>
 
 <style>
@@ -99,4 +110,10 @@ const addProductToCart = async (product: IProduct) => {
 .card_product .el-card__body {
   padding: 0;
 }
+
+.animate-fade-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 </style>

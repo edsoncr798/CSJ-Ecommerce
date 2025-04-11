@@ -1,97 +1,156 @@
-
 <script setup lang="ts">
 // import productStore from '../products/product.store';
-import {Search} from '@element-plus/icons-vue'
+import { Search } from '@element-plus/icons-vue'
 import productStore from '../products/product.store';
 
 const textQuery = ref('');
-
-// Simulación de productos
+const router = useRouter();
 const products = computed(() => productStore.getProducts());
+const searchContainer = ref<HTMLElement | null>(null);
 
-const filteredProducts = computed(() =>
-textQuery.value
-    ? products.value.filter((product) =>
-        product.Nombre.toLowerCase().includes(textQuery.value.toLowerCase())
-      )
-    : []
-);
+const filteredProducts = computed(() => {
+  const productList = Array.isArray(products.value[0]) ? products.value[0] : [];
 
-const handleSelect = (product: any) => {
-  console.log("Producto seleccionado:", product);
-  textQuery.value = product.Nombre; // Se llena el input con el producto seleccionado
+  if (!textQuery.value) return [];
+
+  return productList.filter((product) => {
+    const nombre = product?.Nombre || '';
+    return nombre.toLowerCase().includes(textQuery.value.toLowerCase());
+  });
+});
+
+const handleSelect = async (product: any) => {
+  console.log("Producto seleccionado:", product.value);
+  productStore.setSearchQuery(product.Nombre);
+  // router.push({ path: '/products', query: { filter: 'search' } });
+  await router.push(`/products/${product.Id}`);
+  textQuery.value = '';
+};
+
+
+onMounted(() => {
+  document.addEventListener('click', handleClickOutside);
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', handleClickOutside);
+});
+
+const handleClickOutside = (event: MouseEvent) => {
+  if (searchContainer.value && !searchContainer.value.contains(event.target as Node)) {
+    textQuery.value = '';
+  }
 };
 
 </script>
 
 
 <template>
+  <div class="search-container" ref="searchContainer">
+    <!-- Input de búsqueda -->
+    <el-input size="large" v-model="textQuery" :suffix-icon="Search" placeholder="Buscar producto..."
+      class="custom-input" />
 
-    <div class="search-container">
-      <!-- Input de búsqueda -->  
-      <el-input
-              size="large"
-              style="width: 600px; margin: 0 auto;"
-              class="input_search"
-              v-model="textQuery"
-              :suffix-icon="Search"
-              placeholder="Buscar producto..."
-          />
-      <!-- Resultados -->
+    <!-- Resultados -->
+    <transition name="fade">
       <ul v-if="filteredProducts.length" class="search-results">
-        <li
-          v-for="product in filteredProducts"
-          :key="product.Id"
-          @click="handleSelect(product)"
-          class="search-item"
-        >
+        <li v-for="product in filteredProducts" :key="product.Id" @click="handleSelect(product)" class="search-item">
           <img :src="product.ImagenProducto" alt="Imagen" class="product-image" />
-          <span>{{ product.Nombre }}</span>
+          <span class="product-name">{{ product.Nombre }}</span>
         </li>
       </ul>
+      <p v-else-if="textQuery && !filteredProducts.length" class="no-results">
+        No se encontraron productos.
+      </p>
+    </transition>
   </div>
 </template>
 
-<style>
-.search-container {
-  position: relative;
-  width: 250px;
+
+<style scoped>
+.no-results {
+  margin-top: 10px;
+  padding: 12px;
+  text-align: center;
+  color: #999;
+  font-style: italic;
 }
 
-.search-input {
+.search-container {
+  position: relative;
+  max-width: 600px;
+  margin: 30px auto;
+  padding: 10px;
+}
+
+.custom-input {
   width: 100%;
-  padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+  border-radius: 12px;
+  transition: box-shadow 0.3s ease;
+}
+
+.custom-input .el-input__inner {
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 16px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.custom-input .el-input__inner:focus {
+  box-shadow: 0 0 0 3px rgba(100, 149, 237, 0.3);
+  border-color: #6495ED;
 }
 
 .search-results {
   position: absolute;
+  top: 100%;
+  left: 0;
   width: 100%;
-  border: 1px solid #ddd;
-  background: white;
-  list-style: none;
-  padding: 0;
-  margin: 5px 0 0;
-  max-height: 150px;
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #eee;
+  margin-top: 6px;
+  max-height: 250px;
   overflow-y: auto;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  z-index: 10;
+  padding: 8px 0;
 }
 
 .search-item {
-  padding: 8px;
   display: flex;
   align-items: center;
+  padding: 10px 16px;
   cursor: pointer;
+  transition: background 0.2s ease;
 }
 
 .search-item:hover {
-  background: #f0f0f0;
+  background-color: #f5f7fa;
 }
 
 .product-image {
-  width: 30px;
-  height: 30px;
-  margin-right: 10px;
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-right: 12px;
+}
+
+.product-name {
+  font-size: 15px;
+  font-weight: 500;
+  color: #333;
+}
+
+/* Fade-in animation for the results */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
 }
 </style>

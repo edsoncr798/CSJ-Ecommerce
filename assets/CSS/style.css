@@ -6,7 +6,7 @@ body {
     /*background-image: url("../../static/images/JPG/BACKGROUND LINEAL BLACK CSJ.jpg");*/
     /*background-color: #151a7b4b;*/
     background-image: linear-gradient(to bottom, rgba(3, 113, 171, .9) 20%, rgba(3, 113, 171, 0.9) 80%),
-    url("../../static/images/JPG/BACKGROUND LINEAL BLACK CSJ.jpg");
+        url("../../static/images/JPG/BACKGROUND LINEAL BLACK CSJ.jpg");
     background-size: 40%;
     box-sizing: border-box;
     background-attachment: fixed;
@@ -98,19 +98,18 @@ body::-webkit-scrollbar-thumb {
 
 .section-content_login {
     background-image: linear-gradient(135deg, #2458b898 10%, #151a7b4b 90%),
-    url("../../static/images/JPG/img-login.jpg");
+        url("../../static/images/JPG/img-login.jpg");
     width: 488px;
-    
+
     max-width: 500px;
     min-width: 450px;
 }
 
 .section-content_register {
     background-image: linear-gradient(135deg, #2458b898 10%, #151a7b4b 90%),
-    url("../../static/images/JPG/BACKGROUND FUSION ANCHO CSJ.jpg");
+        url("../../static/images/JPG/BACKGROUND FUSION ANCHO CSJ.jpg");
     width: 850px;
 }
-
 
 .el_input-design .el-input__wrapper {
     background-color: #1555c8;
@@ -148,4 +147,18 @@ body::-webkit-scrollbar-thumb {
     border-style: none;
     color: #fff;
     font-size: 16px;
+}
+
+/* style for buttons */
+
+.btn_pay .el-button {
+    transition: 1s;
+    color: aliceblue;
+    border: none;
+    background: #1554db;
+}
+
+.btn_pay .el-button:hover {
+    background: #2f58ae;
+    transition: 1s;
 }

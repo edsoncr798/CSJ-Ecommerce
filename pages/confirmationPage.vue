@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import profileStorage from '@/components/auth/profile.storage';
 import { removeAllFromCart } from '@/components/cart/actions/cart_actions';
-import type { ICartProduct, IUserDB } from '@/module/intarfaces';
+import type { IUserDB } from '@/module/intarfaces';
 import { apiFetch } from '@/services/apiService'
 
 const route = useRoute();

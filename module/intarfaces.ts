@@ -74,6 +74,7 @@ export interface IProduct {
     Codigo: string;
     Nombre: string;
     Factor: number;
+    IDMarca: number;
     IDUnidadBase: number;
     IDUnidadReferencia: number;
     ImagenProducto: string;

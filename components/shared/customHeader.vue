@@ -11,8 +11,8 @@ import cartStore from "@/components/cart/cart.store";
 // import { searchProducts } from '../products/actions/product_actions';
 
 
-const productsSearchModal = defineAsyncComponent(() => import('@/components/shared/productsSearchModal.vue'))
-const userData = computed(() => profileStorage.getUsers())
+const productsSearchModal = defineAsyncComponent(() => import('@/components/shared/productsSearchModal.vue'));
+const userData = computed(() => profileStorage.getUsers());
 const router = useRouter();
 // const filteredData = ref<IProduct[]>([]);
 
@@ -37,7 +37,7 @@ const isOpen = computed({
   set: (value) => {
     cartStore.setIsOpenCart(value);
   },
-})
+});
 
 const openCart = () => {
   isOpen.value = !isOpen.value;

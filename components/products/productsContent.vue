@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { apiFetch } from "@/services/apiService";
-import productStore from "./product.store";
 
 const ProductCart = defineAsyncComponent(() => import('@/components/products/components/productCart.vue'));
 const ProductCartSkeleton = defineAsyncComponent(() => import('@/components/skeleton/productCart-skeleton.vue'));
 
-const isLoading = ref(false);
+const isLoading = ref(true);
+const isLoaded = ref(false);
 const productsData = ref([]);
 const route = useRoute();
-const text = computed(() => productStore.getSearchQuery());
 
 const fetchProducts = async (filter: string) => {
   let api_url = '';
@@ -23,8 +22,6 @@ const fetchProducts = async (filter: string) => {
     api_url = `/products/confectionery`;
   } else if (filter === 'new') {
     api_url = `/products/new`;
-  } else if (filter === 'search'){
-    api_url = `/products/search?text=${text.value}`
   } else if (filter === 'all') {
     api_url = `/products`;
   } 
@@ -40,29 +37,46 @@ const fetchProducts = async (filter: string) => {
   } catch (error) {
     console.error('Error al obtener los productos:', error);
     productsData.value = [];
+  } finally{
+    isLoading.value = false;
+    isLoaded.value = true;
   }
 };
 
+// onMounted(async () => {
+//   const filter = route.query.filter as string || '';
+//   await fetchProducts(filter).then(() => {
+//     isLoading.value = true;
+//   });
+// });
+
 onMounted(async () => {
   const filter = route.query.filter as string || '';
-  await fetchProducts(filter).then(() => {
-    isLoading.value = true;
-  });
+  await fetchProducts(filter);
 });
 
 watch(() => route.query.filter, (newFilter) => {
   fetchProducts(newFilter as string);
-})
+});
 
 </script>
 
 <template>
-  <article class="p-10 w-full flex flex-wrap gap-10 justify-center ">
-    <product-cart-skeleton v-if="!isLoading"/>
-    <ProductCart v-else v-for="(product, i) in productsData" :key="i" :arrayProducts="product"/>
+  <article class="p-10 w-full flex flex-wrap gap-10 justify-center bg-[#f9fafb]">
+    <!-- Loading Skeleton -->
+    <product-cart-skeleton v-if="isLoading"/>
+
+    <div v-if="isLoaded" class="w-full flex flex-wrap gap-10 justify-center">
+      <ProductCart
+        v-for="(product, i) in productsData"
+        :key="i"
+        :arrayProducts="product"
+      />
+    </div>
   </article>
 </template>
 
-<style scoped>
+<style>
+
 
 </style>
