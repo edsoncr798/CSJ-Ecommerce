@@ -3,6 +3,7 @@ import { ElMessage } from "element-plus";
 import { WarningFilled } from '@element-plus/icons-vue';
 
 
+
 const API_URL = '/order/new'
 
 export const insertOrder = async (data: {}) => {
@@ -24,3 +25,17 @@ export const insertOrder = async (data: {}) => {
         throw error;
     }
 };
+
+
+export const confirmOrder = async (order_id: number) => {
+    try{    
+        const response = await apiFetch('/payment/cash/confirm',{
+            method: 'POST',
+            body: JSON.stringify({order_id})
+        })
+        return response;
+    }catch(error){
+        console.error('Error al actualizar el estado de aprobacion', error)
+        throw error;
+    }
+}

@@ -20,9 +20,7 @@ const filteredProducts = computed(() => {
 });
 
 const handleSelect = async (product: any) => {
-  console.log("Producto seleccionado:", product.value);
   productStore.setSearchQuery(product.Nombre);
-  // router.push({ path: '/products', query: { filter: 'search' } });
   await router.push(`/products/${product.Id}`);
   textQuery.value = '';
 };

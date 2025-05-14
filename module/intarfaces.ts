@@ -84,6 +84,7 @@ export interface IProduct {
     PrecioUnidadRef: number;
     StockFisico: number;
     StockPorEntregar: number;
+    TieneBonificacion: boolean;
     Peso: number;
     Proveedor: string;
     IdProveedor: number;
@@ -117,6 +118,14 @@ export interface IListAddress{
     Provincia: string;
 }
 
+export interface IKashioData{
+    order_id: number;
+    reference: number;
+    barcode_url: string;
+    pdf_url: string;
+    due_date: string;
+    amount: number;
+}
 
 export interface IDebitCard{
     number: string;
@@ -124,5 +133,12 @@ export interface IDebitCard{
     validity: string;
     cvv: string;
     isFlipped : boolean;
+}
+
+
+export enum EPaymentMethod {
+    visa = 4411,
+    kashio = 4380,
+    cash = 4415
 }
 

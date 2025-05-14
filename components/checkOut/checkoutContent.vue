@@ -6,7 +6,7 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { CircleCheckFilled } from '@element-plus/icons-vue';
 import { faBagShopping, faMapLocation, faPenToSquare, faCheck } from '@fortawesome/free-solid-svg-icons';
 import { insertOrder } from './actions/createOrder';
-import type { IListAddress } from '@/module/intarfaces';
+import { EPaymentMethod, type IKashioData, type IListAddress } from '@/module/intarfaces';
 import checkStore from './check.store';
 import { apiFetch } from '@/services/apiService';
 
@@ -17,9 +17,11 @@ const totalPrice = computed(() => cartStore.getTotalPrice());
 const totalWeight = computed(() => cartStore.getTotalWeight());
 const userData = computed(() => profileStorage.getUsers());
 const rucData = computed(() => profileStorage.getRucData());
-const paymentMethod = ref(4411);
+const paymentMethod = computed(() => checkStore.getSelectedPaymentType());
+const orderId = ref(0);
 const isLoading = ref(false);
 const isAcceptTerm = ref(false);
+const paymentData = ref<IKashioData>();
 
 
 const isCheck = () => {
@@ -27,12 +29,26 @@ const isCheck = () => {
 }
 
 const deliveryAddress = computed(() => profileStorage.getSelectedAddress());
-const isOpenModal = computed({
+const isOpenModalAddress = computed({
   get: () => checkStore.getIsOpenModalNewAddress(),
   set: (value) => {
     checkStore.setIsOpenModalNewAddress(value)
   }
 });
+
+const isOpenModalConfirmOrder = computed({
+  get: () => checkStore.getIsOpenModalConfirmOrder(),
+  set: (value) => {
+    checkStore.setIsOpenModalConfirmOrder(value)
+  }
+});
+
+const isOpenModalKashio = computed({
+  get: () => checkStore.getIsOpenModalKashioPayment(),
+  set: (value) => {
+    checkStore.setIsOpenModalKashioPayment(value)
+  }
+})
 
 // Cargar dirección almacenada o la predeterminada del usuario
 const addressSelection = ref<IListAddress | null>(null);
@@ -95,12 +111,15 @@ const orderData = computed(() => ({
 
 
 const createOrder = async () => {
-  const api_url1 = '/payment/openpay/initialize'
+  const api_urlVisa = '/payment/openpay/initialize'
+  const api_urlKashio = '/payment/kashio/initialize'
   try {
     isLoading.value = true;
+    
     const orderResponse = await insertOrder(orderData.value);
-    const order_id = orderResponse.data.IdCp
-    console.log('respuesta del idCp de la orden creado: ', orderResponse.data.IdCp)
+    const order_id = orderResponse.data.IdCp;
+    orderId.value = order_id;
+    console.log('respuesta del idCp de la orden creada: ', order_id);
 
     if (!order_id) {
       ElMessage({
@@ -109,50 +128,87 @@ const createOrder = async () => {
         duration: 5000,
         icon: CircleCheckFilled,
       });
-
       return;
-    };
+    }
 
-
-    const payload = computed(() => ({
+    const payload = {
       order_id,
       amount: parseFloat(totalPrice.value.toString()).toFixed(2),
       name: userData.value.PrimerNombre,
       last_name: userData.value.ApellidoPaterno,
       phone_number: userData.value.Telefono,
       email: userData.value.Email
-    }));
+    };
 
-    console.log('Llamando a Openpay con:', payload.value);
-
-    const response = await apiFetch(api_url1, {
-      method: 'POST',
-      body: JSON.stringify(payload.value),
-    });
-
-    console.log('Respuesta de Openpay:', response);
-
-
-    if (response.redirect_url && response.transaction_id) {
+    if (paymentMethod.value === EPaymentMethod.cash) {
       isLoading.value = false;
-      localStorage.setItem('order_id', order_id);
-      localStorage.setItem('transaction_id', response.transaction_id);
-      window.location.href = response.redirect_url; // o window.location.href si no quieres una nueva pestaña
-    } else {
-      isLoading.value = false;
-      console.error('Error al generar pago:', response);
+      isOpenModalConfirmOrder.value = true
+      localStorage.setItem('order_id', order_id); // Por si necesitas redireccionar o mostrar detalle
+      return;
     }
+
+    if (paymentMethod.value === EPaymentMethod.visa) {
+      checkStore.setSelectedPaymentType(EPaymentMethod.visa)
+      console.log('Llamando a Openpay con:', payload);
+
+      const response = await apiFetch(api_urlVisa, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+
+
+      if (response.redirect_url && response.transaction_id) {
+        isLoading.value = false;
+        localStorage.setItem('order_id', order_id);
+        localStorage.setItem('transaction_id', response.transaction_id);
+        window.location.href = response.redirect_url;
+      } else {
+        isLoading.value = false;
+        console.error('Error al generar pago:', response);
+      }
+    }
+
+    if (paymentMethod.value === EPaymentMethod.kashio) {
+      console.log('Llamando a Openpay con:', payload);
+
+      const response = await apiFetch(api_urlKashio, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      console.log('Respuesta de Openpay:', response.data);
+
+      if (response.amount) {
+        isLoading.value = false;
+        isOpenModalKashio.value = true;
+        paymentData.value = {
+          amount: response.amount,
+          order_id: response.order_id,
+          due_date: response.due_date,
+          reference: response.reference,
+          barcode_url: response.barcode_url,
+          pdf_url: response.pdf_url
+        } 
+      } else {
+        isLoading.value = false;
+        console.error('Error al generar pago:', response);
+      }
+    }
+
   } catch (error) {
-    isLoading.value = false
-    console.error('erro al procesar la solicitud:', error);
+    isLoading.value = false;
+    console.error('Error al procesar la solicitud:', error);
   }
+
 };
+
 
 
 </script>
 
 <template>
-  <shared-new-address-modal v-model="isOpenModal" />
+  <check-out-components-store-payment-view v-if="paymentData" v-model="isOpenModalKashio" :payment="paymentData" />
+  <check-out-components-confirm-order v-model="isOpenModalConfirmOrder" :order_id="orderId" />
+  <shared-new-address-modal v-model="isOpenModalAddress" />
   <article class="w-[80%] gap-5 pt-5 mt-10 h-[calc(100vh-40px)] flex justify-between">
     <div class="w-[70%]">
       <h1 class="text-3xl font-semibold">Verificar</h1>
@@ -160,7 +216,7 @@ const createOrder = async () => {
         <div>
           <p class="mb-5">1. Entrega</p>
           <el-card class="relative">
-            <div @click="() => isOpenModal = true"
+            <div @click="() => isOpenModalAddress = true"
               class="flex cursor-pointer items-center gap-1 absolute right-0 mr-5 top-0 mt-5">
               <p class="underline hover:no-underline text-sm">Modificar</p>
               <font-awesome-icon size="sm" :icon="faPenToSquare" />
@@ -247,8 +303,6 @@ const createOrder = async () => {
 </template>
 
 <style>
-
-
 .swipe .el-carousel__container {
   width: 250px;
 }

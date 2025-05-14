@@ -121,7 +121,7 @@ const filterProducts = (filter: string) => {
             <li @click="(() =>(router.push('/')))"
                 class="hover:text-[#FFDB00] cursor-pointer transition duration-500 ease-in-out">Inicio
             </li>
-            <li class="hover:text-[#FFDB00] cursor-pointer transition duration-500 ease-in-out">Acerca de</li>
+            <li class="hover:text-[#FFDB00] cursor-pointer transition duration-500 ease-in-out">Sobre nosotros</li>
             <li class="nav-item hover:text-[#FFDB00] cursor-default">
               <a
                   class="py-10 px-5"
@@ -157,7 +157,7 @@ const filterProducts = (filter: string) => {
               </div>
             </li>
             <li class="hover:text-[#FFDB00] cursor-pointer transition duration-500 ease-in-out">Lineas</li>
-            <li class="hover:text-[#FFDB00] cursor-pointer transition duration-500 ease-in-out">Contacto</li>
+            <li class="hover:text-[#FFDB00] cursor-pointer transition duration-500 ease-in-out">¿Necesitas Ayuda?</li>
           </ul>
         </div>
       </div>

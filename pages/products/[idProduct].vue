@@ -42,8 +42,6 @@ const similarProducts = computed(() => {
   );
 });
 
-console.log('productos similares: ', similarProducts.value)
-
 const goToProductDetails = async (id: number) => {
   await router.push(`/products/${id}`);
 };
@@ -83,7 +81,6 @@ const addProductToCart = async () => {
 
 onMounted(async () => {
   await fetchData();
-  console.log('productos elegido: ', product.value)
 });
 
 </script>

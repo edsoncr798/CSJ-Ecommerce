@@ -1,10 +1,11 @@
-const API_URL = 'https://7a40-45-5-58-10.ngrok-free.app/api';
-
+const API_URL = 'https://2e09-45-5-58-10.ngrok-free.app/api';
+// const API_URL = 'https://e-csjmarket.comsanjuan.com:4444/api';
 const defaultHeaders = {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
     'ngrok-skip-browser-warning': 'true',
 };
+
 
 export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
     const url = `${API_URL}${endpoint}`;

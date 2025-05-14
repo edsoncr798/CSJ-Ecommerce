@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import profileStorage from '@/components/auth/profile.storage';
 import { removeAllFromCart } from '@/components/cart/actions/cart_actions';
-import type { IUserDB } from '@/module/intarfaces';
+import { type IUserDB } from '@/module/intarfaces';
 import { apiFetch } from '@/services/apiService'
 
 const route = useRoute();
@@ -34,6 +34,8 @@ const confirmPayment = async () => {
 
 const handleClick = async () => {
     profileStorage.setRucData({} as IUserDB);
+    localStorage.removeItem('order_id');
+    localStorage.removeItem('transaction_id');
     await removeAllFromCart(userId.value)
     navigateTo('/purchaseHistoryPage')
 }
@@ -69,4 +71,6 @@ onMounted(() => {
             </div>
         </div>
     </div>
+
+
 </template>
