@@ -5,8 +5,9 @@ import {faMinus, faPlus, faTrashCan} from "@fortawesome/free-solid-svg-icons";
 import type { ICartProduct } from "@/module/intarfaces";
 import profileStorage from "@/components/auth/profile.storage";
 import { removeFromCart, updateProductQuantity } from "../actions/cart_actions";
-import { ElMessage } from "element-plus";
 import cartStore from "../cart.store";
+
+const RemoveFromCartAnimation = defineAsyncComponent(() => import('@/components/shared/RemoveFromCartAnimation.vue'));
 
 const isLoading = ref(false);
 const userId = computed(() => profileStorage.getUsers().uid)
@@ -40,31 +41,55 @@ const decrementQuantity = async() => {
   }
 };
 
+// Agregar estado para la animación de eliminación
+const showRemoveAnimation = ref(false);
+const removedProduct = ref<{ name: string; image: string } | null>(null);
+
 const removeProduct = async () => {
-
   if(!userId.value) return;
-  isLoading.value = true;
-  const status = await removeFromCart(userId.value, props.productItem.id);
+  
+  // Configurar la animación
+  removedProduct.value = {
+    name: props.productItem.name,
+    image: props.productItem.image
+  };
+  showRemoveAnimation.value = true;
 
-  isLoading.value = false;
-  if(!status){
-    return;
-  }
-  ElMessage.success('Producto Eliminado');
-}
+  // Esperar a que inicie la animación antes de eliminar
+  setTimeout(async () => {
+    isLoading.value = true;
+    const status = await removeFromCart(userId.value, props.productItem.id);
+    isLoading.value = false;
 
-const goToProductDetails = async () => {
-  isOpenCart.value = false;
-  await router.push(`/products/${props.productItem.id}`);
-}
+    if(!status) {
+      showRemoveAnimation.value = false;
+      removedProduct.value = null;
+      return;
+    }
+
+    // Ocultar la animación después de eliminar
+    setTimeout(() => {
+      showRemoveAnimation.value = false;
+      removedProduct.value = null;
+    }, 800);
+  }, 200);
+};
 
 
 </script>
 
 <template>
-<article class="w-full flex gap-1 py-2 border-b border-gray-200">
-  <div @click="goToProductDetails"  class="bg-white p-2 w-[90px] cursor-pointer h-[90px] flex items-center justify-center">
-    <el-image :src="productItem.image" class="w-full object-cover" alt="cart-info-img" />
+  <!-- Agregar el componente de animación -->
+  <RemoveFromCartAnimation 
+    :show-modal="showRemoveAnimation"
+    :product="removedProduct"
+  />
+  
+  <article class="w-full flex gap-1 py-2 border-b border-gray-200">
+  <div class="bg-white p-2 w-[90px] cursor-pointer h-[90px] flex items-center justify-center">
+    <NuxtLink :to="`/products/${productItem.id}`">
+      <el-image :src="productItem.image" class="w-full object-cover" alt="cart-info-img" />
+    </NuxtLink>
   </div>
   <div class="flex flex-col w-full justify-between">
     <div class="flex justify-between px-1">

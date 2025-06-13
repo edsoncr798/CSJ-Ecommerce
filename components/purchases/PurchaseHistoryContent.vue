@@ -18,6 +18,7 @@ interface IOrderItem {
 
 interface IOrder {
   IdOrden: number;
+  NumCp: string;
   Fecha: string;
   Hora: string;
   TotalVenta: number;
@@ -96,7 +97,7 @@ onMounted(() => {
         <template #header>
           <div class="flex justify-between items-center">
             <div>
-              <span class="font-bold">Orden #{{ order.IdOrden }}</span>
+              <span class="font-bold">Numero Compra #{{ order.NumCp }}</span>
               <span class="ml-4 text-sm text-gray-500">{{ formatFechaHora(order.Hora) }}</span>
             </div>
             <el-tag :type="order.Estado === 'COMPLETADO' ? 'success' : 'danger'">

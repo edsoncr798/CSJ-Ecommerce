@@ -9,8 +9,7 @@ import { insertOrder } from './actions/createOrder';
 import { EPaymentMethod, type IKashioData, type IListAddress } from '@/module/intarfaces';
 import checkStore from './check.store';
 import { apiFetch } from '@/services/apiService';
-
-
+import { useKashioSocket } from '@/composables/useKashioSocket';
 
 const cartProducts = computed(() => cartStore.getCartProducts());
 const totalPrice = computed(() => cartStore.getTotalPrice());
@@ -19,6 +18,7 @@ const userData = computed(() => profileStorage.getUsers());
 const rucData = computed(() => profileStorage.getRucData());
 const paymentMethod = computed(() => checkStore.getSelectedPaymentType());
 const orderId = ref(0);
+const router = useRouter();
 const isLoading = ref(false);
 const isAcceptTerm = ref(false);
 const paymentData = ref<IKashioData>();
@@ -36,12 +36,7 @@ const isOpenModalAddress = computed({
   }
 });
 
-const isOpenModalConfirmOrder = computed({
-  get: () => checkStore.getIsOpenModalConfirmOrder(),
-  set: (value) => {
-    checkStore.setIsOpenModalConfirmOrder(value)
-  }
-});
+const isOpenModalConfirmOrder = ref(false);
 
 const isOpenModalKashio = computed({
   get: () => checkStore.getIsOpenModalKashioPayment(),
@@ -115,7 +110,7 @@ const createOrder = async () => {
   const api_urlKashio = '/payment/kashio/initialize'
   try {
     isLoading.value = true;
-    
+
     const orderResponse = await insertOrder(orderData.value);
     const order_id = orderResponse.data.IdCp;
     orderId.value = order_id;
@@ -143,7 +138,6 @@ const createOrder = async () => {
     if (paymentMethod.value === EPaymentMethod.cash) {
       isLoading.value = false;
       isOpenModalConfirmOrder.value = true
-      localStorage.setItem('order_id', order_id); // Por si necesitas redireccionar o mostrar detalle
       return;
     }
 
@@ -169,31 +163,64 @@ const createOrder = async () => {
     }
 
     if (paymentMethod.value === EPaymentMethod.kashio) {
+      const kashioSocket = useKashioSocket();
+
+      // Solo unirse a la sala de pago, la conexión ya está establecida globalmente
+      kashioSocket.joinPaymentRoom(order_id);
+
+      // Configurar los callbacks de pago
+      kashioSocket.onPaymentStatus(order_id, {
+        onSuccess: (data) => {
+          console.log('Pago exitoso, abriendo modal');
+          isLoading.value = false;
+          isOpenModalKashio.value = false;
+          router.push(`/confirmationPage?order_id=${order_id}`);
+        },
+        onError: (message) => {
+          console.log('Pago fallido');
+          isLoading.value = false;
+          isOpenModalKashio.value = false;
+          router.push(`/confirmationPage?order_id=${order_id}`);
+        }
+      });
+
+      // Limpiar al cerrar el modal de confirmación
+      watch(isOpenModalConfirmOrder, (newValue) => {
+        if (!newValue) {
+          kashioSocket.cleanup(); // Este cleanup ahora solo removerá los listeners, no desconectará el socket
+        }
+      });
       console.log('Llamando a Openpay con:', payload);
 
-      const response = await apiFetch(api_urlKashio, {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      });
-      console.log('Respuesta de Openpay:', response.data);
+      // Ahora proceder con la llamada a la API de Kashio
+      try {
+        const response = await apiFetch(api_urlKashio, {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+        console.log('Respuesta de Kashio:', response);
 
-      if (response.amount) {
+        if (response.amount) {
+          isLoading.value = false;
+          localStorage.setItem('transaction_id', response.transaction_id);
+          isOpenModalKashio.value = true;
+          paymentData.value = {
+            amount: response.amount,
+            order_id: response.order_id,
+            due_date: response.due_date,
+            reference: response.reference,
+            barcode_url: response.barcode_url,
+            pdf_url: response.pdf_url
+          };
+        } else {
+          isLoading.value = false;
+          console.error('Error al generar pago:', response);
+        }
+      } catch (error) {
         isLoading.value = false;
-        isOpenModalKashio.value = true;
-        paymentData.value = {
-          amount: response.amount,
-          order_id: response.order_id,
-          due_date: response.due_date,
-          reference: response.reference,
-          barcode_url: response.barcode_url,
-          pdf_url: response.pdf_url
-        } 
-      } else {
-        isLoading.value = false;
-        console.error('Error al generar pago:', response);
+        console.error('Error al procesar la solicitud:', error);
       }
     }
-
   } catch (error) {
     isLoading.value = false;
     console.error('Error al procesar la solicitud:', error);
@@ -201,15 +228,13 @@ const createOrder = async () => {
 
 };
 
-
-
 </script>
 
 <template>
   <check-out-components-store-payment-view v-if="paymentData" v-model="isOpenModalKashio" :payment="paymentData" />
   <check-out-components-confirm-order v-model="isOpenModalConfirmOrder" :order_id="orderId" />
   <shared-new-address-modal v-model="isOpenModalAddress" />
-  <article class="w-[80%] gap-5 pt-5 mt-10 h-[calc(100vh-40px)] flex justify-between">
+  <article class="w-[80%] min-h-[calc(100vh-40px)] gap-5 pt-5 mt-10 flex justify-between overflow-y-auto">
     <div class="w-[70%]">
       <h1 class="text-3xl font-semibold">Verificar</h1>
       <div class="min-w-[400px] mt-8">
@@ -282,7 +307,7 @@ const createOrder = async () => {
           <p class="text-sm font-extrabold">{{ formatCurrency(totalPrice) }}</p>
         </div>
         <div :class="isAcceptTerm ? 'btn_pay' : ' '" class='grid place-items-center'>
-          <el-button :loading="isLoading" :disabled="!isAcceptTerm" size="large" class="w-full" type="primary" round
+          <el-button :loading="isLoading" :disabled="!isAcceptTerm || !paymentMethod" size="large" class="w-full" type="primary" round
             @click="createOrder">
             Pagar
           </el-button>

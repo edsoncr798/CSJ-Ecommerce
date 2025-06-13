@@ -1,19 +1,18 @@
 <script setup lang="ts">
-import {faCheck, faXmark} from "@fortawesome/free-solid-svg-icons";
-import {ElMessage} from "element-plus";
-import logoCSJ from '@/static/images/PNG/LOGOTIPO AL MARGEN.png'
-import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
-import { IDistrictType, IGenderType, type IUserRegistration} from "@/module/intarfaces";
+import { faCheck } from "@fortawesome/free-solid-svg-icons";
+import { ElMessage } from "element-plus";
+import logoCSJ from '@/static/images/PNG/logoCSJ.png';
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+import { IDistrictType, IGenderType, type IUserRegistration } from "@/module/intarfaces";
 import registerRules from "@/components/auth/rules/registerRules";
 import { registerUser } from "@/components/auth/actions/registerUser";
 import { consultDocument } from '@/components/auth/actions/consultDocument';
-
-
 
 const router = useRouter();
 const isAcceptTerm = ref(false);
 const isLoading = ref(false);
 const formRef = ref();
+
 const form = ref<IUserRegistration>({
   Nombre: '',
   Apellido: '',
@@ -38,9 +37,9 @@ const validatePassword = () => {
   const password = formData.password;
   if (!password) return;
   const validations = [
-    {message: 'Debe contener al menos una letra mayúscula.', valid: /[A-Z]/.test(password)},
-    {message: 'Debe contener al menos un número.', valid: /\d/.test(password)},
-    {message: 'Debe tener al menos 8 caracteres.', valid: password.length >= 8}
+    { message: 'Debe contener al menos una letra mayúscula.', valid: /[A-Z]/.test(password) },
+    { message: 'Debe contener al menos un número.', valid: /\d/.test(password) },
+    { message: 'Debe tener al menos 8 caracteres.', valid: password.length >= 8 }
   ];
   passwordValidations.splice(0, passwordValidations.length, ...validations);
 }
@@ -57,7 +56,10 @@ const goToLogin = () => {
   router.push('/loginPage');
 }
 
-const genders = ref<IGenderType[]>([IGenderType.male, IGenderType.female]);
+const genders = ref([
+  { value: IGenderType.male, label: 'Masculino' },
+  { value: IGenderType.female, label: 'Femenino' }
+]);
 
 const passwordValidations = reactive([] as {
   message: string;
@@ -70,8 +72,6 @@ const districtOptions = [
   { value: IDistrictType.district3, label: 'PUNCHANA' },
   { value: IDistrictType.district4, label: 'SAN JUAN' }
 ];
-
-
 
 const handleSubmit = async () => {
   if (!formRef.value) return;
@@ -90,21 +90,20 @@ const handleSubmit = async () => {
       return;
     }
 
-    // Formatear los datos antes de enviar
     const userData: IUserRegistration = {
       Nombre: formData.Nombre,
       Apellido: formData.Apellido,
-      email: formData.email.toLowerCase(), // Asegurar email en minúsculas
+      email: formData.email.toLowerCase(),
       password: formData.password,
       Genero: formData.Genero,
-      FechaCumpleanio: formData.FechaCumpleanio , // Formato YYYY-MM-DD
+      FechaCumpleanio: formData.FechaCumpleanio,
       DocIdentidad: formData.DocIdentidad,
       Direccion1: formData.Direccion1,
       Distrito1: formData.Distrito1,
       TelefonoGeneral: formData.TelefonoGeneral
     }
 
-    const response = await registerUser(userData)    
+    const response = await registerUser(userData)
     if (response.success) {
       ElMessage.success('Usuario registrado exitosamente')
       await router.push('/loginPage');
@@ -122,16 +121,14 @@ const handleDocumentChange = async () => {
   if (formData.DocIdentidad.length === 8 || formData.DocIdentidad.length === 11) {
     try {
       const data = await consultDocument(formData.DocIdentidad)
-      if (data?.success && data.data) {  // Verificamos que data y data.data existan
+      if (data?.success && data.data) {
         if (formData.DocIdentidad.length === 11) {
-          // Es RUC
           formData.Nombre = data.data.Nombre || ''
           formData.Apellido = data.data.Apellido || ''
           formData.Direccion1 = data.data.Direccion1 || ''
           formData.Distrito1 = data.data.Distrito1 || ''
-          
+
         } else {
-          // Es DNI
           formData.Nombre = data.data.Nombre || ''
           formData.Apellido = data.data.Apellido || ''
         }
@@ -147,244 +144,184 @@ const handleDocumentChange = async () => {
 </script>
 
 <template>
-  <article class="section_content section-content_register relative scroll-style overflow-y-auto h-[calc(110vh-100px)]">
 
-    <div
-        @click="closed"
-        class="flex cursor-pointer justify-center font-bold text-white items-center absolute top-4 right-2 w-[30px] h-[30px] rounded-[50%] border-2 border-slate-50"
-    >
-      X
-    </div>
+  <article
+    class="section_content section-content_register relative scroll-style overflow-y-auto min-h-screen w-full flex flex-col items-center justify-start">
+    <button @click="closed"
+      class="absolute top-4 right-4 text-white hover:text-[#FFDB00] transition-colors duration-300 
+                   w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 border-white hover:border-[#FFDB00] flex items-center justify-center">
+      <span class="text-xl">&times;</span>
+    </button>
 
-    <div class="mt-10 self-start">
-      <el-image :src="logoCSJ" alt="logo csj" class="w-[70px]"/>
-    </div>
-    <h1 class="font-bold text-start text-white text-lg mt-4">¡Regístrate ahora y compra más rápido! Aprovecha nuestros
-      precios exclusivos y disfruta de grandes beneficios.</h1>
-    <el-form
-        ref="formRef"
-        :model="formData"
-        :rules="registerRules"
-        class="flex flex-col w-full mt-5  gap-5"
-    >
-      <div class="flex justify-between">
-        <el-form-item prop="DocIdentidad">
-          <el-input 
-            class="el_input-design" 
-            style="width: 220px; height: 40px;" 
-            maxlength="11" 
-            clearable 
-            v-model="formData.DocIdentidad"
-            @input="handleDocumentChange"
-            type="text"
-            placeholder="DNI/RUC"
-          />
-        </el-form-item>
-        <el-form-item prop="Nombre">
-          <el-input
-              style="width: 220px; height: 40px;"
-              class="el_input-design"
-              clearable 
-              v-model="formData.Nombre"
-              type="text"
-              placeholder="Nombre"/>
-        </el-form-item>
-        <el-form-item prop="Apellido">
-          <el-input 
-            :disabled="formData.DocIdentidad.length > 8"
-            class="el_input-design" 
-            style="width: 220px; height: 40px" 
-            clearable 
-            v-model="formData.Apellido" 
-            type="text"
-            placeholder="Apellido"
-          />
-        </el-form-item>
-      </div>
-      <div class="flex justify-center gap-5">
-        <el-form-item prop="TelefonoGeneral">
-          <el-input 
-            class="input-login-2" 
-            style="width: 220px; height: 40px" 
-            maxlength="9" 
-            clearable 
-            v-model="formData.TelefonoGeneral"
-            type="text"
-            placeholder="Celular"
-          >
-          <template #prefix>
-            <p class="text-white">+51</p>
-          </template>
-        </el-input>
-        </el-form-item>
-        <el-form-item prop="Direccion1">
-          <el-input 
-            class="input-login-2" 
-            style="width: 220px; height: 40px" 
-            clearable 
-            v-model="formData.Direccion1" 
-            type="text"
-            placeholder="Dirección"/>
-        </el-form-item>
-      </div>
-      <div class="flex justify-between">
-        <el-form-item prop="FechaCumpleanio">
-          <el-date-picker
-            class="el_input-design"
-            :disabled="formData.DocIdentidad.length > 8"
-            style="width: 220px; height: 40px;"
-            v-model="formData.FechaCumpleanio"
-            type="date"
-            placeholder="Fecha de nacimiento"
-          />
-        </el-form-item>
-        <el-form-item prop="Distrito1">
-          <el-select 
-            class="el_input-design"
-            style="width: 220px;" 
-            v-model="formData.Distrito1"
-            placeholder="Seleccione su distrito"
-          >
-            <el-option 
-              v-for="item in districtOptions" 
-              :key="item.value" 
-              :label="item.label" 
-              :value="item.value"
-            />
-          </el-select>
-        </el-form-item>
-        <el-form-item prop="Genero">
-          <el-select
-            class="el_input-design"
-            :disabled="formData.DocIdentidad.length > 8" 
-            style="width: 220px;" 
-            v-model="formData.Genero"
-            placeholder="Seleccione su sexo">
-            <el-option 
-              v-for="item in genders" 
-              :key="item" 
-              :label="item" 
-              :value="item"
-            /></el-select>
-        </el-form-item>
-      </div>
-      <div class="flex justify-between relative">
-        <el-form-item prop="email">
-          <el-input 
-            class="input-login-2" 
-            style="width: 220px; height: 40px" 
-            clearable v-model="formData.email" 
-            type="text"
-            placeholder="Correo"/>
-        </el-form-item>
+    <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10">
+      <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 mb-6 sm:mb-8 text-center sm:text-left">
+        <el-image :src="logoCSJ" alt="logo csj" class="w-[80px] sm:w-[100px] transition-transform hover:scale-105" />
         <div>
-          <el-form-item prop="password">
-            <el-input 
-              class="input-login-2" 
-              style="width: 220px; height: 40px" 
-              show-password 
-              v-model="formData.password" 
-              type="password"
-              placeholder="Crear contraseña" 
-              @input="validatePassword"/>
+          <h1 class="text-xl sm:text-2xl font-bold text-white leading-tight">
+            ¡Regístrate ahora y compra más rápido!
+          </h1>
+          <p class="text-base sm:text-lg font-normal text-gray-200 mt-2">
+            Aprovecha nuestros precios exclusivos y disfruta de grandes beneficios.
+          </p>
+        </div>
+      </div>
+
+      <el-form ref="formRef" :model="formData" :rules="registerRules"
+        class="bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-4 sm:mb-6">
+          <el-form-item prop="DocIdentidad">
+            <el-input v-model="formData.DocIdentidad" class="el_input-design" placeholder="DNI/RUC" maxlength="11"
+              @input="handleDocumentChange">
+              <template #prefix>
+                <i class="fas fa-id-card text-gray-400"></i>
+              </template>
+            </el-input>
           </el-form-item>
-          
-          <div class="absolute bottom-0 bg-white rounded-md backdrop-blur -mb-12 left-1/2 transform -translate-x-1/2">
-            <p
-                v-for="(validation, i) in passwordValidations"
-                :key="i"
-                class="text-[12px]">
-              <font-awesome-icon class="text-sm px-[2px]" :style="{color: validation.valid ? 'green' : 'red'}"
-                                 :icon=" validation.valid ? faCheck: faXmark"/>
-              <span class="text-black" :style="{color: validation.valid ? 'green' : 'red'}">{{
-                  validation.message
-                }}</span>
-            </p>
+          <el-form-item prop="Nombre">
+            <el-input class="el_input-design" clearable v-model="formData.Nombre" type="text" placeholder="Nombre" />
+          </el-form-item>
+          <el-form-item prop="Apellido">
+            <el-input :disabled="formData.DocIdentidad.length > 8" class="el_input-design" clearable
+              v-model="formData.Apellido" type="text" placeholder="Apellido" />
+          </el-form-item>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-4 sm:mb-6">
+          <el-form-item prop="TelefonoGeneral">
+            <el-input class="el_input-design" maxlength="9" clearable v-model="formData.TelefonoGeneral" type="text"
+              placeholder="Celular">
+              <template #prefix>
+                <i class="fas fa-phone text-gray-400"></i>
+              </template>
+            </el-input>
+          </el-form-item>
+          <el-form-item prop="FechaCumpleanio" class="w-full">
+            <el-date-picker class="el_input-design w-full" v-model="formData.FechaCumpleanio" type="date"
+              placeholder="Fecha de nacimiento" />
+          </el-form-item>
+
+          <el-form-item prop="Direccion1">
+            <el-input class="el_input-design" clearable v-model="formData.Direccion1" type="text"
+              placeholder="Dirección">
+              <template #prefix>
+                <i class="fas fa-map-marker-alt text-gray-400"></i>
+              </template>
+            </el-input>
+          </el-form-item>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-4 sm:mb-6">
+
+          <el-form-item prop="Distrito1">
+            <el-select class="el_input-design w-full" v-model="formData.Distrito1" placeholder="Distrito">
+              <el-option v-for="district in districtOptions" :key="district.value" :label="district.label"
+                :value="district.value" />
+            </el-select>
+          </el-form-item>
+
+          <el-form-item prop="Genero">
+            <el-select class="el_input-design w-full" v-model="formData.Genero" placeholder="Género">
+              <el-option v-for="gender in genders" :key="gender.value" :label="gender.label" :value="gender.value" />
+            </el-select>
+          </el-form-item>
+
+          <el-form-item prop="email">
+            <el-input class="el_input-design" clearable v-model="formData.email" type="email"
+              placeholder="Correo electrónico">
+              <template #prefix>
+                <i class="fas fa-envelope text-gray-400"></i>
+              </template>
+            </el-input>
+          </el-form-item>
+        </div>
+
+        <!-- Resto del formulario con los mismos ajustes responsive -->
+        <div class="grid grid-cols-2 gap-6 mb-6">
+          <el-form-item prop="password">
+            <el-input class="el_input-design" v-model="formData.password" type="password" placeholder="Contraseña"
+              @input="validatePassword" />
+          </el-form-item>
+          <el-form-item prop="confirm_password">
+            <el-input class="el_input-design" v-model="confirmPassword" type="password"
+              placeholder="Confirmar contraseña" />
+          </el-form-item>
+        </div>
+
+        <div class="mt-10 space-y-6">
+          <div class="flex items-center justify-center gap-3 bg-white/5 rounded-lg p-4">
+            <button @click.prevent="isCheck" class="w-6 h-6 rounded-md border-2 transition-colors duration-300"
+              :class="isAcceptTerm ? 'border-[#FFDB00] bg-[#FFDB00]' : 'border-white'">
+              <font-awesome-icon v-if="isAcceptTerm" :icon="faCheck" class="text-white text-sm" />
+            </button>
+            <a href="https://publuu.com/flip-book/767042/1701495" target="_blank"
+              class="text-base hover:underline transition-colors duration-300"
+              :class="isAcceptTerm ? 'text-[#FFDB00]' : 'text-white'">
+              Acepto los Términos y Condiciones
+            </a>
+          </div>
+
+          <div class="flex flex-col items-center gap-4">
+            <el-button :loading="isLoading" color="#FFDB00" @click="handleSubmit"
+              style="border-radius:40px; height: 48px; width: 298px; font-size: 20px; font-weight: 700;font-family: sans-serif;">
+              Crear cuenta
+            </el-button>
+
+            <div class="text-center space-y-2">
+              <p class="text-gray-300">¿Ya eres miembro?</p>
+              <a @click="goToLogin"
+                class="text-white hover:text-[#FFDB00] transition-colors duration-300 cursor-pointer">
+                Inicia sesión
+              </a>
+            </div>
           </div>
         </div>
-        <el-form-item prop="confirm_password">
-          <el-input 
-            class="input-login-2" 
-            style="width: 220px; height: 40px" 
-            show-password 
-            v-model="confirmPassword" 
-            type="password"
-            placeholder="Confirmar contraseña"
-          />
-        </el-form-item>
-      </div>
-
-        <div class="max-w-max mx-auto mt-10 flex justify-center items-center gap-2">
-          <button
-              @click.prevent="isCheck"
-              :class="isAcceptTerm ? 'border-[#FFDB00]' : 'border-white'"
-              class="w-[20px] flex justify-center items-center h-[20px] rounded-[50%] border-2  bg-[#0C172B]"
-          >
-            <font-awesome-icon v-if="isAcceptTerm" class="text-white text-[10px] font-bold" :icon="faCheck"/>
-          </button>
-          <a
-              href="https://publuu.com/flip-book/767042/1701495"
-              target="_blank"
-              class="text-sm cursor-pointer hover:underline"
-              :class="isAcceptTerm ? 'text-[#FFDB00]' : 'text-white'"
-          >Acepto los Términos y Condiciones</a>
-        </div>
-
-      <div class="w-full flex justify-center">
-        <el-button
-            :loading="isLoading"
-            color="#FFDB00"
-            size="large"
-            style="border-radius:40px; height: 48px; width: 298px; font-size: 20px; font-weight: 700;font-family: sans-serif;" 
-            @click="handleSubmit"
-          >
-          Crear cuenta
-        </el-button>
-      </div>
-
-      <p
-          class="text-sm text-center cursor-default text-white"
-      >
-        ¿Ya eres miembro?
-      </p>
-      <div class="w-full flex justify-center">
-        <a
-            @click="goToLogin"
-            class="cursor-pointer hover:text-[#FFDB00] text-white"
-        >
-          Inicia sesión
-        </a>
-      </div>
-
-    </el-form>
+      </el-form>
+    </div>
   </article>
-
 </template>
 
-<style>
-
-div.el-select__wrapper.el-tooltip__trigger{
-  height: 40px;
-  font-size: 16px;
+<style scoped>
+.register-input :deep(.el-input__wrapper) {
+  @apply bg-white/10 border-0 backdrop-blur-sm;
+  box-shadow: none;
+  transition: all 0.3s ease;
 }
 
-div.el-select__selected-item.el-select__placeholder{
-  color: #fff;
+.register-input :deep(.el-input__wrapper:hover) {
+  @apply bg-white/20;
 }
 
-div.el-select__selected-item.el-select__placeholder.is-transparent{
-  color: #9aa3b4;
+.register-input :deep(.el-input__inner) {
+  @apply text-white placeholder-gray-400;
+  height: 48px;
+}
+
+.el-select :deep(.el-input__wrapper) {
+  @apply bg-white/10 border-0;
+}
+
+.el-select :deep(.el-select__placeholder) {
+  @apply text-gray-400;
+}
+
+.password-validation {
+  @apply bg-white/90 rounded-lg p-4 shadow-lg backdrop-blur-sm;
+}
+
+.password-validation-item {
+  @apply flex items-center gap-2 text-sm;
 }
 
 .scroll-style::-webkit-scrollbar {
-  @apply bg-slate-200 rounded-lg w-1;
+  @apply w-2;
+}
+
+.scroll-style::-webkit-scrollbar-track {
+  @apply bg-white/10 rounded-full;
 }
 
 .scroll-style::-webkit-scrollbar-thumb {
-  @apply bg-indigo-300 rounded-lg;
-}
-
-.el-popper.is-dark {
-  background: #303133;
+  @apply bg-[#FFDB00]/50 rounded-full hover:bg-[#FFDB00];
 }
 </style>

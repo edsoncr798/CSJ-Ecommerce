@@ -11,7 +11,7 @@ import { ElMessage } from 'element-plus';
 import productStore from '@/components/products/product.store';
 
 const similarProductsCards = defineAsyncComponent(() => import('@/components/products/components/similarProductsCard.vue'))
-
+const AddedToCartAnimation = defineAsyncComponent(() => import('@/components/shared/AddedToCartAnimation.vue'));
 const isLoading = ref(false);
 const { idProduct } = useRoute().params;
 const userId = computed(() => profileStorage.getUsers()?.uid)
@@ -34,13 +34,17 @@ const fetchData = async () => {
 
 const similarProducts = computed(() => {
   if (!product.value) return [];
-
+//aqui se debe hacer una peticion a la api para obtener los productos similares al que se esta viendo en el detalle del producto
+//por que en la store  getProducts() no se esta cargando todas los productos de la db
+//pending...
   const flatProducts = Array.isArray(allProducts.value[0]) ? allProducts.value[0] : allProducts.value;
   console.log('productos cargados: ', flatProducts)
   return flatProducts.filter(p =>
     p.Id !== product.value?.Id && p.IDMarca === product.value?.IDMarca
   );
 });
+
+console.log('productos similares: ', similarProducts.value)
 
 const goToProductDetails = async (id: number) => {
   await router.push(`/products/${id}`);
@@ -52,12 +56,17 @@ const decrementQuantity = () => {
   }
 };
 
+
 const incrementQuantity = () => {
   if (!product.value) return;
   if (amount.value < product.value?.StockFisico) {
     amount.value++
   }
 };
+
+// Agregar estado para la animación
+const showAddedAnimation = ref(false);
+const addedProduct = ref<{ name: string; image: string } | null>(null);
 
 const addProductToCart = async () => {
   if (userId.value && product.value) {
@@ -71,12 +80,26 @@ const addProductToCart = async () => {
       weight: product.value.Peso,
       quantity: amount.value
     };
+
+    // Mostrar la animación
+    addedProduct.value = {
+      name: product.value.Nombre,
+      image: product.value.ImagenProducto
+    };
+    showAddedAnimation.value = true;
+
     await addToCart(userId.value, cartProducts, amount.value);
+    
+    // Ocultar la animación después de la duración total
+    setTimeout(() => {
+      showAddedAnimation.value = false;
+      addedProduct.value = null;
+    }, 2000);
+
     console.log('agregado:', cartProducts);
   } else {
     ElMessage.warning('Estimado cliente debe inciar sesion para continuar con su compra')
   }
-
 };
 
 onMounted(async () => {
@@ -88,6 +111,11 @@ onMounted(async () => {
 
 <template>
   <div class="w-full bg-[#f0f4f8] grid place-items-center">
+    <!-- Agregar el componente de animación -->
+    <AddedToCartAnimation 
+      :show-modal="showAddedAnimation"
+      :product="addedProduct"
+    />
     <product-details-skeleton v-if="isLoading" class="animate-fade-in-card opacity-0 translate-y-4" />
 
     <article v-else class="transition-all duration-700 ease-out opacity-0 translate-y-5 animate-fade-in 

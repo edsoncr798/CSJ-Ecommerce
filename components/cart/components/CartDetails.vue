@@ -1,16 +1,21 @@
 <script setup lang="ts">
 import cartStore from '../cart.store';
 import { formatCurrency } from '@/composables/utils';
-import logoSanjuan from '@/static/images/PNG/LOGOTIPO AL MARGEN.png';
+import logoSanjuan from '@/static/images/PNG/logoCSJ.png';
 
 const productCartInfo = defineAsyncComponent(() => import('@/components/cart/components/ProductCartInfo.vue'))
+const mobileCartDetails = defineAsyncComponent(() => import('@/components/cart/components/MobileCartDetails.vue'))
 const totalPrice = computed(() => cartStore.getTotalPrice());
 const productCart = computed(() => cartStore.getCartProducts());
 
 </script>
 
 <template>
-    <article class="h-screen w-[80%] mx-auto gap-5 mt-1 flex">
+  <!-- Vista móvil -->
+  <mobile-cart-details class="md:hidden" />
+
+  <!-- Vista desktop -->
+  <article class="h-screen w-[80%] mx-auto gap-5 mt-1 flex">
         <div class="w-[60%]">
             <div class="bg-[#1679e252] p-4 rounded-md flex items-center gap-5">
                 <el-image

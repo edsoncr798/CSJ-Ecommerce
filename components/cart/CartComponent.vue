@@ -52,6 +52,9 @@ const goToCartDetails = async () => {
 }
 
 
+// Añadir detección de dispositivo móvil
+const isMobile = ref(false);
+
 onMounted(async () => {
   isMounted.value = true;
   await setData();
@@ -59,21 +62,39 @@ onMounted(async () => {
 });
 
 
+// Detectar si es dispositivo móvil
+const checkMobile = () => {
+  isMobile.value = window.innerWidth <= 768;
+  direction.value = isMobile.value ? 'btt' : 'rtl';
+};
+
+checkMobile();
+window.addEventListener('resize', checkMobile);
+
+onUnmounted(() => {
+  window.removeEventListener('resize', checkMobile);
+});
 </script>
 
 <template>
-  <el-drawer class="drawer" v-model="isOpen" :direction="direction" style="background: #f5f5f5;">
+  <el-drawer 
+    class="drawer" 
+    v-model="isOpen" 
+    :direction="direction" 
+    :size="isMobile ? '90%' : '400px'"
+    style="background: #f5f5f5;"
+  >
     <template #header>
-      <h2 class="font-bold text-black">Carrito de productos</h2>
+      <h2 class="font-bold text-black text-base md:text-lg">Carrito de productos</h2>
     </template>
 
     <template #default>
       <div class="w-full border-t-2 pt-1 border-slate-300"></div>
-      <div class="cart-content border-b-[1px] border-slate-300 overflow-auto h-[calc(100vh-245px)]">
+      <div class="cart-content border-b-[1px] border-slate-300 overflow-auto" :class="isMobile ? 'h-[calc(100vh-330px)]' : 'h-[calc(100vh-265px)]'">
         <div v-if="cartProducts.length === 0" class="h-full grid place-items-center">
           <div class="text-center">
-            <el-image :src="emptyCart" class="w-[70px]" />
-            <p class="text-[11px]">No tienes productos agregados en tu carrito.</p>
+            <el-image :src="emptyCart" class="w-[50px] md:w-[70px]" />
+            <p class="text-[10px] md:text-[11px]">No tienes productos agregados en tu carrito.</p>
           </div>
         </div>
         <product-cart-info v-for="(product, i) in cartProducts" :key="i" :productItem="product" />
@@ -81,30 +102,41 @@ onMounted(async () => {
     </template>
 
     <template #footer>
-      <div class="flex flex-col gap-2 relative">
-        <p v-if="totalPrice < minAmount" class="text-yellow-500 text-sm absolute left-0 -top-10">
+      <div class="flex flex-col gap-2 relative mt-5">
+        <p v-if="totalPrice < minAmount" class="text-yellow-500 text-sm absolute left-0 -top-10 md:mt-4">
           Estimado cliente el monto minimo de venta es 50 soles.
         </p>
 
         <div class="flex justify-between items-center">
-          <strong class="text-sm">Total Normal</strong>
-          <p class="text-lg font-bold">{{ formatCurrency(totalPrice) }}</p>
+          <strong class="text-xs md:text-sm">Total Normal</strong>
+          <p class="text-base md:text-lg font-bold">{{ formatCurrency(totalPrice) }}</p>
         </div>
 
         <div :class="totalPrice <= minAmount ? '' : 'btn_pay1'" class="flex flex-col gap-1">
-          <el-button :disabled="totalPrice <= minAmount" @click="goToPayment" size="large" type="primary">
+          <el-button 
+            :disabled="totalPrice <= minAmount" 
+            @click="goToPayment" 
+            size="large" 
+            type="primary"
+            class="!text-sm md:!text-base"
+          >
             Página de pago
           </el-button>
-          <el-button :disabled="!userUid" @click="goToCartDetails" class="btn_pay2" size="large" style="margin: 0;">
+          <el-button 
+            :disabled="!userUid" 
+            @click="goToCartDetails" 
+            class="btn_pay2 !text-sm md:!text-base" 
+            size="large" 
+            style="margin: 0;"
+          >
             Ver carrito
           </el-button>
         </div>
 
-        <div class="w-full cursor-default flex items-center justify-center gap-1 font-thin text-sm">
+        <div class="w-full cursor-default flex items-center justify-center gap-1 font-thin text-xs md:text-sm">
           <font-awesome-icon size="sm" :icon="faLock" />
           <p>Pago seguro</p>
         </div>
-
       </div>
     </template>
   </el-drawer>
@@ -162,5 +194,30 @@ onMounted(async () => {
 
 .cart-content::-webkit-scrollbar-thumb {
   @apply bg-blue-600 rounded-lg;
+}
+
+/* Ajustes responsive */
+@media (max-width: 768px) {
+  .el-drawer__header {
+    padding: 12px !important;
+    margin-bottom: 0 !important;
+  }
+
+  .el-drawer__body {
+    padding: 12px !important;
+  }
+
+  .el-drawer__footer {
+    padding: 12px !important;
+  }
+
+  .btn_pay1 .el-button {
+    height: 40px !important;
+  }
+}
+
+/* Ajuste para la transición del drawer en móvil */
+.el-drawer.btt {
+  @apply !rounded-t-2xl;
 }
 </style>

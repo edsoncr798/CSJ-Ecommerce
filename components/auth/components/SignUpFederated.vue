@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { IDistrictType, type ICart, type IUserRegistration } from '@/module/intarfaces';
-import logoCSJ from '@/static/images/PNG/LOGOTIPO AL MARGEN.png';
+import logoCSJ from '@/static/images/PNG/logoCSJ.png';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import registerRules from "@/components/auth/rules/registerRules";
 import {faCheck} from "@fortawesome/free-solid-svg-icons";
@@ -68,6 +68,9 @@ const goToLogin = () => {
   isModalVisible.value = false
 }
 
+const whatsappNumber = 993650039;
+const whatsappMessage = 'Hola, necesito ayuda con mi compra en CSJ E-commerce';
+
 
 const handleSubmit = async () => {
   if (!formRef.value) return;
@@ -103,7 +106,7 @@ const handleSubmit = async () => {
         // Acción si el usuario elige "Actualizar Correo"
         isModalVisible.value = false;
         profileStorage.setUserGoogle(null);
-        generateWhatsAppLink();
+        generateWhatsAppLink(whatsappMessage, whatsappNumber);
         router.push('/loginPage');
       });
       return; // Salir de la función para no continuar con el registro

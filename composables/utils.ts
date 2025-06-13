@@ -19,9 +19,8 @@ export const formatearPrecio = (precio: number): string => {
     return precio.toFixed(2);
 };
 
-export const generateWhatsAppLink = () => {
-    const message = "Hola, quiero actualizar mi correo, ¿me puedes ayudar?";
-    const url = `https://wa.me/+51993650039?text=${encodeURIComponent(message)}`;
+export const generateWhatsAppLink = (sms: string, phone: number) => {
+    const url = `https://wa.me/+51${phone}?text=${encodeURIComponent(sms)}`;
     return window.open(url, '_blank');
 }
 

@@ -7,7 +7,9 @@ const textQuery = ref('');
 const router = useRouter();
 const products = computed(() => productStore.getProducts());
 const searchContainer = ref<HTMLElement | null>(null);
-
+//aqui debe hacer peticion a la api para obtener los productos
+//por que en la store  getProducts() no se esta cargando todas los productos de la db
+//pending...
 const filteredProducts = computed(() => {
   const productList = Array.isArray(products.value[0]) ? products.value[0] : [];
 
@@ -76,9 +78,7 @@ const handleClickOutside = (event: MouseEvent) => {
 
 .search-container {
   position: relative;
-  max-width: 600px;
-  margin: 30px auto;
-  padding: 10px;
+  max-width: 900px;
 }
 
 .custom-input {
@@ -145,6 +145,15 @@ const handleClickOutside = (event: MouseEvent) => {
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.3s;
+}
+
+@media (min-width: 768px) {
+  .search-container {
+    position: relative;
+    max-width: 600px;
+    margin: 30px auto;
+    padding: 10px;
+  }
 }
 
 .fade-enter-from,

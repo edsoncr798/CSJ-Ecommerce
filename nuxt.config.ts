@@ -16,6 +16,7 @@ export default defineNuxtConfig({
     plugins: [
         '~/plugins/element-plus',
         '~/plugins/fontawesome.js',
+        '~/plugins/socket.js',
     ],
     css: [
         '@fortawesome/fontawesome-svg-core/styles.css',
@@ -46,5 +47,23 @@ export default defineNuxtConfig({
             appId: "1:559809427977:web:c5a3d8a309a441478496d8",
             measurementId: "G-RR8SQ1KC52"
         }
+    },
+
+     app: {
+        head: {
+            htmlAttrs: {
+                lang: 'es'
+            }
+        }
+    },
+    nitro: {
+        compressPublicAssets: true,
+        minify: true
+    },
+    build: {
+        transpile: ['element-plus/es']
+    },
+    experimental: {
+        payloadExtraction: false
     },
 });

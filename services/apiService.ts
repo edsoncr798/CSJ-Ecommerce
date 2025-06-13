@@ -1,5 +1,5 @@
-const API_URL = 'https://2e09-45-5-58-10.ngrok-free.app/api';
-// const API_URL = 'https://e-csjmarket.comsanjuan.com:4444/api';
+const API_URL = 'https://api.comsanjuan.com:4444/api';
+// const API_URL = 'https://9ae3-45-5-58-10.ngrok-free.app/api';
 const defaultHeaders = {
     'Content-Type': 'application/json',
     'Accept': 'application/json',

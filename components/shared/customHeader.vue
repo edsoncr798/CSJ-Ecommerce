@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import logoCSJ from '@/static/images/PNG/LOGOTIPO AL MARGEN.png'
+import logoCSJ from '@/static/images/PNG/logoCSJ.png'
 import cart from '@/static/images/PNG/carrito 3.png'
 import {faUserCircle} from "@fortawesome/free-solid-svg-icons";
 import {Avatar} from "@element-plus/icons-vue";
@@ -12,6 +12,7 @@ import cartStore from "@/components/cart/cart.store";
 
 
 const productsSearchModal = defineAsyncComponent(() => import('@/components/shared/productsSearchModal.vue'));
+const mobileMenu = defineAsyncComponent(() => import('@/components/shared/MobileMenu.vue'));
 const userData = computed(() => profileStorage.getUsers());
 const router = useRouter();
 // const filteredData = ref<IProduct[]>([]);
@@ -22,15 +23,6 @@ const auth = getAuth();
 const totalAmount = computed(() => cartStore.getTotalAmount());
 const totalPrice = computed(() => cartStore.getTotalPrice());
 
-
-// const clickFiletered = () => {
-//   filterProducts('search')
-//   productStore.setSearchQuery('ace')
-// };
-
-// setTimeout(() => {
-//  clickFiletered(); 
-// }, 3000)
 
 const isOpen = computed({
   get: () => cartStore.openCart(),
@@ -109,8 +101,12 @@ const filterProducts = (filter: string) => {
 </script>
 
 <template>
-  <header id="mainHeader" class="bg-header w-full h-[150px] sticky top-0 z-50 header-style">
-    <div class="w-[95%] h-full mx-auto flex justify-between items-center">
+  <header id="mainHeader" class="bg-header w-full md:h-[150px] sticky top-0 z-50">
+    <!-- Menú móvil -->
+    <mobile-menu />
+    
+    <!-- Header de escritorio -->
+    <div class="w-[95%] h-full mx-auto hidden md:flex justify-between items-center">
       
       <img @click="goToHome" :src="logoCSJ" alt="logo CSJ" class="hover:cursor-pointer w-[80px] -mt-3">
 
@@ -133,7 +129,6 @@ const filterProducts = (filter: string) => {
               <div
                   v-if="openModal"
                   class="w-[400px] hidden  opacity   duration-1000 transition modal-shadow text-white  left-1/2 -translate-x-1/2 z-50 bg-[#0371ABE5] fixed top-0 mt-8">
-                <h1 class="pl-2 cursor-default">Categorías</h1>
                 <ul class=" p-4 flex flex-col gap-3 font-normal">
                   <li>
                     <a class="pt-4 cursor-pointer" @click="filterProducts('essential')">Esenciales</a>
@@ -157,7 +152,9 @@ const filterProducts = (filter: string) => {
               </div>
             </li>
             <li class="hover:text-[#FFDB00] cursor-pointer transition duration-500 ease-in-out">Lineas</li>
-            <li class="hover:text-[#FFDB00] cursor-pointer transition duration-500 ease-in-out">¿Necesitas Ayuda?</li>
+            <li class="hover:text-[#FFDB00] cursor-pointer transition duration-500 ease-in-out">
+              <NuxtLink to="/helpPage">¿Necesitas ayuda?</NuxtLink>
+            </li>
           </ul>
         </div>
       </div>
@@ -204,7 +201,7 @@ const filterProducts = (filter: string) => {
           </el-menu>
         </div>
 
-        <div>
+        <div class="cart-icon">
           <el-badge :value="totalAmount">
             <el-image @click="openCart"
                       class="w-[40px] cursor-pointer hover:scale-105 transition duration-500 ease-in-out" :src="cart"
@@ -217,7 +214,7 @@ const filterProducts = (filter: string) => {
   </header>
 </template>
 
-<style>
+<style scoped>
 .nav-item ul li:hover {
   color: #FFDB00;
 }
@@ -290,4 +287,10 @@ const filterProducts = (filter: string) => {
   -moz-box-shadow: 1px 1px 7px 9px rgba(99, 93, 93, 0.75);
 }
 
+/* Ajustes adicionales para responsive */
+/*@media (max-width: 1024px) {
+  #mainHeader {
+    @apply h-[60px];
+  }
+}*/
 </style>

@@ -15,13 +15,13 @@ const props = defineProps<{
 
 console.log('datos del productos', props.arrayProducts)
 
-
-const goToProductDetails = async (productId: number) => {
-  await router.push(`/products/${productId}`);
-};
+const showAddedModal = ref(false);
+const animatingProduct = ref({
+  name: '',
+  image: '',
+});
 
 const addProductToCart = async (product: IProduct) => {
-
   if (userId.value) {
     const cartProducts = {
       id: product.Id,
@@ -33,40 +33,60 @@ const addProductToCart = async (product: IProduct) => {
       weight: product.Peso,
       quantity: 1
     };
-    await addToCart(userId.value, cartProducts, 1)
+
+    // Mostrar el modal con animación
+    animatingProduct.value = cartProducts;
+    showAddedModal.value = true;
+
+    // Iniciar la animación hacia el carrito después de un breve delay
+    setTimeout(() => {
+      showAddedModal.value = false;
+    }, 2000);
+
+    await addToCart(userId.value, cartProducts, 1);
   } else {
-    await router.push('/loginPage')
+    await router.push('/loginPage');
   }
 }
 
+const AddedToCartAnimation = defineAsyncComponent(() => import('@/components/shared/AddedToCartAnimation.vue'));
 
 </script>
 
 <template>
+  <AddedToCartAnimation 
+    :show-modal="showAddedModal"
+    :product="animatingProduct"
+  />
+  
   <el-card 
     style="border-radius: 15px;" 
     class="card_product transition-all duration-700 
-      ease-out opacity-0 translate-y-5 w-full 
-      max-w-[300px] h-[420px] place-self-center animate-fade-in"
-    v-for="product in props.arrayProducts" :key="product.Id">
+    ease-out opacity-0 translate-y-5 w-full 
+    max-w-[300px] h-[420px] place-self-center animate-fade-in"
+    v-for="product in props.arrayProducts" 
+    :key="product.Id">
     <div class="grid w-full bg-[#f5f5f5]  h-[300px] cursor-pointer relative">
       <el-button size="default" :type="product.StockFisico > product.StockPorEntregar ? 'primary' : 'danger'" plain
         class="absolute left-3 top-3 z-40">
         {{ product.StockFisico > product.StockPorEntregar ? 'Disponible' : 'No disponible' }}
       </el-button>
-      <el-image @click="goToProductDetails(product.Id)" class="w-[180px] h-[250px] object-cover aspect-square  m-auto"
-        :src="product.ImagenProducto" alt="img">
-        <template #error>
-          <div class="w-[180px] h-[250px] flex items-center justify-center bg-gray-100 text-gray-500 text-sm">
-            <font-awesome-icon :icon="faImage" size="2x" class="text-4xl mb-2" />
-            <p class="text-xs text-center px-2">Imagen no disponible</p>
-          </div>
-        </template>
-      </el-image>
+      <NuxtLink :to="`/products/${product.Id}`" prefetch class="flex justify-center items-center">
+        <el-image lazy class="w-[180px] h-[250px] object-cover aspect-square  m-auto"
+          :src="product.ImagenProducto" alt="img">
+          <template #error>
+            <div class="w-[180px] h-[250px] flex items-center justify-center bg-gray-100 text-gray-500 text-sm">
+              <font-awesome-icon :icon="faImage" size="2x" class="text-4xl mb-2" />
+              <p class="text-xs text-center px-2">Imagen no disponible</p>
+            </div>
+          </template>
+        </el-image>
+      </NuxtLink>
     </div>
     <div class="bg-white pt-2 px-4 flex flex-col h-[120px]">
-      <p @click="goToProductDetails(product.Id)" class="cursor-pointer flex-1 text-sm font-extrabold">{{
-        product.Nombre }}</p>
+      <p class="cursor-pointer flex-1 text-sm font-extrabold">
+        <NuxtLink :to="`/products/${product.Id}`">{{ product.Nombre }}</NuxtLink>
+      </p>
       <div class="flex h-20  justify-between items-center w-full">
         <ul>
           <li class="font-thin text-slate-300 text-sm">Precio:<br>
@@ -115,5 +135,4 @@ const addProductToCart = async (product: IProduct) => {
   opacity: 1;
   transform: translateY(0);
 }
-
 </style>
