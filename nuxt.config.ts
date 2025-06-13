@@ -18,13 +18,18 @@ export default defineNuxtConfig({
         '~/plugins/fontawesome.js',
         '~/plugins/socket.js',
     ],
+    vite: {
+        build: {
+            chunkSizeWarningLimit: 1000 // Aumentar el límite a 1000kb
+        }
+    },
     css: [
         '@fortawesome/fontawesome-svg-core/styles.css',
         '@/assets/CSS/style.css'
     ],
     $development: undefined,
     compatibilityDate: '2024-11-01',
-    devtools: {enabled: true},
+    devtools: { enabled: true },
     typescript: {
         shim: false
     },
@@ -49,7 +54,7 @@ export default defineNuxtConfig({
         }
     },
 
-     app: {
+    app: {
         head: {
             htmlAttrs: {
                 lang: 'es'

@@ -2,7 +2,7 @@ import { defineNuxtPlugin } from "#app";
 import { io } from "socket.io-client";
 
 export default defineNuxtPlugin((nuxtApp) => {
-    const socket = typeof window !== 'undefined' ? io("https://9ae3-45-5-58-10.ngrok-free.app", {
+    const socket = typeof window !== 'undefined' ? io("https://api.comsanjuan.com:4444", {
         transports: ["websocket"],
         path: "/socket.io",
         autoConnect: true,
