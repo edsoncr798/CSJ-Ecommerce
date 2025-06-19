@@ -47,117 +47,168 @@ const handleClickOutside = (event: MouseEvent) => {
 
 <template>
   <div class="search-container" ref="searchContainer">
-    <!-- Input de búsqueda -->
-    <el-input size="large" v-model="textQuery" :suffix-icon="Search" placeholder="Buscar producto..."
-      class="custom-input" />
+    <!-- Input de búsqueda mejorado -->
+    <el-input 
+      size="large" 
+      v-model="textQuery" 
+      
+      placeholder="Buscar producto..."
+      class="search-input"
+    >
+      <template #suffix>
+        <el-icon class="search-icon">
+          <Search />
+        </el-icon>
+      </template>
+    </el-input>
 
-    <!-- Resultados -->
+    <!-- Resultados con mejor diseño -->
     <transition name="fade">
-      <ul v-if="filteredProducts.length" class="search-results">
-        <li v-for="product in filteredProducts" :key="product.Id" @click="handleSelect(product)" class="search-item">
-          <img :src="product.ImagenProducto" alt="Imagen" class="product-image" />
-          <span class="product-name">{{ product.Nombre }}</span>
-        </li>
-      </ul>
-      <p v-else-if="textQuery && !filteredProducts.length" class="no-results">
-        No se encontraron productos.
-      </p>
+      <div v-if="textQuery" class="results-wrapper">
+        <div v-if="filteredProducts.length" class="results-container">
+          <div 
+            v-for="product in filteredProducts" 
+            :key="product.Id" 
+            class="product-card"
+            @click="handleSelect(product)"
+          >
+            <img 
+              :src="product.ImagenProducto || '/placeholder-product.png'" 
+              alt="Producto" 
+              class="product-image"
+            />
+            <div class="product-details">
+              <h4 class="product-name">{{ product.Nombre }}</h4>
+              <p class="product-category" v-if="product.Categoria">
+                {{ product.Categoria }}
+              </p>
+            </div>
+          </div>
+        </div>
+        <div v-else-if="textQuery && !filteredProducts.length" class="no-results">
+          <el-icon><Search /></el-icon>
+          <p>No se encontraron productos</p>
+        </div>
+      </div>
     </transition>
   </div>
 </template>
 
-
 <style scoped>
-.no-results {
-  margin-top: 10px;
-  padding: 12px;
-  text-align: center;
-  color: #999;
-  font-style: italic;
-}
-
 .search-container {
   position: relative;
-  max-width: 900px;
-}
-
-.custom-input {
   width: 100%;
-  border-radius: 12px;
-  transition: box-shadow 0.3s ease;
+  max-width: 600px;
+  margin: 0 auto;
 }
 
-.custom-input .el-input__inner {
-  border-radius: 12px;
-  padding: 14px 16px;
-  font-size: 16px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-}
-
-.custom-input .el-input__inner:focus {
-  box-shadow: 0 0 0 3px rgba(100, 149, 237, 0.3);
-  border-color: #6495ED;
-}
-
-.search-results {
-  position: absolute;
-  top: 100%;
-  left: 0;
+.search-input {
   width: 100%;
-  background: #fff;
-  border-radius: 12px;
-  border: 1px solid #eee;
-  margin-top: 6px;
-  max-height: 250px;
-  overflow-y: auto;
+  border-radius: 28px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  z-index: 10;
-  padding: 8px 0;
+  transition: all 0.3s ease;
 }
 
-.search-item {
+.search-input:hover {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+.search-icon {
+  color: #666;
+  font-size: 18px;
+}
+
+.results-wrapper {
+  position: absolute;
+  width: 100%;
+  margin-top: 8px;
+  z-index: 1000;
+}
+
+.results-container {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  max-height: 400px;
+  overflow-y: auto;
+  padding: 12px 0;
+}
+
+.product-card {
   display: flex;
   align-items: center;
-  padding: 10px 16px;
+  padding: 12px 16px;
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: all 0.2s ease;
+  border-bottom: 1px solid #f5f5f5;
 }
 
-.search-item:hover {
-  background-color: #f5f7fa;
+.product-card:hover {
+  background: #f8f9fa;
+  transform: translateX(4px);
 }
 
 .product-image {
-  width: 36px;
-  height: 36px;
+  width: 48px;
+  height: 48px;
   object-fit: cover;
   border-radius: 8px;
-  margin-right: 12px;
+  margin-right: 16px;
+}
+
+.product-details {
+  flex: 1;
 }
 
 .product-name {
-  font-size: 15px;
   font-weight: 500;
   color: #333;
+  margin-bottom: 4px;
+  font-size: 15px;
 }
 
-/* Fade-in animation for the results */
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.3s;
+.product-category {
+  color: #666;
+  font-size: 13px;
 }
 
-@media (min-width: 768px) {
-  .search-container {
-    position: relative;
-    max-width: 600px;
-    margin: 30px auto;
-    padding: 10px;
-  }
+.no-results {
+  padding: 24px;
+  text-align: center;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
-.fade-enter-from,
-.fade-leave-to {
+.no-results p {
+  margin-top: 12px;
+  color: #666;
+}
+
+/* Animaciones */
+.fade-enter-active, .fade-leave-active {
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+.fade-enter-from, .fade-leave-to {
   opacity: 0;
+  transform: translateY(-10px);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .search-container {
+    padding: 0 16px;
+  }
+  
+  .product-card {
+    padding: 10px 12px;
+  }
+  
+  .product-image {
+    width: 40px;
+    height: 40px;
+    margin-right: 12px;
+  }
 }
 </style>

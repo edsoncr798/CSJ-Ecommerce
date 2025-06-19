@@ -128,7 +128,7 @@ const filterProducts = (filter: string) => {
               </a>
               <div
                   v-if="openModal"
-                  class="w-[400px] hidden  opacity   duration-1000 transition modal-shadow text-white  left-1/2 -translate-x-1/2 z-50 bg-[#0371ABE5] fixed top-0 mt-8">
+                  class="w-[400px] hidden  opacity   duration-1000 transition modal-shadow text-white  left-1/2 z-50 bg-[#0371ABE5] fixed top-0 mt-8">
                 <ul class=" p-4 flex flex-col gap-3 font-normal">
                   <li>
                     <a class="pt-4 cursor-pointer" @click="filterProducts('essential')">Esenciales</a>
@@ -151,7 +151,6 @@ const filterProducts = (filter: string) => {
                 </ul>
               </div>
             </li>
-            <li class="hover:text-[#FFDB00] cursor-pointer transition duration-500 ease-in-out">Lineas</li>
             <li class="hover:text-[#FFDB00] cursor-pointer transition duration-500 ease-in-out">
               <NuxtLink to="/helpPage">¿Necesitas ayuda?</NuxtLink>
             </li>
@@ -217,6 +216,7 @@ const filterProducts = (filter: string) => {
 <style scoped>
 .nav-item ul li:hover {
   color: #FFDB00;
+  position: relative;
 }
 
 .scrolled {

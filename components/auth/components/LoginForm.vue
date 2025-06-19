@@ -2,6 +2,7 @@
 import loginRules from "@/components/auth/rules/loginRules";
 import logoGoogle from '@/static/images/PNG/googleLogo.png';
 import logoCSJ from '@/static/images/PNG/logoCSJ.png';
+import bg_login from '@/static/images/JPG/img-login.jpg'
 import { ElMessage, ElMessageBox } from "element-plus";
 import { auth } from "@/components/auth/firebase";
 import {
@@ -70,8 +71,12 @@ const signInWithGoogleHandler = async () => {
     if (!status) return;
     await router.push('/');
     ElMessage.success('Bienvenido ' + userName.value);
-  } catch (error) {
+  } catch (error: any) {
     isLoadingBtnGoogle.value = false;
+    if (error.code === 'auth/popup-closed-by-user') {
+      ElMessage.info('Inicio de sesión cancelado');
+      return;
+    }
     profileStorage.setIsModalVisible(true);
     ElMessage.warning('¡Aun no tienes una cuenta Comsanjuan.com, Registrate!');
     return;
@@ -148,88 +153,115 @@ const closed = () => {
 <template>
   <sign-up-federated v-if="isModalVisible" />
 
-
-  <article v-else class="section_content section-content_login relative">
-
+  <article v-else class="login relative max-w-md w-[90%] mx-auto p-8 sm:p-10 rounded-xl shadow-lg">
+    <!-- Botón de cerrar -->
     <div @click="closed"
-      class="flex cursor-pointer justify-center font-bold text-white items-center absolute w-[30px] h-[30px] rounded-[50%] border-2 border-slate-50 top-0 right-0 -mr-10">
+      class="absolute top-3 right-3 flex justify-center items-center w-8 h-8 font-bold text-white rounded-full border-2 border-white cursor-pointer hover:bg-white/20 transition-colors">
       X
     </div>
-    <h1 class="font-bold text-center text-white text-2xl font-quicksand">
-      Iniciar sesión
-    </h1>
 
-    <div>
-      <el-image :src="logoCSJ" alt="logo CSJ" class="w-[60px] mt-4" />
+    <!-- Encabezado -->
+    <div class="text-center mb-6">
+      <h1 class="font-bold text-2xl sm:text-3xl text-white font-quicksand mb-4">
+        Iniciar sesión
+      </h1>
+      <el-image :src="logoCSJ" alt="logo CSJ" class="w-16 mx-auto my-4" />
+      <p class="text-xl sm:text-2xl text-[#FFDB00] font-bold mb-2">¡Bienvenido a Comsanjuan.com!</p>
+      <p class="text-base sm:text-lg text-white font-light font-serif">
+        Ingresa tu usuario y contraseña para iniciar sesión
+      </p>
     </div>
 
-    <p class="text-[20px] text-[#FFDB00] font-bold">¡Bienvenido a Comsanjuan.com!</p>
-    <p class="text-[17px] font-serif text-center text-white font-light">Ingresa tu usuario y contraseña para iniciar
-      sesión</p>
-
-    <el-form ref="form" :model="model" :rules="loginRules" class="mt-5 flex pb-10 flex-col w-full gap-5">
+    <!-- Formulario -->
+    <el-form ref="form" :model="model" :rules="loginRules" class="flex flex-col gap-5 w-full pb-6">
+      <!-- Campo Email -->
       <el-form-item prop="email">
-        <el-input class="el_input-design" v-model="model.email" clearable placeholder="Correo" type="text">
+        <el-input v-model="model.email" clearable placeholder="Correo" type="text"
+          class="[&_.el-input__wrapper]:rounded-full [&_.el-input__wrapper]:h-12 [&_.el-input__wrapper]:px-4">
           <template #prefix>
             <i class="fas fa-envelope text-gray-400"></i>
           </template>
         </el-input>
       </el-form-item>
+
+      <!-- Campo Contraseña -->
       <el-form-item prop="password">
-        <el-input class="el_input-design" v-model="model.password" placeholder="Contraseña" show-password
-          type="password" @keyup.enter="startEmailAndPass">
+        <el-input v-model="model.password" placeholder="Contraseña" show-password type="password"
+          @keyup.enter="startEmailAndPass"
+          class="[&_.el-input__wrapper]:rounded-full [&_.el-input__wrapper]:h-12 [&_.el-input__wrapper]:px-4">
           <template #prefix>
             <i class="fas fa-lock text-gray-400"></i>
           </template>
         </el-input>
       </el-form-item>
 
-      <p @click="goResetPassword" class="text-sm -mt-6 max-w-max underline cursor-pointer mx-auto text-white">
+      <!-- Olvidé contraseña -->
+      <p @click="goResetPassword"
+        class="text-sm text-white underline cursor-pointer mx-auto -mt-4 hover:text-[#FFDB00] transition-colors">
         ¿Olvidaste la contraseña?
       </p>
 
-      <el-button :loading="isLoadingBtnLogin" color="#FFDB00" size="large"
-        style="border-radius:40px; height: 46px; font-size: 20px; font-family: sans-serif; font-weight: 700;"
-        @click="startEmailAndPass">
+      <!-- Botón de submit -->
+      <el-button :loading="isLoadingBtnLogin" @click="startEmailAndPass"
+        class="w-full h-12 rounded-full bg-[#FFDB00] text-black font-bold text-lg hover:opacity-90 hover:-translate-y-0.5 transition-all">
         Iniciar sesión
       </el-button>
 
-      <div class="flex justify-center">
-        <div class="w-[263px] flex items-center justify-center">
-          <p class="h-[1px] w-1/2 bg-slate-200"></p>
-
-          <p class="px-4 text-white">O</p>
-          <p class="h-[1px] w-1/2 bg-slate-200"></p>
-        </div>
+      <!-- Divisor -->
+      <div class="flex items-center justify-center w-full my-2">
+        <span class="flex-1 h-px bg-gray-300"></span>
+        <span class="px-4 text-white">O</span>
+        <span class="flex-1 h-px bg-gray-300"></span>
       </div>
 
-      <div class="flex items-center flex-col gap-5 btn-social-network">
-        <el-button @click="signInWithGoogleHandler">
-          <el-image :src="logoGoogle" alt="logo google" class="w-[30px] mr-2" />
-          <p :class="{ 'ml-0': isLoadingBtnGoogle }" class="text-[16px] font-bold font-sans">
-            Iniciar sesión con Google</p>
+      <!-- Botones sociales -->
+      <div class="flex flex-col gap-4 w-full">
+        <!-- Google -->
+        <el-button @click="signInWithGoogleHandler"
+          class="w-full flex items-center justify-center py-3 rounded-full bg-white hover:-translate-y-0.5 transition-transform">
+          <el-image :src="logoGoogle" alt="logo google" class="w-6 mr-3" />
+          <span class="text-base font-bold">Iniciar sesión con Google</span>
         </el-button>
-
-        <!-- <el-button @click="signInWithFacebook">
-            <font-awesome-icon :icon="faFacebook" class="text-[30px] mr-2"/>
-            <p class="text-[16px] font-bold font-sans">Inciar sesión con Facebook</p>
-          </el-button> -->
       </div>
 
-      <p class="text-center text-sm text-white">¿Eres nuevo en Comsanjuan.com?</p>
-      <div class="w-full flex justify-center">
-        <a @click="goToRegister" class="hover:text-[#FFDB00] max-w-max cursor-pointer text-white">
+      <!-- Enlace a registro -->
+      <div class="text-center mt-2">
+        <p class="text-sm text-white">¿Eres nuevo en Comsanjuan.com?</p>
+        <a @click="goToRegister" class="text-white cursor-pointer hover:text-[#FFDB00] transition-colors">
           Crear cuenta
         </a>
       </div>
     </el-form>
   </article>
-
-
 </template>
 
-<style>
-.el-button.is-loading {
-  padding: revert;
+<style scoped>
+.login {
+  @apply bg-cover bg-center bg-no-repeat;
+  background-image: linear-gradient(135deg, rgba(36, 88, 184, 0.6) 10%, rgba(21, 26, 123, 0.3) 90%),
+                   url('/static/images/JPG/img-login.jpg');
+}
+/* Mínimos estilos personalizados necesarios */
+:deep(.el-input__wrapper) {
+  box-shadow: 0 0 0 1px var(--el-input-border-color, var(--el-border-color)) inset;
+}
+
+:deep(.el-input__wrapper.is-focus) {
+  box-shadow: 0 0 0 1px var(--el-input-focus-border-color) inset;
+}
+
+/* Ajustes para mobile */
+@media (max-width: 640px) {
+  article {
+    @apply p-6;
+  }
+
+  h1 {
+    @apply text-xl;
+  }
+
+  .el-button {
+    @apply h-11 text-base;
+  }
 }
 </style>

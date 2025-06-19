@@ -5,11 +5,11 @@ const ProductCart = defineAsyncComponent(() => import('@/components/products/com
 const ProductCartSkeleton = defineAsyncComponent(() => import('@/components/skeleton/productCart-skeleton.vue'));
 
 const isLoading = ref(true);
-const isLoaded = ref(false);
 const productsData = ref([]);
 const route = useRoute();
 
 const fetchProducts = async (filter: string) => {
+  isLoading.value = true; // Activamos el loading al inicio de la carga
   let api_url = '';
 
   if (filter === 'essential') {
@@ -29,6 +29,8 @@ const fetchProducts = async (filter: string) => {
   try {
     const data = await apiFetch(api_url);
     if (Array.isArray(data.data) && data.data.length > 0) {
+      // Esperamos un pequeño momento antes de actualizar los datos
+      await new Promise(resolve => setTimeout(resolve, 100));
       productsData.value = data.data;
     } else {
       console.error("Received invalid product data");
@@ -37,28 +39,21 @@ const fetchProducts = async (filter: string) => {
   } catch (error) {
     console.error('Error al obtener los productos:', error);
     productsData.value = [];
-  } finally{
+  } finally {
+    // Esperamos un momento antes de ocultar el skeleton
+    await new Promise(resolve => setTimeout(resolve, 150));
     isLoading.value = false;
-    isLoaded.value = true;
   }
 };
-
-// onMounted(async () => {
-//   const filter = route.query.filter as string || '';
-//   await fetchProducts(filter).then(() => {
-//     isLoading.value = true;
-//   });
-// });
 
 onMounted(async () => {
   const filter = route.query.filter as string || '';
   await fetchProducts(filter);
 });
 
-watch(() => route.query.filter, (newFilter) => {
-  fetchProducts(newFilter as string);
+watch(() => route.query.filter, async (newFilter) => {
+  await fetchProducts(newFilter as string);
 });
-
 </script>
 
 <template>
@@ -66,7 +61,8 @@ watch(() => route.query.filter, (newFilter) => {
     <!-- Loading Skeleton -->
     <product-cart-skeleton v-if="isLoading"/>
 
-    <div v-if="isLoaded" class="w-full flex flex-wrap gap-10 justify-center">
+    <!-- Products Grid -->
+    <div v-show="!isLoading" class="w-full flex flex-wrap gap-10 justify-center">
       <ProductCart
         v-for="(product, i) in productsData"
         :key="i"

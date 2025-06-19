@@ -98,9 +98,8 @@ const secondRow = suppliersImages.slice(Math.ceil(suppliersImages.length / 2));
   width: 100%;
   height: 100px;
   object-fit: contain;
-  border-radius: 8px;
-  filter: grayscale(100%);
   transition: all 0.3s ease;
+  filter: grayscale(100%);
 }
 
 .logo-image:hover {
@@ -139,6 +138,8 @@ const secondRow = suppliersImages.slice(Math.ceil(suppliersImages.length / 2));
   
   .logo-image {
     height: 80px;
+    border-radius: 8px;
+   filter: grayscale(0%);
   }
   
   @keyframes scroll {

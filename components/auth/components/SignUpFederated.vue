@@ -167,7 +167,8 @@ const handleSubmit = async () => {
 
 
 <template>
-  <article class="section_content section-content_login relative">
+  <article class="bg-image section_content section-content_login  p-5 relative">
+
 
     <h1 class="font-bold text-center text-white text-2xl font-quicksand">
         Crear cuenta
@@ -241,7 +242,7 @@ const handleSubmit = async () => {
         <div class="w-full flex justify-between gap-2">
           <el-form-item  
             prop="TelefonoGeneral"
-            class="w-1/2"
+            class="w-[70%] sm:w-1/2"
           >
             <el-input
               class="el_input-design" 
@@ -325,7 +326,13 @@ const handleSubmit = async () => {
   </article>
 </template>
 
-<style>
+<style scoped>
+.bg-image{
+  @apply bg-cover bg-center bg-no-repeat;
+  background-image: linear-gradient(135deg, rgba(36, 88, 184, 0.6) 10%, rgba(21, 26, 123, 0.3) 90%),
+                   url('/static/images/JPG/img-login.jpg');
+}
+
 div.el-select__wrapper.el-tooltip__trigger{
   height: 38px;
   font-size: 16px;
@@ -337,6 +344,29 @@ div.el-select__selected-item.el-select__placeholder{
 
 div.el-select__selected-item.el-select__placeholder.is-transparent{
   color: #9aa3b4;
+}
+
+/* Ajustes para mobile */
+@media (max-width: 640px) {
+  article {
+    @apply p-5;
+  }
+  
+  h1 {
+    @apply text-xl;
+  }
+  
+  h2 {
+    @apply text-lg;
+  }
+  
+  p {
+    @apply text-sm;
+  }
+  
+  .el-button {
+    @apply h-11 text-base;
+  }
 }
 
 </style>

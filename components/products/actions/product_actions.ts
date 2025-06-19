@@ -21,12 +21,17 @@ export async function searchProducts(searchQuery:string) {
     const API_URL = `/products/search?text=${searchQuery}`
     const filteredProducts = ref([]);
 
-    if(!filteredProducts.value){
+    if(!searchQuery.trim()){
         return filteredProducts;
     }
 
     try{
-        const response = await apiFetch(API_URL);
+        const response = await apiFetch(API_URL,{
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
 
         if(response.success){
             filteredProducts.value = response.data;

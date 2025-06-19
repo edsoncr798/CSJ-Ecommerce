@@ -103,8 +103,8 @@ onUnmounted(() => {
 
     <template #footer>
       <div class="flex flex-col gap-2 relative mt-5">
-        <p v-if="totalPrice < minAmount" class="text-yellow-500 text-sm absolute left-0 -top-10 md:mt-4">
-          Estimado cliente el monto minimo de venta es 50 soles.
+        <p v-if="totalPrice < minAmount" class="text-start text-yellow-500 text-sm absolute left-0 -top-10 md:mt-4">
+          Estimado cliente el monto minimo de venta es S/. 50
         </p>
 
         <div class="flex justify-between items-center">
