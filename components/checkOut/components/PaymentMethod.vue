@@ -84,7 +84,7 @@ const paymentInstructions = {
 <template>
     <CheckOutComponentsVisaPaymentModal v-model="isOpenModalVisaPay" />
     <div class="space-y-4 p-4">
-        <el-card class="flex gap-4 justify-center p-4 sticky top-0">
+        <el-card class="flex gap-4  justify-center p-2 sticky top-0">
             <!-- VISA -->
             <el-tooltip effect="light" content="Tarjetas de Crédito y Débito" placement="top">
                 <el-button size="large" @click="selectPayment(EPaymentMethod.visa)" :class="[

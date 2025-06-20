@@ -1,17 +1,15 @@
 <script setup lang="ts">
-
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import {faMinus, faPlus, faTrashCan} from "@fortawesome/free-solid-svg-icons";
 import type { ICartProduct } from "@/module/intarfaces";
 import profileStorage from "@/components/auth/profile.storage";
 import { removeFromCart, updateProductQuantity } from "../actions/cart_actions";
-import cartStore from "../cart.store";
+
 
 const RemoveFromCartAnimation = defineAsyncComponent(() => import('@/components/shared/RemoveFromCartAnimation.vue'));
 
 const isLoading = ref(false);
 const userId = computed(() => profileStorage.getUsers().uid)
-const router = useRouter();
 
 const props = defineProps({
   productItem: {
@@ -19,15 +17,6 @@ const props = defineProps({
     required: true,
   }
 });
-
-const isOpenCart = computed({
-  get: () => cartStore.openCart(),
-  set: (value) => {
-    cartStore.setIsOpenCart(value)
-  }
-  
-})
-
 
 const incrementQuantity = async () => {
   const newQuantity = props.productItem.quantity + 1;
@@ -74,8 +63,6 @@ const removeProduct = async () => {
     }, 800);
   }, 200);
 };
-
-
 </script>
 
 <template>
@@ -86,9 +73,9 @@ const removeProduct = async () => {
   />
   
   <article class="w-full flex gap-1 py-2 border-b border-gray-200">
-  <div class="bg-white p-2 w-[90px] cursor-pointer h-[90px] flex items-center justify-center">
+  <div class="bg-white p-2 w-[100px] cursor-pointer h-[150px] flex items-center justify-center">
     <NuxtLink :to="`/products/${productItem.id}`">
-      <el-image :src="productItem.image" class="w-full object-cover" alt="cart-info-img" />
+      <el-image :src="productItem.image" class="w-full object-contain bg-fixed" alt="cart-info-img" />
     </NuxtLink>
   </div>
   <div class="flex flex-col w-full justify-between">
@@ -122,5 +109,7 @@ const removeProduct = async () => {
 </template>
 
 <style scoped>
+
+
 
 </style>

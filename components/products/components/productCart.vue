@@ -66,13 +66,13 @@ const AddedToCartAnimation = defineAsyncComponent(() => import('@/components/sha
     max-w-[300px] h-[420px] place-self-center animate-fade-in"
     v-for="product in props.arrayProducts" 
     :key="product.Id">
-    <div class="grid w-full bg-[#f5f5f5]  h-[300px] cursor-pointer relative">
+    <div class="img-color grid w-full bg-[#f5f5f5]  h-[300px] cursor-pointer relative">
       <el-button size="default" :type="product.StockFisico > product.StockPorEntregar ? 'primary' : 'danger'" plain
         class="absolute left-3 top-3 z-40">
         {{ product.StockFisico > product.StockPorEntregar ? 'Disponible' : 'No disponible' }}
       </el-button>
       <NuxtLink :to="`/products/${product.Id}`" prefetch class="flex justify-center items-center">
-        <el-image lazy class="w-[180px] h-[250px] object-cover aspect-square  m-auto"
+        <el-image class="w-[180px] h-[200px] object-cover aspect-square  m-auto"
           :src="product.ImagenProducto" alt="img">
           <template #error>
             <div class="w-[180px] h-[250px] flex items-center justify-center bg-gray-100 text-gray-500 text-sm">
@@ -111,6 +111,10 @@ const AddedToCartAnimation = defineAsyncComponent(() => import('@/components/sha
 </template>
 
 <style>
+.img-color .el-image {
+  mix-blend-mode: multiply;
+}
+
 .btn-not_add .el-button {
   width: 40px;
   height: 40px;

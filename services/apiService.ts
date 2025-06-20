@@ -1,32 +1,17 @@
-const API_URL = 'https://api.comsanjuan.com:4444/api';
-// const API_URL = 'https://9ae3-45-5-58-10.ngrok-free.app/api';
-const defaultHeaders = {
-    'Content-Type': 'application/json',
-    'Accept': 'application/json',
-    'ngrok-skip-browser-warning': 'true',
-};
-
 
 export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
-    const url = `${API_URL}${endpoint}`;
+    const url = `${import.meta.env.VITE_APP_BACKEND_URL}${endpoint}`;
     const response = await fetch(url, {
         ...options,
         headers: {
-            ...defaultHeaders,
-            ...options.headers, // Permite sobrescribir headers si es necesario
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            ...options.headers,
         },
     });
 
     if (!response.ok) {
-        const errorText = await response.text(); // Obtén el texto de error
-        console.error(`Error en la API: ${errorText}`); // Imprime el error
         throw new Error(`HTTP error! status: ${response.status}`);
     }
-
-    const contentType = response.headers.get("content-type");
-    if (contentType && contentType.indexOf("application/json") !== -1) {
-        return await response.json();
-    }
-
-    return response.json(); // Devuelve la respuesta si no es JSON
-}; 
+    return response.json();
+};

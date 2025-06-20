@@ -40,7 +40,7 @@ const screenHeight = computed(() => {
           <div class="carousel-content">
             <el-image 
               class="h-full carousel-image"
-              src="https://res.cloudinary.com/dgqr7wcwy/image/upload/v1736973919/NUTRICAN_MIMASKOT_MOLITALINA_EP_2_i8vtbm.jpg"
+              src="https://res.cloudinary.com/dtenasiya/image/upload/v1749921645/4_dvweqm.jpg"
               fit="cover"
             />
           </div>
@@ -48,31 +48,31 @@ const screenHeight = computed(() => {
         <el-carousel-item class="slider3">
           <div class="h-full item-slide2">
             <el-image class="slide2_img1"
-                      src="https://res.cloudinary.com/dgqr7wcwy/image/upload/v1736973908/PRODUCTOS_ELITE_Y_NOBLE_PARA_LA_APP_EPP_V2_dmqszv.jpg"/>
+                      src="https://res.cloudinary.com/dtenasiya/image/upload/v1749921644/1_c5rvfu.jpg"/>
           </div>
         </el-carousel-item>
         <el-carousel-item class="slider3">
           <div class="h-full item-slide2">
             <el-image class="slide2_img1"
-                      src="https://res.cloudinary.com/dgqr7wcwy/image/upload/v1736973906/PRODUCTOS_AMAR%C3%81S_PARA_LA_APP_EPP_V2_brf8fv.jpg"/>
+                      src="https://res.cloudinary.com/dtenasiya/image/upload/v1749921643/5_hkslbd.jpg"/>
           </div>
         </el-carousel-item>
         <el-carousel-item class="slider3">
           <div class="h-full item-slide2">
             <el-image class="slide2_img1"
-                      src="https://res.cloudinary.com/dgqr7wcwy/image/upload/v1737477148/DOFFI_PARA_LA_APP_EP_2_oytck9.png"/>
+                      src="https://res.cloudinary.com/dtenasiya/image/upload/v1749921642/3_oeuumv.jpg"/>
           </div>
         </el-carousel-item>
+        <!-- <el-carousel-item class="slider3">
+          <div class="h-full item-slide2">
+            <el-image class="slide2_img1"
+                      src="https://res.cloudinary.com/dgqr7wcwy/image/uploa"/>
+          </div>
+        </el-carousel-item> -->
         <el-carousel-item class="slider3">
           <div class="h-full item-slide2">
             <el-image class="slide2_img1"
-                      src="https://res.cloudinary.com/dgqr7wcwy/image/upload/v1736973905/ALICORP_PARA_LA_APP_EP_2_orjzjw.jpg"/>
-          </div>
-        </el-carousel-item>
-        <el-carousel-item class="slider3">
-          <div class="h-full item-slide2">
-            <el-image class="slide2_img1"
-                      src="https://res.cloudinary.com/dgqr7wcwy/image/upload/v1736973899/YICHANG_PARA_LA_APP_EP_2_ztn7fh.jpg"/>
+                      src="https://res.cloudinary.com/dtenasiya/image/upload/v1749921646/2_rypser.jpg"/>
           </div>
         </el-carousel-item>
       </el-carousel>

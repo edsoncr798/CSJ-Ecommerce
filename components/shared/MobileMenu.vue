@@ -155,7 +155,6 @@ const handleLogin = () => {
                                 </ul>
                             </transition>
                         </li>
-                        <li>Lineas</li>
                         <li>
                             <NuxtLink @click="() => isOpen = false" to="/helpPage">¿Necesitas ayuda?</NuxtLink>
                         </li>

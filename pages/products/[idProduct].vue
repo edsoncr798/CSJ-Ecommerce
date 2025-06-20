@@ -38,7 +38,6 @@ const similarProducts = computed(() => {
 //por que en la store  getProducts() no se esta cargando todas los productos de la db
 //pending...
   const flatProducts = Array.isArray(allProducts.value[0]) ? allProducts.value[0] : allProducts.value;
-  console.log('productos cargados: ', flatProducts)
   return flatProducts.filter(p =>
     p.Id !== product.value?.Id && p.IDMarca === product.value?.IDMarca
   );

@@ -91,10 +91,12 @@ export const signInWithGoogle = async () => {
         } else {
             throw new Error('Usuario no encontrado, por favor complete el registro');
         }
-    } catch (error) {
-        // Verifica si el error tiene una propiedad message
-        const errorMessage = (error as Error).message || 'Error desconocido';
-        throw new Error(errorMessage); // Lanza el error con un mensaje
-        
+    } catch (error: any) {
+        if (error.code === 'auth/popup-closed-by-user') {
+            throw error; // Propaga el error con el código original
+        }
+        // Para otros errores, verifica si tienen una propiedad message
+        const errorMessage = error.message || 'Error desconocido';
+        throw new Error(errorMessage);
     }
-}; 
+};
