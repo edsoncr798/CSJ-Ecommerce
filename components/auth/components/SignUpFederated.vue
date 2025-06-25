@@ -363,4 +363,26 @@ div.el-select__selected-item.el-select__placeholder.is-transparent{
   }
 }
 
+/* Ajustes para mobile */
+@media (max-width: 640px) {
+  article {
+    @apply p-5;
+  }
+  
+  h1 {
+    @apply text-xl;
+  }
+  
+  h2 {
+    @apply text-lg;
+  }
+  
+  p {
+    @apply text-sm;
+  }
+  
+  .el-button {
+    @apply h-11 text-base;
+  }
+}
 </style>

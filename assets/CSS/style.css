@@ -53,6 +53,7 @@ body::-webkit-scrollbar-thumb {
 
 @media (min-width: 640px) {}
 
+
 .section_content {
     background-size: cover;
     background-position: center;
@@ -189,6 +190,19 @@ body::-webkit-scrollbar-thumb {
 .btn_pay .el-button:hover {
     background: #2f58ae;
     transition: 1s;
+}
+
+
+/* Estilos para las animaciones de carga */
+.page-enter-active,
+.page-leave-active {
+    transition: all 0.3s;
+}
+
+.page-enter-from,
+.page-leave-to {
+    opacity: 0;
+    transform: translateY(10px);
 }
 
 

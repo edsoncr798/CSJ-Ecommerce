@@ -11,4 +11,5 @@ const LoginForm = defineAsyncComponent( () => import("@/components/auth/componen
 </template>
 
 <style>
+
 </style>

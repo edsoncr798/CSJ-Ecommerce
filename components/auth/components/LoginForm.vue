@@ -77,6 +77,10 @@ const signInWithGoogleHandler = async () => {
       ElMessage.info('Inicio de sesión cancelado');
       return;
     }
+    if (error.code === 'auth/popup-closed-by-user') {
+      ElMessage.info('Inicio de sesión cancelado');
+      return;
+    }
     profileStorage.setIsModalVisible(true);
     ElMessage.warning('¡Aun no tienes una cuenta Comsanjuan.com, Registrate!');
     return;
@@ -157,7 +161,7 @@ const closed = () => {
     class="section-content_login relative w-full h-full md:w-[90%] md:max-w-md mx-auto p-8 sm:p-10 rounded-xl shadow-lg">
     <!-- Botón de cerrar -->
     <div @click="closed"
-      class="absolute top-3 right-3 flex justify-center items-center w-8 h-8 font-bold text-white rounded-full border-2 border-white cursor-pointer hover:bg-white/20 transition-colors">
+      class="absolute top-3 right-3 flex justify-center items-center w-8 h-8 font-bold text-white rounded-full border-2 border-white cursor-pointer hover:bg-white/20 transition-colors">      
       X
     </div>
 
@@ -173,6 +177,7 @@ const closed = () => {
       </p>
     </div>
 
+    <!-- Campo Email -->
     <!-- Formulario -->
     <el-form ref="form" :model="model" :rules="loginRules" class="flex flex-col gap-5 w-full pb-6">
       <!-- Campo Email -->
@@ -184,6 +189,8 @@ const closed = () => {
           </template>
         </el-input>
       </el-form-item>
+
+      <!-- Campo Contraseña -->
 
       <!-- Campo Contraseña -->
       <el-form-item prop="password">

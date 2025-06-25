@@ -55,7 +55,6 @@ const goToProduct = (id: number) => {
   sessionStorage.setItem('scrollPosition', window.scrollY.toString());
   router.push(`/products/${id}`);
 };
-
 </script>
 
 <template>
