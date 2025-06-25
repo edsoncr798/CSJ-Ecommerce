@@ -153,7 +153,8 @@ const closed = () => {
 <template>
   <sign-up-federated v-if="isModalVisible" />
 
-  <article v-else class="login relative max-w-md w-[90%] mx-auto p-8 sm:p-10 rounded-xl shadow-lg">
+  <article v-else
+    class="section-content_login relative w-full h-full md:w-[90%] md:max-w-md mx-auto p-8 sm:p-10 rounded-xl shadow-lg">
     <!-- Botón de cerrar -->
     <div @click="closed"
       class="absolute top-3 right-3 flex justify-center items-center w-8 h-8 font-bold text-white rounded-full border-2 border-white cursor-pointer hover:bg-white/20 transition-colors">
@@ -177,7 +178,7 @@ const closed = () => {
       <!-- Campo Email -->
       <el-form-item prop="email">
         <el-input v-model="model.email" clearable placeholder="Correo" type="text"
-          class="[&_.el-input__wrapper]:rounded-full [&_.el-input__wrapper]:h-12 [&_.el-input__wrapper]:px-4">
+          class="el_input-design">
           <template #prefix>
             <i class="fas fa-envelope text-gray-400"></i>
           </template>
@@ -188,7 +189,7 @@ const closed = () => {
       <el-form-item prop="password">
         <el-input v-model="model.password" placeholder="Contraseña" show-password type="password"
           @keyup.enter="startEmailAndPass"
-          class="[&_.el-input__wrapper]:rounded-full [&_.el-input__wrapper]:h-12 [&_.el-input__wrapper]:px-4">
+          class="el_input-design">
           <template #prefix>
             <i class="fas fa-lock text-gray-400"></i>
           </template>
@@ -202,10 +203,12 @@ const closed = () => {
       </p>
 
       <!-- Botón de submit -->
-      <el-button :loading="isLoadingBtnLogin" @click="startEmailAndPass"
-        class="w-full h-12 rounded-full bg-[#FFDB00] text-black font-bold text-lg hover:opacity-90 hover:-translate-y-0.5 transition-all">
-        Iniciar sesión
-      </el-button>
+      <div class="w-full grid place-content-center">
+        <el-button @click="startEmailAndPass" :loading="isLoadingBtnLogin" color="#FFDB00"
+          style="border-radius:40px; height: 48px; width: 298px; font-size: 20px; font-weight: 700;font-family: sans-serif;">
+          Iniciar sesión
+        </el-button>
+      </div>
 
       <!-- Divisor -->
       <div class="flex items-center justify-center w-full my-2">
@@ -215,11 +218,10 @@ const closed = () => {
       </div>
 
       <!-- Botones sociales -->
-      <div class="flex flex-col gap-4 w-full">
+      <div class="flex flex-col gap-4 w-full btn-social-network">
         <!-- Google -->
-        <el-button @click="signInWithGoogleHandler"
-          class="w-full flex items-center justify-center py-3 rounded-full bg-white hover:-translate-y-0.5 transition-transform">
-          <el-image :src="logoGoogle" alt="logo google" class="w-6 mr-3" />
+        <el-button @click="signInWithGoogleHandler" class="mx-auto grid">
+          <el-image :src="logoGoogle" alt="logo google" class="w-6 mr-6" />
           <span class="text-base font-bold">Iniciar sesión con Google</span>
         </el-button>
       </div>
@@ -234,13 +236,8 @@ const closed = () => {
     </el-form>
   </article>
 </template>
-
-<style scoped>
-.login {
-  @apply bg-cover bg-center bg-no-repeat;
-  background-image: linear-gradient(135deg, rgba(36, 88, 184, 0.6) 10%, rgba(21, 26, 123, 0.3) 90%),
-                   url('/static/images/JPG/img-login.jpg');
-}
+<!-- w-full flex items-center justify-center py-3 rounded-full bg-white hover:-translate-y-0.5 transition-transform -->
+<style>
 /* Mínimos estilos personalizados necesarios */
 :deep(.el-input__wrapper) {
   box-shadow: 0 0 0 1px var(--el-input-border-color, var(--el-border-color)) inset;

@@ -57,7 +57,12 @@ const goToLogin = () => {
   router.push('/loginPage');
 }
 
-const genders = ref<IGenderType[]>([IGenderType.male, IGenderType.female]);
+// const genders = ref<IGenderType[]>([IGenderType.male, IGenderType.female]);
+
+const genders = ref([
+  { value: IGenderType.male, label: 'Masculino' },
+  { value: IGenderType.female, label: 'Femenino' }
+]);
 
 const passwordValidations = reactive([] as {
   message: string;
@@ -141,7 +146,7 @@ const handleDocumentChange = async () => {
 }
 
 const currentStep = ref(1)
-const totalSteps = 3
+const totalSteps = 4
 
 const goToNextStep = () => {
   if (currentStep.value < totalSteps) {
@@ -157,7 +162,7 @@ const goToPreviousStep = () => {
 </script>
 
 <template>
-  <article class="section_content section-content_register-mobile relative min-h-screen w-full flex flex-col">
+  <article class="register relative min-h-screen w-full flex flex-col rounded-xl">
     <!-- Header y botón de cerrar se mantienen igual -->
     <button @click="closed"
       class="absolute top-4 right-4 text-white hover:text-[#FFDB00] transition-colors duration-300 
@@ -188,7 +193,7 @@ const goToPreviousStep = () => {
             class="flex items-center">
             <div :class="['w-8 h-8 rounded-full flex items-center justify-center',
               currentStep >= step ? 'bg-[#FFDB00] text-black' : 'bg-gray-300 text-gray-600']">{{ step }}</div>
-            <div v-if="step < totalSteps" class="h-1 w-12 mx-2"
+            <div v-if="step < totalSteps" class="h-1 w-12"
               :class="currentStep > step ? 'bg-[#FFDB00]' : 'bg-gray-300'"></div>
           </div>
         </div>
@@ -224,12 +229,10 @@ const goToPreviousStep = () => {
               </template>
             </el-input>
           </el-form-item>
-          <el-form-item prop="email">
-            <el-input class="el_input-design" clearable v-model="formData.email" type="email" placeholder="Correo electrónico">
-              <template #prefix>
-                <i class="fas fa-envelope text-gray-400"></i>
-              </template>
-            </el-input>
+          <el-form-item prop="Genero">
+            <el-select class="el_input-design w-full" v-model="formData.Genero" placeholder="Género">
+              <el-option v-for="gender in genders" :key="gender.value" :label="gender.label" :value="gender.value" />
+            </el-select>
           </el-form-item>
           <el-form-item prop="FechaCumpleanio">
             <el-date-picker class="el_input-design w-full" v-model="formData.FechaCumpleanio" type="date" placeholder="Fecha de nacimiento" />
@@ -254,6 +257,25 @@ const goToPreviousStep = () => {
           </el-form-item>
           <!-- Campos de contraseña y términos aquí -->
         </div>
+        
+        <div v-show="currentStep === 4" class="space-y-4">
+          <h3 class="text-white text-lg font-semibold mb-4">Datos de inicio de sesion</h3>
+          <el-form-item prop="email">
+            <el-input class="el_input-design" clearable v-model="formData.email" type="email" placeholder="Correo electrónico">
+              <template #prefix>
+                <i class="fas fa-envelope text-gray-400"></i>
+              </template>
+            </el-input>
+          </el-form-item>
+          <el-form-item prop="password">
+            <el-input class="el_input-design" v-model="formData.password" show-password type="password" placeholder="Contraseña"
+              @input="validatePassword" />
+          </el-form-item>
+          <el-form-item prop="confirm_password">
+            <el-input class="el_input-design" v-model="confirmPassword" show-password type="password"
+              placeholder="Confirmar contraseña" />
+          </el-form-item>
+        </div>
 
         <!-- Botones de navegación -->
         <div class="flex justify-between mt-6">
@@ -277,6 +299,12 @@ const goToPreviousStep = () => {
 </template>
 
 <style scoped>
+.register {
+  @apply bg-cover bg-center bg-no-repeat;
+  background-image: linear-gradient(135deg, rgba(36, 88, 184, 0.6) 10%, rgba(21, 26, 123, 0.3) 90%),
+                   url('/static/images/JPG/img-login.jpg');
+}
+
 .register-input :deep(.el-input__wrapper) {
   @apply bg-white/10 border-0 backdrop-blur-sm;
   box-shadow: none;

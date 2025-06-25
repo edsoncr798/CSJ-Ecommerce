@@ -222,8 +222,10 @@ const createOrder = async () => {
       }
     }
   } catch (error) {
-    isLoading.value = false;
     console.error('Error al procesar la solicitud:', error);
+  } finally {
+    isLoading.value = false;
+    checkStore.setSelectedPaymentType(0);
   }
 
 };

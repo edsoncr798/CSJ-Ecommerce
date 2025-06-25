@@ -51,6 +51,11 @@ const addProductToCart = async (product: IProduct) => {
 
 const AddedToCartAnimation = defineAsyncComponent(() => import('@/components/shared/AddedToCartAnimation.vue'));
 
+const goToProduct = (id: number) => {
+  sessionStorage.setItem('scrollPosition', window.scrollY.toString());
+  router.push(`/products/${id}`);
+};
+
 </script>
 
 <template>
@@ -71,8 +76,8 @@ const AddedToCartAnimation = defineAsyncComponent(() => import('@/components/sha
         class="absolute left-3 top-3 z-40">
         {{ product.StockFisico > product.StockPorEntregar ? 'Disponible' : 'No disponible' }}
       </el-button>
-      <NuxtLink :to="`/products/${product.Id}`" prefetch class="flex justify-center items-center">
-        <el-image class="w-[180px] h-[200px] object-cover aspect-square  m-auto"
+      <!-- <NuxtLink :to="`/products/${product.Id}`" prefetch class="flex justify-center items-center"> -->
+        <el-image @click="goToProduct(product.Id)" class="w-[180px] h-[200px] object-cover aspect-square  m-auto"
           :src="product.ImagenProducto" alt="img">
           <template #error>
             <div class="w-[180px] h-[250px] flex items-center justify-center bg-gray-100 text-gray-500 text-sm">
@@ -81,7 +86,7 @@ const AddedToCartAnimation = defineAsyncComponent(() => import('@/components/sha
             </div>
           </template>
         </el-image>
-      </NuxtLink>
+      <!-- </NuxtLink> -->
     </div>
     <div class="bg-white pt-2 px-4 flex flex-col h-[120px]">
       <p class="cursor-pointer flex-1 text-sm font-extrabold">

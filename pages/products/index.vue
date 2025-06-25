@@ -4,7 +4,7 @@ const productsContent = defineAsyncComponent(() => import('@/components/products
 </script>
 
 <template>
-  <section class="w-full">
+  <section class="w-full overflow-auto">
     <products-content/>
   </section>
 </template>

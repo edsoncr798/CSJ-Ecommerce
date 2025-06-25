@@ -167,7 +167,7 @@ const handleSubmit = async () => {
 
 
 <template>
-  <article class="bg-image section_content section-content_login  p-5 relative">
+  <article class="section_content section-content_login p-5 relative">
 
 
     <h1 class="font-bold text-center text-white text-2xl font-quicksand">
@@ -202,7 +202,6 @@ const handleSubmit = async () => {
         <div class="w-full flex justify-between gap-2">
           <el-form-item prop="Apellido">
             <el-input 
-              :disabled="form.DocIdentidad.length > 8"
               class="el_input-design" 
               style="width: 190px; height: 38px" 
               clearable 
@@ -287,7 +286,7 @@ const handleSubmit = async () => {
           <font-awesome-icon v-if="isAcceptTerm" class="text-white text-[10px] font-bold" :icon="faCheck"/>
         </button>
         <a
-            href="https://publuu.com/flip-book/767042/1701495"
+            href="https://www.comsanjuan.com/Privacidad/PoliticaPrivacidad.html"
             target="_blank"
             class="text-sm cursor-pointer hover:underline"
             :class="isAcceptTerm ? 'text-[#FFDB00]' : 'text-white'"
@@ -326,12 +325,7 @@ const handleSubmit = async () => {
   </article>
 </template>
 
-<style scoped>
-.bg-image{
-  @apply bg-cover bg-center bg-no-repeat;
-  background-image: linear-gradient(135deg, rgba(36, 88, 184, 0.6) 10%, rgba(21, 26, 123, 0.3) 90%),
-                   url('/static/images/JPG/img-login.jpg');
-}
+<style>
 
 div.el-select__wrapper.el-tooltip__trigger{
   height: 38px;

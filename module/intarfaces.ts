@@ -138,7 +138,6 @@ export interface IDebitCard{
 
 export enum EPaymentMethod {
     visa = 4411,
-    kashio = 4380,
+    kashio = 4429,
     cash = 4415
 }
-

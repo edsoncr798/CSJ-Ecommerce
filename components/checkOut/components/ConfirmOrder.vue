@@ -12,12 +12,30 @@ interface Props {
     order_id: number;
 }
 
+const isMobile = ref(false);
+
+const checkIsMobile = () => {
+    isMobile.value = window.innerWidth < 768;
+}
+
+onMounted(() => {
+    checkIsMobile();
+    window.addEventListener('resize', checkIsMobile)
+});
+
+onUnmounted(() => {
+  window.removeEventListener('resize', checkIsMobile);
+});
+
+
+
 const props = defineProps<Props>();
 console.log('order_id del Cp:', props.order_id);
 const isCloseModal = computed({
     get: () => checkStore.getIsOpenModalConfirmOrder(),
     set: (value) => checkStore.setIsOpenModalConfirmOrder(value)
 });
+
 
 const handleClick = async () => {
     isCloseModal.value = false;
@@ -34,22 +52,22 @@ const handleClick = async () => {
 
 <template>
     <el-dialog
-        :show-close="false" 
+        :show-close="false"
         :before-close="() => false"
         :close-on-click-modal="false" 
         :close-on-press-escape="false"
         v-model="isCloseModal"
-        class="responsive-dialog">
-        <template #header>
-            <div class="dialog-header">
-                <CircleCheckFilled class="success-icon" />
-                <h2 class="dialog-title">¡Pedido confirmado!</h2>
-            </div>
-        </template>
+        :fullscreen="isMobile"
+        class="max-w-md flex flex-col items-center justify-center"
+    >
+    <div class="flex flex-col items-center justify-center">
+        <CircleCheckFilled class="text-green-500 w-1/2" />
+        <h2 class="text-[#333] text-2xl font-bold mt-2">¡Pedido confirmado!</h2>
+    </div>
 
-        <div class="dialog-content">
-            <p class="order-number">Pedido #<strong>{{ order_id }}</strong></p>
-            <p class="confirmation-message">
+        <div class="text-center">
+            <p class="text-[0.875rem] text-[#666] mt-[8px]">Pedido <strong>#{{ order_id }}</strong></p>
+            <p class="text-[1rem] text-[#444] leading-6 mb-6">
                 Tu orden ha sido registrada exitosamente.<br />
                 El pago se realizará al momento de la entrega.<br />
                 ¡Gracias por tu compra!
@@ -63,112 +81,4 @@ const handleClick = async () => {
 </template>
 
 <style scoped>
-/* Estilos base para todos los dispositivos */
-.responsive-dialog {
-    border-radius: 16px;
-    max-width: 95%;
-    width: 400px;
-    margin: 20px auto;
-}
-
-.dialog-header {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 16px 0 0;
-}
-
-.success-icon {
-    color: #4CAF50;
-    font-size: 3rem;
-}
-
-.dialog-title {
-    font-size: 1.25rem;
-    font-weight: 600;
-    margin-top: 8px;
-    color: #333;
-}
-
-.dialog-content {
-    padding: 0 24px 24px;
-    text-align: center;
-}
-
-.order-number {
-    font-size: 0.875rem;
-    color: #666;
-    margin-bottom: 8px;
-}
-
-.confirmation-message {
-    font-size: 1rem;
-    color: #444;
-    line-height: 1.5;
-    margin-bottom: 24px;
-}
-
-.action-button {
-    width: 100%;
-    font-weight: 500;
-}
-
-/* Estilos para móviles (ancho menor a 768px) */
-@media (max-width: 768px) {
-    .responsive-dialog {
-        width: 90%;
-        max-width: 100%;
-        margin: 0;
-        border-radius: 0;
-        height: 100vh;
-    }
-    
-    .fullscreen-dialog {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        max-height: 100vh;
-    }
-
-    .dialog-header {
-        padding-top: 24px;
-    }
-
-    .success-icon {
-        font-size: 2.5rem;
-    }
-
-    .dialog-title {
-        font-size: 1.1rem;
-    }
-
-    .dialog-content {
-        padding: 0 16px 16px;
-    }
-
-    .confirmation-message {
-        font-size: 0.9rem;
-        margin-bottom: 20px;
-    }
-}
-
-/* Estilos para tablets (768px a 1024px) */
-@media (min-width: 768px) and (max-width: 1024px) {
-    .responsive-dialog {
-        width: 70%;
-        max-width: 500px;
-    }
-}
-
-/* Ajustes específicos para Element Plus */
-.el-dialog__header {
-    padding-bottom: 0;
-    border-bottom: none;
-}
-
-.el-dialog__body {
-    padding-top: 0;
-}
 </style>

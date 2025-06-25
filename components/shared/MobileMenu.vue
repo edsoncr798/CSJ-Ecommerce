@@ -77,7 +77,7 @@ const handleLogin = () => {
                 <!-- Menú de usuario mejorado -->
                 <div v-if="!userData.uid" @click="handleLogin" class="text-white flex items-center gap-2">
                     <p class=" text-sm font-medium">
-                        !Hola Iniciar Sesión</p>
+                        ¡Hola! Iniciar Sesión</p>
                     <el-icon>
                         <ArrowDown />
                     </el-icon>

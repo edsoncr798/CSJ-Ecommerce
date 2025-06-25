@@ -20,12 +20,12 @@ onMounted(() => {
         </div>
 
         <!-- Contenido central -->
-        <div class="relative text-center text-white">
+        <div class="relative text-center text-white px-4 w-full max-w-md md:max-w-xl mx-auto">
             <!-- Logo principal -->
-            <img src="/static/images/PNG/logoCSJ.png" alt="Logo CSJ" class="mx-auto w-40 h-40 mb-8" />
+            <img src="/static/images/PNG/logoCSJ.png" alt="Logo CSJ" class="mx-auto w-28 h-28 md:w-40 md:h-40 mb-4 md:mb-8" />
 
             <!-- Animación de carrito de compras -->
-            <div class="relative w-24 h-24 mx-auto mb-8">
+            <div class="relative w-16 h-16 md:w-24 md:h-24 mx-auto mb-4 md:mb-8">
                 <svg class="animate-bounce" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path
                         d="M3 3H5L5.4 5M7 13H17L21 5H5.4M7 13L5.4 5M7 13L4.7 16M17 13L14.7 16M4.7 16H14.7M4.7 16L3 18H15"
@@ -35,18 +35,18 @@ onMounted(() => {
                 <!-- Círculos animados alrededor del carrito -->
                 <div class="absolute top-0 left-0 w-full h-full">
                     <div
-                        class="animate-spin-slow absolute w-full h-full border-4 border-white border-t-transparent rounded-full">
+                        class="animate-spin-slow absolute w-full h-full border-2 md:border-4 border-white border-t-transparent rounded-full">
                     </div>
                 </div>
             </div>
 
             <!-- Barra de progreso -->
-            <div class="w-64 h-2 mx-auto bg-white bg-opacity-20 rounded-full overflow-hidden">
+            <div class="w-32 md:w-64 h-2 mx-auto bg-white bg-opacity-20 rounded-full overflow-hidden">
                 <div class="h-full bg-white animate-progress rounded-full"></div>
             </div>
 
             <!-- Texto de carga -->
-            <p class="mt-4 text-xl font-semibold animate-pulse">Cargando...</p>
+            <p class="mt-4 text-base md:text-xl font-semibold animate-pulse">Cargando...</p>
         </div>
     </div>
 </template>

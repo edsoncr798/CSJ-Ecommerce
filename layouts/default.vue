@@ -9,7 +9,7 @@ const CustomFooter = defineAsyncComponent( () => import("@/components/shared/cus
   <div class="common-layout">
     <custom-header/>
     <cart-component/>
-    <el-main style="padding: 0">
+    <el-main style="padding: 0;">
       <slot/>
     </el-main>
     <custom-footer />

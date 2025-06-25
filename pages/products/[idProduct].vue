@@ -101,6 +101,10 @@ const addProductToCart = async () => {
   }
 };
 
+const goBack = () => {
+  window.history.back();
+};
+
 onMounted(async () => {
   await fetchData();
 });
@@ -109,7 +113,17 @@ onMounted(async () => {
 
 
 <template>
-  <div class="w-full bg-[#f0f4f8] grid place-items-center">
+  <div class="w-full bg-[#f0f4f8] grid place-items-center relative">
+
+    <el-button 
+      @click="goBack" 
+      class="fixed left-0 top-28 mt-[8px] md:mt-[45px] z-50 md:left-6 px-4 py-2 bg-white rounded-full shadow-lg hover:bg-gray-100 transition-colors flex items-center gap-2 border border-gray-200"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg>
+      <span class="hidden sm:inline">Volver</span>
+    </el-button>
     <!-- Agregar el componente de animación -->
     <AddedToCartAnimation 
       :show-modal="showAddedAnimation"
@@ -117,7 +131,7 @@ onMounted(async () => {
     />
     <product-details-skeleton v-if="isLoading" class="animate-fade-in-card opacity-0 translate-y-4" />
 
-    <article v-else class="transition-all duration-700 ease-out opacity-0 translate-y-5 animate-fade-in 
+    <article v-else class="transition-all duration-700 ease-out opacity-0 translate-y-5 animate-fade-in
         flex flex-col md:flex-row items-center justify-center gap-10 shadow bg-white mt-8 p-4 md:p-6 rounded-lg">
       <!-- Imagen del producto -->
       <div

@@ -20,6 +20,7 @@ const userData = computed(() => profileStorage.getUsers());
 const rucData = computed(() => profileStorage.getRucData());
 const paymentMethod = computed(() => checkStore.getSelectedPaymentType());
 const orderId = ref(0);
+const router = useRouter();
 const isLoading = ref(false);
 const isAcceptTerm = ref(false);
 const paymentData = ref<IKashioData>();
@@ -167,22 +168,19 @@ const createOrder = async () => {
             kashioSocket.joinPaymentRoom(order_id);
 
             // Configurar los callbacks de pago
+            // Configurar los callbacks de pago
             kashioSocket.onPaymentStatus(order_id, {
                 onSuccess: (data) => {
                     console.log('Pago exitoso, abriendo modal');
                     isLoading.value = false;
                     isOpenModalKashio.value = false;
-                    isOpenModalConfirmOrder.value = true;
-
+                    router.push(`/confirmationPage?order_id=${order_id}`);
                 },
                 onError: (message) => {
                     console.log('Pago fallido');
                     isLoading.value = false;
-                    ElMessage({
-                        type: 'error',
-                        message: message,
-                        duration: 5000
-                    });
+                    isOpenModalKashio.value = false;
+                    router.push(`/confirmationPage?order_id=${order_id}`);
                 }
             });
 
@@ -223,8 +221,10 @@ const createOrder = async () => {
             }
         }
     } catch (error) {
-        isLoading.value = false;
         console.error('Error al procesar la solicitud:', error);
+    } finally {
+        isLoading.value = false;
+        checkStore.setSelectedPaymentType(0);
     }
 };
 
@@ -340,8 +340,8 @@ const createOrder = async () => {
                     </a>
                 </div>
                 <!-- mientras que no se acepte las politicas y mientras no se elija un metodo de pago no se activara el boton  -->
-                <el-button :loading="isLoading" :disabled="!isAcceptTerm || !paymentMethod" type="primary" round class="pay-button"
-                    @click="createOrder">
+                <el-button :loading="isLoading" :disabled="!isAcceptTerm || !paymentMethod" type="primary" round
+                    class="pay-button" @click="createOrder">
                     Pagar {{ formatCurrency(totalPrice) }}
                 </el-button>
             </div>

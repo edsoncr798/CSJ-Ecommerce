@@ -14,7 +14,7 @@ const checkoutContent = defineAsyncComponent( () => import('@/components/checkOu
 <template>
     <mobile-checkout class="md:hidden"/>
     <section class="main hidden w-full bg-[#ffff] md:flex justify-center top-0 z-50 absolute">
-        <header class="shadow w-full fixed h-[40px] bg-[#ffff]">
+        <header class="shadow w-full z-50 fixed h-[40px] bg-[#ffff]">
             <div class="w-[90%] mx-auto h-full flex justify-between items-center">
                 <el-image @click="() => $router.push('/')" :src="logoCsj" class="w-[40px] cursor-pointer"/>
                 <div class="flex items-center cursor-pointer gap-1 active-hover">

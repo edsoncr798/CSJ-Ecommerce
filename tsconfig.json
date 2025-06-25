@@ -20,7 +20,8 @@
       "@/*": [
         "./*",
         "./assets/*"
-      ]
+      ],
+      "#app": ["./.nuxt/app/index.ts"]
     },
     "resolveJsonModule": true,
     "skipLibCheck": true,

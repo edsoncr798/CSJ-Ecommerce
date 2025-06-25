@@ -221,7 +221,7 @@ const handleDocumentChange = async () => {
           </el-form-item>
 
           <el-form-item prop="Genero">
-            <el-select class="el_input-design w-full" v-model="formData.Genero" placeholder="Género">
+            <el-select class="w-full" v-model="formData.Genero" placeholder="Género">
               <el-option v-for="gender in genders" :key="gender.value" :label="gender.label" :value="gender.value" />
             </el-select>
           </el-form-item>
@@ -239,11 +239,11 @@ const handleDocumentChange = async () => {
         <!-- Resto del formulario con los mismos ajustes responsive -->
         <div class="grid grid-cols-2 gap-6 mb-6">
           <el-form-item prop="password">
-            <el-input class="el_input-design" v-model="formData.password" type="password" placeholder="Contraseña"
+            <el-input class="el_input-design" v-model="formData.password" show-password type="password" placeholder="Contraseña"
               @input="validatePassword" />
           </el-form-item>
           <el-form-item prop="confirm_password">
-            <el-input class="el_input-design" v-model="confirmPassword" type="password"
+            <el-input class="el_input-design" v-model="confirmPassword" show-password type="password"
               placeholder="Confirmar contraseña" />
           </el-form-item>
         </div>
@@ -254,7 +254,7 @@ const handleDocumentChange = async () => {
               :class="isAcceptTerm ? 'border-[#FFDB00] bg-[#FFDB00]' : 'border-white'">
               <font-awesome-icon v-if="isAcceptTerm" :icon="faCheck" class="text-white text-sm" />
             </button>
-            <a href="https://publuu.com/flip-book/767042/1701495" target="_blank"
+            <a href="https://www.comsanjuan.com/Privacidad/PoliticaPrivacidad.html" target="_blank"
               class="text-base hover:underline transition-colors duration-300"
               :class="isAcceptTerm ? 'text-[#FFDB00]' : 'text-white'">
               Acepto los Términos y Condiciones
@@ -281,7 +281,7 @@ const handleDocumentChange = async () => {
   </article>
 </template>
 
-<style scoped>
+<style>
 .register-input :deep(.el-input__wrapper) {
   @apply bg-white/10 border-0 backdrop-blur-sm;
   box-shadow: none;
@@ -302,7 +302,7 @@ const handleDocumentChange = async () => {
 }
 
 .el-select :deep(.el-select__placeholder) {
-  @apply text-gray-400;
+  @apply text-white;
 }
 
 .password-validation {

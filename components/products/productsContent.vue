@@ -49,6 +49,12 @@ const fetchProducts = async (filter: string) => {
 onMounted(async () => {
   const filter = route.query.filter as string || '';
   await fetchProducts(filter);
+
+  const scrollY = sessionStorage.getItem('scrollPosition');
+  if (scrollY) {
+    window.scrollTo(0, parseInt(scrollY));
+    sessionStorage.removeItem('scrollPosition');
+  }
 });
 
 watch(() => route.query.filter, async (newFilter) => {
