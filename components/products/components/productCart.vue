@@ -58,38 +58,30 @@ const goToProduct = (id: number) => {
 </script>
 
 <template>
-  <AddedToCartAnimation 
-    :show-modal="showAddedModal"
-    :product="animatingProduct"
-  />
-  
-  <el-card 
-    style="border-radius: 15px;" 
-    class="card_product transition-all duration-700 
+  <AddedToCartAnimation :show-modal="showAddedModal" :product="animatingProduct" />
+
+  <el-card style="border-radius: 15px;" class="card_product transition-all duration-700 
     ease-out opacity-0 translate-y-5 w-full 
-    max-w-[300px] h-[420px] place-self-center animate-fade-in"
-    v-for="product in props.arrayProducts" 
-    :key="product.Id">
-    <div class="img-color grid w-full bg-[#f5f5f5]  h-[300px] cursor-pointer relative">
+    max-w-[300px] place-self-center animate-fade-in" v-for="product in props.arrayProducts" :key="product.Id">
+    <div
+      class="img-color flex justify-center items-end w-full bg-[#f5f5f5] h-[150px] md:h-[300px] cursor-pointer relative">
       <el-button size="default" :type="product.StockFisico > product.StockPorEntregar ? 'primary' : 'danger'" plain
-        class="absolute left-3 top-3 z-40">
+        class="absolute left-3 top-3 z-40 truncate">
         {{ product.StockFisico > product.StockPorEntregar ? 'Disponible' : 'No disponible' }}
       </el-button>
-      <!-- <NuxtLink :to="`/products/${product.Id}`" prefetch class="flex justify-center items-center"> -->
-        <el-image @click="goToProduct(product.Id)" class="w-[180px] h-[200px] object-cover aspect-square  m-auto"
-          :src="product.ImagenProducto" alt="img">
-          <template #error>
-            <div class="w-[180px] h-[250px] flex items-center justify-center bg-gray-100 text-gray-500 text-sm">
-              <font-awesome-icon :icon="faImage" size="2x" class="text-4xl mb-2" />
-              <p class="text-xs text-center px-2">Imagen no disponible</p>
-            </div>
-          </template>
-        </el-image>
-      <!-- </NuxtLink> -->
+      <div @click="goToProduct(product.Id)" v-if="!product.ImagenProducto"
+        class="w-full h-32 flex items-center gap-1 justify-center bg-red-400 text-gray-500 text-sm border-b border-gray-200 rounded">
+        <font-awesome-icon :icon="faImage" size="2x" class="text-gray-400 mb-2" />
+        <span>Sin imagen</span>
+      </div>
+      <!-- <div v-else class="h-[200px]"> -->
+      <img v-else @click="goToProduct(product.Id)" :src="product.ImagenProducto" alt="Imagen del producto"
+        class="max-w-[70%] md:max-w-full h-full md:h-[200px] object-contain bg-white p-4  " />
+      <!-- </div> -->
     </div>
-    <div class="bg-white pt-2 px-4 flex flex-col h-[120px]">
-      <p class="cursor-pointer flex-1 text-sm font-extrabold">
-        <NuxtLink :to="`/products/${product.Id}`">{{ product.Nombre }}</NuxtLink>
+    <div class="bg-white pt-2 px-2 md:px-4 flex flex-col gap-6 md:h-[120px]">
+      <p @click="goToProduct(product.Id)" class="cursor-pointer md:flex-1 font-extrabold">
+        {{ product.Nombre }}
       </p>
       <div class="flex h-20  justify-between items-center w-full">
         <ul>
@@ -115,32 +107,60 @@ const goToProduct = (id: number) => {
 </template>
 
 <style>
-.img-color .el-image {
+.img-color img {
   mix-blend-mode: multiply;
 }
-
-.btn-not_add .el-button {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  display: grid;
-}
-
-.btn_add .el-button {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  display: grid;
-  background: #2c00d5;
-}
-
 
 .card_product .el-card__body {
   padding: 0;
 }
 
+.btn-not_add .el-button,
+.btn_add .el-button {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+}
+
 .animate-fade-in {
   opacity: 1;
   transform: translateY(0);
+}
+
+@media (max-width: 640px) {
+  .card_product {
+    max-width: 170px !important;
+    min-width: 140px !important;
+    height: 300px !important;
+  }
+
+
+  .bg-white.pt-2.px-4.flex.flex-col.h-\[120px\] {
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+    height: 110px !important;
+  }
+
+  .card_product p {
+    font-size: 0.75rem !important;
+    -webkit-line-clamp: 2;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card_product .el-button {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  .card_product ul li {
+    font-size: 0.75rem !important;
+  }
+
+  .card_product strong {
+    font-size: 1rem !important;
+  }
 }
 </style>

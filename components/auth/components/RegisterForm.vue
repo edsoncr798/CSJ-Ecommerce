@@ -148,7 +148,7 @@ const handleDocumentChange = async () => {
   <article
     class="section_content section-content_register relative scroll-style overflow-y-auto min-h-screen w-full flex flex-col items-center justify-start">
     <button @click="closed"
-      class="absolute top-4 right-4 text-white hover:text-[#FFDB00] transition-colors duration-300 
+      class="absolute top-10 right-8 text-white hover:text-[#FFDB00] transition-colors duration-300 
                    w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 border-white hover:border-[#FFDB00] flex items-center justify-center">
       <span class="text-xl">&times;</span>
     </button>
@@ -277,6 +277,11 @@ const handleDocumentChange = async () => {
           </div>
         </div>
       </el-form>
+    </div>
+    <div>
+      <el-button>
+        
+      </el-button>
     </div>
   </article>
 </template>

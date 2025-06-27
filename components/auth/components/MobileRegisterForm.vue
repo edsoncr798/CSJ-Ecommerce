@@ -2,6 +2,7 @@
 // import { faCheck } from "@fortawesome/free-solid-svg-icons";
 import { ElMessage } from "element-plus";
 import logoCSJ from '@/static/images/PNG/logoCSJ.png';
+import { faCheck } from "@fortawesome/free-solid-svg-icons";
 // import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import { IDistrictType, IGenderType, type IUserRegistration } from "@/module/intarfaces";
 import registerRules from "@/components/auth/rules/registerRules";
@@ -162,15 +163,15 @@ const goToPreviousStep = () => {
 </script>
 
 <template>
-  <article class="register relative min-h-screen w-full flex flex-col rounded-xl">
+  <article class="register relative h-screen w-full flex flex-col rounded-xl">
     <!-- Header y botón de cerrar se mantienen igual -->
     <button @click="closed"
-      class="absolute top-4 right-4 text-white hover:text-[#FFDB00] transition-colors duration-300 
+      class="absolute top-4 right-8 text-white hover:text-[#FFDB00] transition-colors duration-300 
                    w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 border-white hover:border-[#FFDB00] flex items-center justify-center">
       <span class="text-xl">&times;</span>
     </button>
 
-    <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10">
+    <div class="w-full max-w-6xl px-4 sm:px-6 lg:px-8 sm:pt-10">
       <!-- Título y logo se mantienen igual -->
       <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 mb-6 sm:mb-8 text-center sm:text-left">
         <el-image :src="logoCSJ" alt="logo csj" class="w-[80px] sm:w-[100px] transition-transform hover:scale-105" />
@@ -186,15 +187,14 @@ const goToPreviousStep = () => {
 
       <el-form ref="formRef" :model="formData" :rules="registerRules"
         class="bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto">
-        
+
         <!-- Indicador de pasos -->
         <div class="flex justify-between mb-6 px-2">
-          <div v-for="step in totalSteps" :key="step"
-            class="flex items-center">
+          <div v-for="step in totalSteps" :key="step" class="flex items-center">
             <div :class="['w-8 h-8 rounded-full flex items-center justify-center',
               currentStep >= step ? 'bg-[#FFDB00] text-black' : 'bg-gray-300 text-gray-600']">{{ step }}</div>
-            <div v-if="step < totalSteps" class="h-1 w-12"
-              :class="currentStep > step ? 'bg-[#FFDB00]' : 'bg-gray-300'"></div>
+            <div v-if="step < totalSteps" class="h-1 w-12" :class="currentStep > step ? 'bg-[#FFDB00]' : 'bg-gray-300'">
+            </div>
           </div>
         </div>
 
@@ -213,8 +213,8 @@ const goToPreviousStep = () => {
             <el-input class="el_input-design" clearable v-model="formData.Nombre" type="text" placeholder="Nombre" />
           </el-form-item>
           <el-form-item prop="Apellido">
-            <el-input :disabled="formData.DocIdentidad.length > 8" class="el_input-design" clearable v-model="formData.Apellido" 
-              type="text" placeholder="Apellido" />
+            <el-input :disabled="formData.DocIdentidad.length > 8" class="el_input-design" clearable
+              v-model="formData.Apellido" type="text" placeholder="Apellido" />
           </el-form-item>
         </div>
 
@@ -222,8 +222,8 @@ const goToPreviousStep = () => {
         <div v-show="currentStep === 2" class="space-y-4">
           <h3 class="text-white text-lg font-semibold mb-4">Información de Contacto</h3>
           <el-form-item prop="TelefonoGeneral">
-            <el-input class="el_input-design" maxlength="9" clearable v-model="formData.TelefonoGeneral" 
-              type="text" placeholder="Celular">
+            <el-input class="el_input-design" maxlength="9" clearable v-model="formData.TelefonoGeneral" type="text"
+              placeholder="Celular">
               <template #prefix>
                 <i class="fas fa-phone text-gray-400"></i>
               </template>
@@ -235,7 +235,8 @@ const goToPreviousStep = () => {
             </el-select>
           </el-form-item>
           <el-form-item prop="FechaCumpleanio">
-            <el-date-picker class="el_input-design w-full" v-model="formData.FechaCumpleanio" type="date" placeholder="Fecha de nacimiento" />
+            <el-date-picker class="el_input-design w-full" v-model="formData.FechaCumpleanio" type="date"
+              placeholder="Fecha de nacimiento" />
           </el-form-item>
         </div>
 
@@ -243,7 +244,8 @@ const goToPreviousStep = () => {
         <div v-show="currentStep === 3" class="space-y-4">
           <h3 class="text-white text-lg font-semibold mb-4">Dirección y Seguridad</h3>
           <el-form-item prop="Direccion1">
-            <el-input class="el_input-design" clearable v-model="formData.Direccion1" type="text" placeholder="Dirección">
+            <el-input class="el_input-design" clearable v-model="formData.Direccion1" type="text"
+              placeholder="Dirección">
               <template #prefix>
                 <i class="fas fa-map-marker-alt text-gray-400"></i>
               </template>
@@ -257,24 +259,36 @@ const goToPreviousStep = () => {
           </el-form-item>
           <!-- Campos de contraseña y términos aquí -->
         </div>
-        
+
         <div v-show="currentStep === 4" class="space-y-4">
           <h3 class="text-white text-lg font-semibold mb-4">Datos de inicio de sesion</h3>
           <el-form-item prop="email">
-            <el-input class="el_input-design" clearable v-model="formData.email" type="email" placeholder="Correo electrónico">
+            <el-input class="el_input-design" clearable v-model="formData.email" type="email"
+              placeholder="Correo electrónico">
               <template #prefix>
                 <i class="fas fa-envelope text-gray-400"></i>
               </template>
             </el-input>
           </el-form-item>
           <el-form-item prop="password">
-            <el-input class="el_input-design" v-model="formData.password" show-password type="password" placeholder="Contraseña"
-              @input="validatePassword" />
+            <el-input class="el_input-design" v-model="formData.password" show-password type="password"
+              placeholder="Contraseña" @input="validatePassword" />
           </el-form-item>
           <el-form-item prop="confirm_password">
             <el-input class="el_input-design" v-model="confirmPassword" show-password type="password"
               placeholder="Confirmar contraseña" />
           </el-form-item>
+          <div class="flex items-center justify-center gap-3 bg-white/5 rounded-lg p-4">
+            <button @click.prevent="isCheck" class="w-6 h-6 rounded-md border-2 transition-colors duration-300"
+              :class="isAcceptTerm ? 'border-[#FFDB00] bg-[#FFDB00]' : 'border-white'">
+              <font-awesome-icon v-if="isAcceptTerm" :icon="faCheck" class="text-white text-sm" />
+            </button>
+            <a href="https://www.comsanjuan.com/Privacidad/PoliticaPrivacidad.html" target="_blank"
+              class="text-base hover:underline transition-colors duration-300"
+              :class="isAcceptTerm ? 'text-[#FFDB00]' : 'text-white'">
+              Acepto los Términos y Condiciones
+            </a>
+          </div>
         </div>
 
         <!-- Botones de navegación -->
@@ -283,17 +297,22 @@ const goToPreviousStep = () => {
             Anterior
           </el-button>
           <div v-else class="w-[100px]"></div>
-          
-          <el-button v-if="currentStep < totalSteps" @click="goToNextStep" 
-            type="primary" class="w-[100px]">
+
+          <el-button v-if="currentStep < totalSteps" @click="goToNextStep" type="primary" class="w-[100px]">
             Siguiente
           </el-button>
-          <el-button v-else :loading="isLoading" type="primary" class="w-[100px]" 
-            @click="handleSubmit">
+          <el-button v-else :loading="isLoading" type="primary" class="w-[100px]" @click="handleSubmit">
             Registrar
           </el-button>
         </div>
       </el-form>
+
+      <div class="text-center space-y-2 pt-5">
+        <p class="text-gray-300">¿Ya eres miembro?</p>
+        <a @click="goToLogin" class="text-white hover:text-[#FFDB00] transition-colors duration-300 cursor-pointer">
+          Inicia sesión
+        </a>
+      </div>
     </div>
   </article>
 </template>
@@ -302,7 +321,7 @@ const goToPreviousStep = () => {
 .register {
   @apply bg-cover bg-center bg-no-repeat;
   background-image: linear-gradient(135deg, rgba(36, 88, 184, 0.6) 10%, rgba(21, 26, 123, 0.3) 90%),
-                   url('/static/images/JPG/img-login.jpg');
+    url('/static/images/JPG/img-login.jpg');
 }
 
 .register-input :deep(.el-input__wrapper) {

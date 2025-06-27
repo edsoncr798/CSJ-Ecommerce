@@ -34,9 +34,9 @@ const fetchData = async () => {
 
 const similarProducts = computed(() => {
   if (!product.value) return [];
-//aqui se debe hacer una peticion a la api para obtener los productos similares al que se esta viendo en el detalle del producto
-//por que en la store  getProducts() no se esta cargando todas los productos de la db
-//pending...
+  //aqui se debe hacer una peticion a la api para obtener los productos similares al que se esta viendo en el detalle del producto
+  //por que en la store  getProducts() no se esta cargando todas los productos de la db
+  //pending...
   const flatProducts = Array.isArray(allProducts.value[0]) ? allProducts.value[0] : allProducts.value;
   return flatProducts.filter(p =>
     p.Id !== product.value?.Id && p.IDMarca === product.value?.IDMarca
@@ -88,7 +88,7 @@ const addProductToCart = async () => {
     showAddedAnimation.value = true;
 
     await addToCart(userId.value, cartProducts, amount.value);
-    
+
     // Ocultar la animación después de la duración total
     setTimeout(() => {
       showAddedAnimation.value = false;
@@ -114,29 +114,26 @@ onMounted(async () => {
 
 <template>
   <div class="w-full bg-[#f0f4f8] grid place-items-center relative">
-
-    <el-button 
-      @click="goBack" 
-      class="fixed left-0 top-28 mt-[8px] md:mt-[45px] z-50 md:left-6 px-4 py-2 bg-white rounded-full shadow-lg hover:bg-gray-100 transition-colors flex items-center gap-2 border border-gray-200"
-    >
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-      </svg>
-      <span class="hidden sm:inline">Volver</span>
-    </el-button>
+    <div class="hidden md:block">
+      <el-button @click="goBack"
+        class="fixed left-0 top-28 mt-[8px] md:mt-[45px] z-50 md:left-6 px-4 py-2 bg-white rounded-full shadow-lg hover:bg-gray-100 transition-colors flex  items-center gap-2 border border-gray-200">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-700" fill="none" viewBox="0 0 24 24"
+          stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span class="hidden sm:inline">Volver</span>
+      </el-button>
+    </div>
     <!-- Agregar el componente de animación -->
-    <AddedToCartAnimation 
-      :show-modal="showAddedAnimation"
-      :product="addedProduct"
-    />
+    <AddedToCartAnimation :show-modal="showAddedAnimation" :product="addedProduct" />
     <product-details-skeleton v-if="isLoading" class="animate-fade-in-card opacity-0 translate-y-4" />
 
     <article v-else class="transition-all duration-700 ease-out opacity-0 translate-y-5 animate-fade-in
         flex flex-col md:flex-row items-center justify-center gap-10 shadow bg-white mt-8 p-4 md:p-6 rounded-lg">
       <!-- Imagen del producto -->
       <div
-        class="w-full md:w-[400px] h-[300px] md:h-[400px] grid rounded-md border border-gray-200 overflow-hidden shadow-sm">
-        <el-image class="w-[200px] h-[250px] object-cover m-auto bg-[#f5f5f5]" :src="product?.ImagenProducto" fit="cover"
+        class="img-color w-full md:w-[500px] p-2 h-[300px] md:h-[400px] grid place-content-center rounded-md border border-gray-200 overflow-hidden shadow-sm">
+        <el-image class="max-w-full h-auto object-cover" :src="product?.ImagenProducto" fit="cover"
           :style="{ objectFit: 'cover' }"> <!-- Aquí aseguramos que cubra el área sin deformarse -->
           <template #error>
             <div class="w-full h-full flex flex-col items-center justify-center bg-gray-100 text-gray-500">
@@ -148,7 +145,7 @@ onMounted(async () => {
       </div>
 
       <!-- Detalle del producto -->
-      <div class="w-full max-w-[500px] flex flex-col gap-5 text-black">
+      <div class="w-full max-w-[400px] flex flex-col gap-5 text-black">
         <ul class="text-[#FFDB00] text-2xl font-extrabold">
           <li class="w-full break-words">{{ product?.Nombre }}</li>
           <li class="text-base font-thin text-slate-500 mt-1">SKU: {{ product?.Codigo }}</li>
@@ -187,7 +184,11 @@ onMounted(async () => {
   </div>
 </template>
 
-<style scoped>
+<style>
+.img-color .el-image{
+  mix-blend-mode: multiply;
+}
+
 input {
   border: black solid 1px;
 }
