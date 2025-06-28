@@ -3,10 +3,24 @@ import { apiFetch } from "@/services/apiService";
 
 const ProductCart = defineAsyncComponent(() => import('@/components/products/components/productCart.vue'));
 const ProductCartSkeleton = defineAsyncComponent(() => import('@/components/skeleton/productCart-skeleton.vue'));
+const ProductCartSkeletonMobile = defineAsyncComponent(() => import('@/components/skeleton/productCart-skeleton-mobile.vue'));
 
 const isLoading = ref(true);
 const productsData = ref([]);
 const route = useRoute();
+
+// Detectar si es móvil
+const isMobile = ref(false);
+const checkIsMobile = () => {
+  isMobile.value = window.innerWidth <= 640;
+};
+onMounted(() => {
+  checkIsMobile();
+  window.addEventListener('resize', checkIsMobile);
+});
+onUnmounted(() => {
+  window.removeEventListener('resize', checkIsMobile);
+});
 
 const fetchProducts = async (filter: string) => {
   isLoading.value = true; // Activamos el loading al inicio de la carga
@@ -65,7 +79,8 @@ watch(() => route.query.filter, async (newFilter) => {
 <template>
   <article class=" p-4 pt-10 md:p-10 w-full flex flex-wrap gap-4 md:gap-10 justify-center bg-[#f9fafb]">
     <!-- Loading Skeleton -->
-    <product-cart-skeleton v-if="isLoading"/>
+    <ProductCartSkeletonMobile v-if="isLoading && isMobile" />
+    <ProductCartSkeleton v-else-if="isLoading"/>
 
     <!-- Products Grid -->
     <div v-show="!isLoading" class="products-list-responsive w-full flex flex-wrap gap-10 justify-center">
