@@ -46,6 +46,7 @@ body::-webkit-scrollbar-thumb {
     background-image: linear-gradient(135deg, #2458b898 10%, #151a7b4b 90%),
         url("../../static/images/JPG/img-login.jpg");
     width: 100%;
+    height: 100vh;
     background-repeat: no-repeat;
     background-position: center;
     background-size: cover;
@@ -216,4 +217,8 @@ body::-webkit-scrollbar-thumb {
 .page-leave-to {
     opacity: 0;
     transform: translateY(10px);
+}
+
+.img-color .el-image {
+    mix-blend-mode: multiply;
 }

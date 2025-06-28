@@ -63,12 +63,12 @@ watch(() => route.query.filter, async (newFilter) => {
 </script>
 
 <template>
-  <article class="p-10 w-full flex flex-wrap gap-10 justify-center bg-[#f9fafb]">
+  <article class=" p-4 pt-10 md:p-10 w-full flex flex-wrap gap-4 md:gap-10 justify-center bg-[#f9fafb]">
     <!-- Loading Skeleton -->
     <product-cart-skeleton v-if="isLoading"/>
 
     <!-- Products Grid -->
-    <div v-show="!isLoading" class="w-full flex flex-wrap gap-10 justify-center">
+    <div v-show="!isLoading" class="products-list-responsive w-full flex flex-wrap gap-10 justify-center">
       <ProductCart
         v-for="(product, i) in productsData"
         :key="i"
@@ -78,7 +78,18 @@ watch(() => route.query.filter, async (newFilter) => {
   </article>
 </template>
 
-<style>
-
-
+<style scoped>
+.products-list-responsive {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.5rem;
+  justify-content: center;
+}
+@media (max-width: 640px) {
+  .products-list-responsive {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+}
 </style>

@@ -2,7 +2,6 @@
 import loginRules from "@/components/auth/rules/loginRules";
 import logoGoogle from '@/static/images/PNG/googleLogo.png';
 import logoCSJ from '@/static/images/PNG/logoCSJ.png';
-import bg_login from '@/static/images/JPG/img-login.jpg'
 import { ElMessage, ElMessageBox } from "element-plus";
 import { auth } from "@/components/auth/firebase";
 import {
