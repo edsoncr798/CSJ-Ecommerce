@@ -319,6 +319,13 @@ const goToPreviousStep = () => {
 
 <style scoped>
 .register {
+    width: 100%;
+    min-width: unset;
+    max-width: 100vw;
+    padding: 16px 10px !important;
+    box-sizing: border-box;
+  }
+.register {
   @apply bg-cover bg-center bg-no-repeat;
   background-image: linear-gradient(135deg, rgba(36, 88, 184, 0.6) 10%, rgba(21, 26, 123, 0.3) 90%),
     url('/static/images/JPG/img-login.jpg');

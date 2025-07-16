@@ -58,6 +58,7 @@ const goToProduct = (id: number) => {
 </script>
 
 <template>
+  
   <AddedToCartAnimation :show-modal="showAddedModal" :product="animatingProduct" />
 
   <el-card style="border-radius: 15px;" class="card_product transition-all duration-700 

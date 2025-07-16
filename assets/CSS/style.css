@@ -222,3 +222,13 @@ body::-webkit-scrollbar-thumb {
 .img-color .el-image {
     mix-blend-mode: multiply;
 }
+
+@media (max-width: 639px) {
+  .section-content_login {
+    width: 100%;
+    min-width: unset;
+    max-width: 100vw;
+    padding: 16px 10px !important;
+    box-sizing: border-box;
+  }
+}

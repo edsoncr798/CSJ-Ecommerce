@@ -68,7 +68,7 @@ const goToLogin = () => {
   isModalVisible.value = false
 }
 
-const whatsappNumber = 993650039;
+const whatsappNumber = 965877767;
 const whatsappMessage = 'Hola, necesito ayuda con mi compra en CSJ E-commerce';
 
 
