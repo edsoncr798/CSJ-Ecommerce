@@ -89,7 +89,7 @@ export const signInWithGoogle = async () => {
 
             return userData; // Devuelve los datos del usuario
         } else {
-            throw new Error('Usuario no encontrado, por favor complete el registro');
+            throw new Error(response.message || 'Usuario no encontrado, por favor complete el registro.');
         }
     } catch (error: any) {
         if (error.code === 'auth/popup-closed-by-user') {

@@ -1,30 +1,68 @@
 <script setup lang="ts">
-// import productStore from '../products/product.store';
 import { Search } from '@element-plus/icons-vue'
 import productStore from '../products/product.store';
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
+import type { Ref } from 'vue';
+import { searchProducts } from '../products/actions/product_actions';
 
 const textQuery = ref('');
 const router = useRouter();
 const products = computed(() => productStore.getProducts());
 const searchContainer = ref<HTMLElement | null>(null);
-//aqui debe hacer peticion a la api para obtener los productos
-//por que en la store  getProducts() no se esta cargando todas los productos de la db
-//pending...
-const filteredProducts = computed(() => {
-  const productList = Array.isArray(products.value[0]) ? products.value[0] : [];
+const apiProducts = ref<any[]>([]);
+const loading = ref(false);
 
-  if (!textQuery.value) return [];
+let debounceTimeout: ReturnType<typeof setTimeout> | null = null;
 
-  return productList.filter((product) => {
-    const nombre = product?.Nombre || '';
-    return nombre.toLowerCase().includes(textQuery.value.toLowerCase());
-  });
+watch(textQuery, (newQuery) => {
+  if (debounceTimeout) clearTimeout(debounceTimeout);
+  if (!newQuery.trim()) {
+    apiProducts.value = [];
+    loading.value = false;
+    return;
+  }
+  loading.value = true;
+  debounceTimeout = setTimeout(async () => {
+    const result = await searchProducts(newQuery);
+    // Si la API retorna un array anidado, aplanar el resultado
+    if (Array.isArray(result.value) && Array.isArray(result.value[0])) {
+      apiProducts.value = result.value[0];
+    } else {
+      apiProducts.value = result.value || [];
+    }
+    loading.value = false;
+  }, 400);
+});
+
+const selectedIndex = ref(-1);
+const productRefs: Ref<Array<HTMLElement | null>> = ref([]);
+
+const handleKeyDown = (event: KeyboardEvent) => {
+  if (!apiProducts.value.length) return;
+
+  if (event.key === 'ArrowDown') {
+    event.preventDefault();
+    selectedIndex.value = (selectedIndex.value + 1) % apiProducts.value.length;
+  } else if (event.key === 'ArrowUp') {
+    event.preventDefault();
+    selectedIndex.value = (selectedIndex.value - 1 + apiProducts.value.length) % apiProducts.value.length;
+  } else if (event.key === 'Enter' && selectedIndex.value >= 0) {
+    handleSelect(apiProducts.value[selectedIndex.value]);
+  }
+};
+
+watch(selectedIndex, (newIdx) => {
+  const el = productRefs.value[newIdx];
+  if (newIdx >= 0 && el) {
+    el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
 });
 
 const handleSelect = async (product: any) => {
   productStore.setSearchQuery(product.Nombre);
   await router.push(`/products/${product.Id}`);
   textQuery.value = '';
+  apiProducts.value = [];
 };
 
 
@@ -42,6 +80,11 @@ const handleClickOutside = (event: MouseEvent) => {
   }
 };
 
+// Utilidad para filtrar sólo elementos HTML
+function handleProductRef(el: Element | ComponentPublicInstance | null, idx: number) {
+  productRefs.value[idx] = (el instanceof HTMLElement) ? el : null;
+}
+
 </script>
 
 
@@ -54,6 +97,7 @@ const handleClickOutside = (event: MouseEvent) => {
       
       placeholder="Buscar producto..."
       class="search-input"
+      @keydown="handleKeyDown"
     >
       <template #suffix>
         <el-icon class="search-icon">
@@ -65,12 +109,14 @@ const handleClickOutside = (event: MouseEvent) => {
     <!-- Resultados con mejor diseño -->
     <transition name="fade">
       <div v-if="textQuery" class="results-wrapper">
-        <div v-if="filteredProducts.length" class="results-container">
+        <div v-if="apiProducts.length" class="results-container">
           <div 
-            v-for="product in filteredProducts" 
+            v-for="(product, idx) in apiProducts" 
             :key="product.Id" 
             class="product-card"
+            :class="{ 'selected': idx === selectedIndex }"
             @click="handleSelect(product)"
+            :ref="el => handleProductRef(el, idx)"
           >
             <img 
               :src="product.ImagenProducto || '/placeholder-product.png'" 
@@ -85,9 +131,12 @@ const handleClickOutside = (event: MouseEvent) => {
             </div>
           </div>
         </div>
-        <div v-else-if="textQuery && !filteredProducts.length" class="no-results">
+        <div v-else-if="textQuery && !apiProducts.length && !loading" class="no-results">
           <el-icon><Search /></el-icon>
           <p>No se encontraron productos</p>
+        </div>
+        <div v-if="loading" class="no-results">
+          <p>Buscando productos...</p>
         </div>
       </div>
     </transition>
@@ -210,5 +259,10 @@ const handleClickOutside = (event: MouseEvent) => {
     height: 40px;
     margin-right: 12px;
   }
+}
+
+.product-card.selected {
+  background: #e0e7ff;
+  transform: translateX(8px);
 }
 </style>
