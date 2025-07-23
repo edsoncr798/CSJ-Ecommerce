@@ -100,6 +100,8 @@ export interface ICartProduct{
     idUnidad: number;
     weight: number;
     quantity: number;
+    status?: 'active' | 'processing' | 'completed' | 'failed';
+    processingOrderId?: string | null;
 }
 
 export interface ICart {

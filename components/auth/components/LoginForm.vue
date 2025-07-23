@@ -3,16 +3,16 @@ import loginRules from "@/components/auth/rules/loginRules";
 import logoGoogle from '@/static/images/PNG/googleLogo.png';
 import logoCSJ from '@/static/images/PNG/logoCSJ.png';
 import { ElMessage, ElMessageBox } from "element-plus";
-import { auth } from "@/components/auth/firebase";
-import {
-  FacebookAuthProvider,
-  fetchSignInMethodsForEmail,
-  GoogleAuthProvider,
-  linkWithCredential,
-  signInWithPopup
-} from "@firebase/auth";
+// import { auth } from "@/components/auth/firebase";
+// import {
+//   FacebookAuthProvider,
+//   fetchSignInMethodsForEmail,
+//   GoogleAuthProvider,
+//   linkWithCredential,
+//   signInWithPopup
+// } from "@firebase/auth";
 import profileStorage from "@/components/auth/profile.storage";
-import type { ILoginCredentials } from "@/module/intarfaces";
+import type { ILoginCredentials, IUserGoogle } from "@/module/intarfaces";
 import signInWithEmailAndPass from "@/components/auth/actions/auth_login";
 import { signInWithGoogle } from "@/components/auth/actions/auth_google_login";
 
@@ -66,84 +66,49 @@ const startEmailAndPass = async () => {
 const signInWithGoogleHandler = async () => {
   try {
     isLoadingBtnGoogle.value = true;
-    const status = await signInWithGoogle();
-    if (!status) return;
-    await router.push('/');
-    ElMessage.success('Bienvenido ' + userName.value);
+    const result = await signInWithGoogle();
+    isLoadingBtnGoogle.value = false;
+    console.log('resultado de google: ', result);
+    
+    if (result && 'needsRegistration' in result && result.needsRegistration) {
+      // Guardar los datos de Google en el storage para usarlos en el registro
+      profileStorage.setUserGoogle(result.userGoogle);
+      
+      // Mostrar modal de registro federado
+      isModalVisible.value = true;
+      
+      ElMessage.info('Por favor complete su registro para continuar');
+      return;
+    }
+    
+    // Si llegamos aquí, el login fue exitoso
+    if (result) {
+      await router.push('/');
+      ElMessage.success('Bienvenido ' + userName.value);
+    }
   } catch (error: any) {
     isLoadingBtnGoogle.value = false;
+    
+    // Manejo de errores específicos
     if (error.code === 'auth/popup-closed-by-user') {
       ElMessage.info('Inicio de sesión cancelado');
       return;
     }
-    if (error.message === 'Usuario no encontrado, por favor complete el registro') {
-      profileStorage.setIsModalVisible(true);
-      ElMessage.warning('¡Aun no tienes una cuenta Comsanjuan.com, Registrate!');
+    
+    // Errores de red
+    if (error.message && (error.message.includes('conexión') || error.message.includes('network'))) {
+      ElMessage.error('Error de conexión. Verifique su conexión a internet e intente nuevamente.');
       return;
     }
+    
+    // Error de token expirado
+    if (error.message && error.message.includes('Token expirado')) {
+      ElMessage.error('Su sesión ha expirado. Por favor, inicie sesión nuevamente.');
+      return;
+    }
+    
     // Otros errores
     ElMessage.error(error.message || 'Error desconocido');
-  }
-};
-
-const signInWithFacebook = async () => {
-  if (!auth) return;
-  const provider = new FacebookAuthProvider();
-  try {
-    const result = await signInWithPopup(auth, provider);
-    // El usuario ha iniciado sesión con Facebook exitosamente
-    ElMessage.success('Inicio de sesión con Facebook exitoso.');
-  } catch (error: any) {
-    switch (error.code) {
-
-      case 'auth/account-exists-with-different-credential':
-        const email = error.customData.email;
-        const pendingCredential = FacebookAuthProvider.credentialFromError(error);
-
-        // Obtener los métodos de inicio de sesión asociados al correo electrónico
-        const signInMethods = await fetchSignInMethodsForEmail(auth, email);
-
-        if (signInMethods.includes(GoogleAuthProvider.PROVIDER_ID)) {
-          // Preguntar al usuario si desea vincular las cuentas
-          try {
-            await ElMessageBox.confirm(
-              'Ya existe una cuenta con este correo electrónico asociada a Google. ¿Deseas vincular tu cuenta de Facebook con la de Google?',
-              'Vincular cuentas',
-              {
-                confirmButtonText: 'Sí',
-                cancelButtonText: 'No',
-                type: 'warning',
-              }
-            );
-            if (!pendingCredential) return;
-            // El usuario confirmó que desea vincular las cuentas
-            const googleProvider = new GoogleAuthProvider();
-            googleProvider.setCustomParameters({ login_hint: email });
-            const googleResult = await signInWithPopup(auth, googleProvider);
-
-            // Vincular las credenciales pendientes (Facebook) a la cuenta actual
-            await linkWithCredential(googleResult.user, pendingCredential);
-
-            ElMessage.success('Las cuentas de Google y Facebook se han vinculado correctamente.');
-          } catch (confirmationError: any) {
-            if (confirmationError !== 'cancel') {
-              // Error durante el proceso de vinculación
-              ElMessage.error('Error al vincular las cuentas: ' + confirmationError.message);
-            } else {
-              // El usuario canceló la vinculación
-              ElMessage.info('Vinculación de cuentas cancelada.');
-            }
-          }
-        } else {
-          // Manejar otros casos según sea necesario
-          ElMessage.error('Ya existe una cuenta con este correo electrónico asociada a otro proveedor.');
-        }
-
-        break;
-      default:
-        ElMessage.error('Error al iniciar sesión: ' + error.message);
-        break;
-    }
   }
 };
 

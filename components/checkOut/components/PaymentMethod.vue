@@ -4,7 +4,7 @@ import imgCash from '@/static/images/PNG/cash.png';
 import checkStore from '../check.store';
 import { EPaymentMethod } from '@/module/intarfaces';
 import yape from '@/static/images/PNG/yape.png';
-import openPay from '@/static/images/PNG/openPay-color.png';
+import openPay from '@/static/images/PNG/openpay-color.png';
 import bcp from '@/static/images/SVG/bcp.svg';
 import interb from '@/static/images/SVG/interbank.svg';
 import bbva from '@/static/images/SVG/bbva.svg';

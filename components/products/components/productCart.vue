@@ -31,7 +31,9 @@ const addProductToCart = async (product: IProduct) => {
       stock: product.StockFisico,
       idUnidad: product.IDUnidadBase,
       weight: product.Peso,
-      quantity: 1
+      quantity: 1,
+      status: 'active' as const, 
+      processingOrderId: null
     };
 
     // Mostrar el modal con animación
