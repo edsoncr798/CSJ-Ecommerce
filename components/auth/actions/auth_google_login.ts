@@ -16,7 +16,6 @@ export const signInWithGoogle = async () => {
         const provider = new GoogleAuthProvider();
         const result = await signInWithPopup(auth, provider);
         const user = result.user;
-        console.log('resul firebase: ', result.user)
         const token = await user.getIdToken(); // Obtén el token de ID
 
         const userGoogle: IUserGoogle = {
@@ -28,17 +27,16 @@ export const signInWithGoogle = async () => {
             emailVerified: result.user.emailVerified
         }
 
-        profileStorage.setUserGoogle(userGoogle);
-
         // Envía el token al backend para verificar
         const response = await apiFetch(API_URL, {
             method: 'POST',
             body: JSON.stringify({ token }),
         });
 
-        console.log('user data: ', response.data.user);
+        console.log('responseApi: ', response);
 
-        if (response.success) {
+        if (response.success === true) {
+            // Usuario existe - Login exitoso
             const userData: IUserDB = {
                 uid: user.uid,
                 IdUsuario: response.data.user.IdUsuario,
@@ -62,6 +60,7 @@ export const signInWithGoogle = async () => {
                 Telefono: response.data.user.Telefono,
             };
 
+            // Manejo del carrito
             const cartRef = doc(db, 'carts', user.uid);
             const cartSnap = await getDoc(cartRef);
 
@@ -85,18 +84,32 @@ export const signInWithGoogle = async () => {
 
             setLocalstorageAuth(userData)
             localStorage.setItem('token', response.data.token);
-            profileStorage.setIsLoggedIn(true); // Cambia a true si el usuario está autenticado
+            profileStorage.setIsLoggedIn(true); 
 
-            return userData; // Devuelve los datos del usuario
+            return userData; 
+        } else if (response.success === false && response.needsRegistration === true) {
+            // Usuario no existe - Necesita completar registro
+            profileStorage.setIsLoggedIn(false);
+            return {
+                needsRegistration: response.needsRegistration,
+                userGoogle: response.userGoogle
+            };
         } else {
-            throw new Error(response.message || 'Usuario no encontrado, por favor complete el registro.');
+            // Otros errores del backend
+            throw new Error(response.message || 'Error desconocido del servidor');
         }
     } catch (error: any) {
+        // Manejo de errores específicos
         if (error.code === 'auth/popup-closed-by-user') {
-            throw error; // Propaga el error con el código original
+            throw error;
         }
-        // Para otros errores, verifica si tienen una propiedad message
+        
+        if (error.message && (error.message.includes('network') || error.message.includes('conexión'))) {
+            throw new Error('Error de conexión. Verifique su conexión a internet e intente nuevamente.');
+        }
+        
         const errorMessage = error.message || 'Error desconocido';
+        console.log('errorMessage: ', errorMessage);
         throw new Error(errorMessage);
     }
 };

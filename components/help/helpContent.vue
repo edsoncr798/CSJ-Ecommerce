@@ -127,10 +127,10 @@ const openPolicyModal = (type: 'terms' | 'returns') => {
             </el-collapse-item>
 
             <el-collapse-item title="¿Cuál es el tiempo de entrega?" name="3">
-              <p class="text-sm sm:text-base">El tiempo de entrega varía según tu ubicación:</p>
+              <p class="text-sm sm:text-base">El tiempo de entrega varía según el horario que compro:</p>
               <ul class="list-disc ml-4 mt-2 space-y-2 text-sm sm:text-base">
-                <li>Lima Metropolitana: 1-2 días hábiles</li>
-                <li>Provincias: 3-5 días hábiles</li>
+                <li>Entrega durante el dia, si compro hasta antes de las 5:00pm</li>
+                <li>Entrega al siguiente dia, si compro después de las 5:00pm</li>
               </ul>
             </el-collapse-item>
           </el-collapse>

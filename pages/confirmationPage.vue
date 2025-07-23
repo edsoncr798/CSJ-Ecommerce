@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import profileStorage from '@/components/auth/profile.storage';
 import { removeAllFromCart } from '@/components/cart/actions/cart_actions';
+import cartStore from '@/components/cart/cart.store';
 import { type IUserDB } from '@/module/intarfaces';
 import { apiFetch } from '@/services/apiService'
 
@@ -23,9 +24,13 @@ const confirmPayment = async () => {
         if (response.success) {
             isSuccess.value = true
         } else {
+            cartStore.setProductsActive();
+            cartStore.setProcessingPayment(false);
             errorMessage.value = response.message || 'No se pudo confirmar el pago.'
         }
     } catch (error) {
+        cartStore.setProductsActive();
+        cartStore.setProcessingPayment(false);
         errorMessage.value = 'Error al verificar el estado del pago.'
     } finally {
         isLoading.value = false
@@ -36,7 +41,8 @@ const handleClick = async () => {
     profileStorage.setRucData({} as IUserDB);
     localStorage.removeItem('order_id');
     localStorage.removeItem('transaction_id');
-    await removeAllFromCart(userId.value)
+    await removeAllFromCart(userId.value);
+    cartStore.setProcessingPayment(false);
     navigateTo('/purchaseHistoryPage')
 }
 

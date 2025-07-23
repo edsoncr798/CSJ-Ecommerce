@@ -18,6 +18,7 @@ const userUid = computed(() => profileStorage.getUsers().uid);
 const cartProducts = computed(() => cartStore.getCartProducts());
 const totalPrice = computed(() => cartStore.getTotalPrice());
 const minAmount = computed(() => cartStore.getMinAmount());
+const isProcessingPayment = computed(() => cartStore.isProcessingPayment());
 const direction = ref<DrawerProps['direction']>('rtl')
 
 
@@ -28,7 +29,7 @@ console.log('datos del carrito: ', cartProducts.value);
 
 const setData = async () => {
   isLoading.value = true;
-  if(!userUid.value) return;
+  if (!userUid.value) return;
 
   await getCart(userUid.value);
   isLoading.value = false;
@@ -42,6 +43,11 @@ const isOpen = computed({
 })
 
 const goToPayment = async () => {
+  // Marcar productos como "procesando" antes de ir al pago
+  const orderId = `temp_${Date.now()}`;
+  cartStore.setProductsProcessing(orderId);
+  cartStore.setProcessingPayment(true);
+  
   isOpen.value = false;
   await router.push('/checkoutPage');
 }
@@ -85,11 +91,33 @@ onUnmounted(() => {
     style="background: #f5f5f5;"
   >
     <template #header>
-      <h2 class="font-bold text-black text-base md:text-lg">Carrito de productos</h2>
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold text-black text-base md:text-lg">
+          Carrito de productos
+        </h2>
+        <div v-if="isProcessingPayment" class="flex items-center gap-2">
+          <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
+          <span class="text-sm text-blue-600 font-medium">Procesando...</span>
+        </div>
+      </div>
     </template>
 
     <template #default>
       <div class="w-full border-t-2 pt-1 border-slate-300"></div>
+      
+      <!-- Mensaje de procesamiento más elegante -->
+      <div v-if="isProcessingPayment" class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-4 mb-4">
+        <div class="flex items-start gap-3">
+          <div class="flex-shrink-0">
+            <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
+          </div>
+          <div>
+            <h3 class="text-sm font-semibold text-blue-900 mb-1">Procesando tu pedido</h3>
+            <p class="text-xs text-blue-700">Los productos están siendo procesados. No puedes modificar el carrito en este momento.</p>
+          </div>
+        </div>
+      </div>
+
       <div class="cart-content border-b-[1px] border-slate-300 overflow-auto" :class="isMobile ? 'h-[calc(100vh-330px)]' : 'h-[calc(100vh-265px)]'">
         <div v-if="cartProducts.length === 0" class="h-full grid place-items-center">
           <div class="text-center">
@@ -97,13 +125,17 @@ onUnmounted(() => {
             <p class="text-[10px] md:text-[11px]">No tienes productos agregados en tu carrito.</p>
           </div>
         </div>
-        <product-cart-info v-for="(product, i) in cartProducts" :key="i" :productItem="product" />
+        <product-cart-info 
+          v-for="(product, i) in cartProducts" 
+          :key="i" 
+          :productItem="product"
+        />
       </div>
     </template>
 
     <template #footer>
       <div class="flex flex-col gap-2 relative mt-5">
-        <p v-if="totalPrice < minAmount" class="text-start text-yellow-500 text-sm absolute left-0 -top-10 md:mt-4">
+        <p v-if="totalPrice < minAmount && !isProcessingPayment" class="text-start text-yellow-500 text-sm absolute left-0 -top-10 md:mt-4">
           Estimado cliente el monto minimo de venta es S/. 50
         </p>
 
@@ -112,18 +144,19 @@ onUnmounted(() => {
           <p class="text-base md:text-lg font-bold">{{ formatCurrency(totalPrice) }}</p>
         </div>
 
-        <div :class="totalPrice <= minAmount ? '' : 'btn_pay1'" class="flex flex-col gap-1">
+        <div :class="totalPrice <= minAmount || isProcessingPayment ? '' : 'btn_pay1'" class="flex flex-col gap-1">
           <el-button 
-            :disabled="totalPrice <= minAmount" 
+            :disabled="totalPrice <= minAmount || isProcessingPayment" 
+            :loading="isProcessingPayment"
             @click="goToPayment" 
             size="large" 
             type="primary"
             class="!text-sm md:!text-base"
           >
-            Página de pago
+            {{ isProcessingPayment ? 'Procesando pago...' : 'Página de pago' }}
           </el-button>
           <el-button 
-            :disabled="!userUid" 
+            :disabled="!userUid || isProcessingPayment" 
             @click="goToCartDetails" 
             class="btn_pay2 !text-sm md:!text-base" 
             size="large" 

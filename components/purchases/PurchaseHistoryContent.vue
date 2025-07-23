@@ -100,8 +100,8 @@ onMounted(() => {
               <span class="font-bold">Numero Compra #{{ order.NumCp }}</span>
               <span class="ml-4 text-sm text-gray-500">{{ formatFechaHora(order.Hora) }}</span>
             </div>
-            <el-tag :type="order.Estado === 'COMPLETADO' ? 'success' : 'danger'">
-              {{ order.Estado }}
+            <el-tag :type="order.Estado === 'TOTAL' ? 'success' : 'danger'">
+              {{ order.Estado === 'TOTAL' ? 'COMPLETADO' : 'CANCELADO' }}
             </el-tag>
           </div>
         </template>
@@ -109,7 +109,7 @@ onMounted(() => {
         <div class="space-y-4">
           <div v-for="item in parseOrderItems(order.items)" :key="item.IdProducto" class="flex items-center gap-4">
             <el-image 
-              :src="item.ImagenProducto" 
+              :src="item.ImagenProducto"
               class="w-20 h-20 object-contain"
             />
             <div class="flex-1">

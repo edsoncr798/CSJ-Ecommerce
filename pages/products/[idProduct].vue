@@ -77,7 +77,9 @@ const addProductToCart = async () => {
       stock: product.value?.StockFisico,
       idUnidad: product.value.IDUnidadBase,
       weight: product.value.Peso,
-      quantity: amount.value
+      quantity: amount.value,
+      status: 'active' as const,
+      processingOrderId: null,
     };
 
     // Mostrar la animación
