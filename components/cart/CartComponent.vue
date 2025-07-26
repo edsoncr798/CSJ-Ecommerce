@@ -95,10 +95,6 @@ onUnmounted(() => {
         <h2 class="font-bold text-black text-base md:text-lg">
           Carrito de productos
         </h2>
-        <div v-if="isProcessingPayment" class="flex items-center gap-2">
-          <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
-          <span class="text-sm text-blue-600 font-medium">Procesando...</span>
-        </div>
       </div>
     </template>
 

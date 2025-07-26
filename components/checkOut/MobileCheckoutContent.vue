@@ -27,9 +27,59 @@ const paymentData = ref<IKashioData>();
 const activeTab = ref('delivery'); // Para el sistema de pestañas
 
 
+// ✅ Variables para tooltip automático
+const showTooltipOnHover = ref(false);
+
+// ✅ Computed para validar si se puede proceder con el pago
+const canProceedPayment = computed(() => {
+  return isAcceptTerm.value && paymentMethod.value && paymentMethod.value !== 0;
+});
+
+// ✅ Computed para generar el mensaje de validación específico (actualizado en tiempo real)
+const validationMessage = computed(() => {
+  const hasPaymentMethod = paymentMethod.value && paymentMethod.value !== 0;
+  const hasAcceptedTerms = isAcceptTerm.value;
+
+  if (!hasPaymentMethod && !hasAcceptedTerms) {
+    return 'Debe elegir un método de pago y aceptar los términos y condiciones';
+  } else if (!hasPaymentMethod) {
+    return 'Debe elegir un método de pago';
+  } else if (!hasAcceptedTerms) {
+    return 'Debe aceptar los términos y condiciones';
+  }
+  return '';
+});
+
+// ✅ Computed para mostrar tooltip automáticamente
+const shouldShowTooltip = computed(() => {
+  return !canProceedPayment.value && showTooltipOnHover.value;
+});
+
 const isCheck = () => {
     isAcceptTerm.value = !isAcceptTerm.value;
 }
+
+// ✅ Función simplificada para manejar el click del botón pagar
+const handlePaymentClick = () => {
+  if (!canProceedPayment.value) {
+    // Solo prevenir la acción, el tooltip ya se muestra automáticamente
+    return;
+  }
+  
+  // ✅ Si todo está bien, proceder con el pago
+  createOrder();
+};
+
+// ✅ Funciones para manejar el hover
+const handleMouseEnter = () => {
+  if (!canProceedPayment.value) {
+    showTooltipOnHover.value = true;
+  }
+};
+
+const handleMouseLeave = () => {
+  showTooltipOnHover.value = false;
+};
 
 const deliveryAddress = computed(() => profileStorage.getSelectedAddress());
 const isOpenModalAddress = computed({
@@ -101,7 +151,6 @@ const orderData = computed(() => ({
         Total: product.price * product.quantity
     })),
 }));
-
 
 const createOrder = async () => {
     const api_urlVisa = '/payment/openpay/initialize'
@@ -335,15 +384,40 @@ const createOrder = async () => {
                     <button @click="isCheck" :class="['check-button', { checked: isAcceptTerm }]">
                         <font-awesome-icon v-if="isAcceptTerm" size="sm" :icon="faCheck" />
                     </button>
-                    <a href="https://publuu.com/flip-book/767042/1701495" target="_blank" class="terms-link">
+                    <a href="https://www.comsanjuan.com/Privacidad/PoliticaPrivacidad.html" target="_blank" class="terms-link">
                         Acepto los Términos y Condiciones
                     </a>
                 </div>
-                <!-- mientras que no se acepte las politicas y mientras no se elija un metodo de pago no se activara el boton  -->
-                <el-button :loading="isLoading" :disabled="!isAcceptTerm || !paymentMethod" type="primary" round
-                    class="pay-button" @click="createOrder">
-                    Pagar {{ formatCurrency(totalPrice) }}
-                </el-button>
+                
+                <!-- ✅ Botón con tooltip automático en hover para móvil -->
+                <div class="payment-button-container-mobile">
+                    <el-tooltip
+                        v-model:visible="shouldShowTooltip"
+                        :content="validationMessage"
+                        placement="top"
+                        effect="dark"
+                        :show-arrow="true"
+                        :popper-class="'validation-tooltip-mobile'"
+                        :disabled="canProceedPayment"
+                    >
+                        <div 
+                            class="w-full"
+                            @mouseenter="handleMouseEnter"
+                            @mouseleave="handleMouseLeave"
+                        >
+                            <el-button 
+                                :loading="isLoading" 
+                                :disabled="!canProceedPayment" 
+                                type="primary" 
+                                round
+                                class="pay-button"
+                                @click="handlePaymentClick"
+                            >
+                                Pagar {{ formatCurrency(totalPrice) }}
+                            </el-button>
+                        </div>
+                    </el-tooltip>
+                </div>
             </div>
         </article>
     </section>
@@ -358,8 +432,6 @@ const createOrder = async () => {
     @apply w-full bg-white z-10 flex border-b flex-shrink-0;
 }
 
-
-
 /* Ajustes para el contenido scrolleable */
 .checkout-footer {
     @apply w-full bg-white border-t p-4 space-y-3 absolute bottom-0 left-0;
@@ -372,8 +444,6 @@ const createOrder = async () => {
 .tab-btn.active {
     @apply text-blue-600 border-b-2 border-blue-600;
 }
-
-
 
 .edit-address {
     @apply flex items-center gap-2 absolute right-4 top-4;
@@ -435,7 +505,6 @@ const createOrder = async () => {
     @apply w-full;
 }
 
-
 .product-carousel {
     @apply bg-white rounded-lg overflow-hidden;
 }
@@ -478,5 +547,43 @@ const createOrder = async () => {
 
 .summary-row.total {
     @apply border-t border-gray-200 mt-2;
+}
+
+/* ✅ Estilos específicos para el tooltip móvil */
+.payment-button-container-mobile {
+    @apply w-full relative;
+}
+
+.validation-tooltip-mobile {
+    z-index: 9999 !important;
+    max-width: 280px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.validation-tooltip-mobile .el-tooltip__content {
+    background-color: #f56565 !important;
+    border-color: #f56565 !important;
+    color: white !important;
+    font-weight: 500;
+    padding: 10px 14px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(245, 101, 101, 0.3);
+}
+
+.validation-tooltip-mobile .el-popper__arrow::before {
+    background-color: #f56565 !important;
+    border-color: #f56565 !important;
+}
+
+/* ✅ Estilo para botón deshabilitado en móvil */
+.pay-button:disabled {
+    opacity: 0.6 !important;
+    cursor: not-allowed !important;
+}
+
+.pay-button:disabled:hover {
+    opacity: 0.6 !important;
 }
 </style>

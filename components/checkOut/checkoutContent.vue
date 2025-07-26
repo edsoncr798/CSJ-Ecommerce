@@ -23,10 +23,59 @@ const isLoading = ref(false);
 const isAcceptTerm = ref(false);
 const paymentData = ref<IKashioData>();
 
+// ✅ Variables para tooltip automático
+const showTooltipOnHover = ref(false);
+
+// ✅ Computed para validar si se puede proceder con el pago
+const canProceedPayment = computed(() => {
+  return isAcceptTerm.value && paymentMethod.value && paymentMethod.value !== 0;
+});
+
+// ✅ Computed para generar el mensaje de validación específico (actualizado en tiempo real)
+const validationMessage = computed(() => {
+  const hasPaymentMethod = paymentMethod.value && paymentMethod.value !== 0;
+  const hasAcceptedTerms = isAcceptTerm.value;
+
+  if (!hasPaymentMethod && !hasAcceptedTerms) {
+    return 'Debe elegir un método de pago y aceptar los términos y condiciones';
+  } else if (!hasPaymentMethod) {
+    return 'Debe elegir un método de pago';
+  } else if (!hasAcceptedTerms) {
+    return 'Debe aceptar los términos y condiciones';
+  }
+  return '';
+});
+
+// ✅ Computed para mostrar tooltip automáticamente
+const shouldShowTooltip = computed(() => {
+  return !canProceedPayment.value && showTooltipOnHover.value;
+});
 
 const isCheck = () => {
   isAcceptTerm.value = !isAcceptTerm.value;
 }
+
+// ✅ Función simplificada para manejar el click del botón pagar
+const handlePaymentClick = () => {
+  if (!canProceedPayment.value) {
+    // Solo prevenir la acción, el tooltip ya se muestra automáticamente
+    return;
+  }
+  
+  // ✅ Si todo está bien, proceder con el pago
+  createOrder();
+};
+
+// ✅ Funciones para manejar el hover
+const handleMouseEnter = () => {
+  if (!canProceedPayment.value) {
+    showTooltipOnHover.value = true;
+  }
+};
+
+const handleMouseLeave = () => {
+  showTooltipOnHover.value = false;
+};
 
 const deliveryAddress = computed(() => profileStorage.getSelectedAddress());
 const isOpenModalAddress = computed({
@@ -49,7 +98,6 @@ const isOpenModalKashio = computed({
 const addressSelection = ref<IListAddress | null>(null);
 
 onMounted(() => {
-
   if (rucData.value.IdUsuario) {
     // Si hay datos de RUC, usar esos datos
     addressSelection.value = {
@@ -89,7 +137,7 @@ watch(deliveryAddress, (newAddress) => {
 
 const orderData = computed(() => ({
   IdPersona: rucData.value.IdUsuario == null ? userData.value.IdUsuario : rucData.value.IdUsuario,
-  IdDireccionEntrega: addressSelection.value?.Id, // Cambia esto según la dirección seleccionada
+  IdDireccionEntrega: addressSelection.value?.Id,
   TotalVenta: totalPrice.value,
   Peso: totalWeight.value,
   TipoCp: paymentMethod.value,
@@ -103,7 +151,6 @@ const orderData = computed(() => ({
     Total: product.price * product.quantity
   })),
 }));
-
 
 const createOrder = async () => {
   const api_urlVisa = '/payment/openpay/initialize'
@@ -150,7 +197,6 @@ const createOrder = async () => {
         body: JSON.stringify(payload),
       });
 
-
       if (response.redirect_url && response.transaction_id) {
         isLoading.value = false;
         localStorage.setItem('order_id', order_id);
@@ -165,10 +211,8 @@ const createOrder = async () => {
     if (paymentMethod.value === EPaymentMethod.kashio) {
       const kashioSocket = useKashioSocket();
 
-      // Solo unirse a la sala de pago, la conexión ya está establecida globalmente
       kashioSocket.joinPaymentRoom(order_id);
 
-      // Configurar los callbacks de pago
       kashioSocket.onPaymentStatus(order_id, {
         onSuccess: (data) => {
           console.log('Pago exitoso, abriendo modal');
@@ -184,15 +228,13 @@ const createOrder = async () => {
         }
       });
 
-      // Limpiar al cerrar el modal de confirmación
       watch(isOpenModalConfirmOrder, (newValue) => {
         if (!newValue) {
-          kashioSocket.cleanup(); // Este cleanup ahora solo removerá los listeners, no desconectará el socket
+          kashioSocket.cleanup();
         }
       });
       console.log('Llamando a Openpay con:', payload);
 
-      // Ahora proceder con la llamada a la API de Kashio
       try {
         const response = await apiFetch(api_urlKashio, {
           method: 'POST',
@@ -227,9 +269,7 @@ const createOrder = async () => {
     isLoading.value = false;
     checkStore.setSelectedPaymentType(0);
   }
-
 };
-
 </script>
 
 <template>
@@ -284,8 +324,7 @@ const createOrder = async () => {
                 </div>
                 <div class="flex w-full items-center gap-2">
                   <p class="font-bold text-[12px]">Total:</p>
-                  <strong class="text-red-500 text-[12px]">{{ formatCurrency(product.price * product.quantity)
-                  }}</strong>
+                  <strong class="text-red-500 text-[12px]">{{ formatCurrency(product.price * product.quantity) }}</strong>
                 </div>
               </div>
             </el-carousel-item>
@@ -308,11 +347,37 @@ const createOrder = async () => {
           <p class="text-[12px] font-extrabold">TOTAL</p>
           <p class="text-sm font-extrabold">{{ formatCurrency(totalPrice) }}</p>
         </div>
-        <div :class="isAcceptTerm ? 'btn_pay' : ' '" class='grid place-items-center'>
-          <el-button :loading="isLoading" :disabled="!isAcceptTerm || !paymentMethod" size="large" class="w-full" type="primary" round
-            @click="createOrder">
-            Pagar
-          </el-button>
+        
+        <!-- ✅ Botón con tooltip automático en hover -->
+        <div class="payment-button-container">
+          <el-tooltip
+            v-model:visible="shouldShowTooltip"
+            :content="validationMessage"
+            placement="top"
+            effect="dark"
+            :show-arrow="true"
+            :popper-class="'validation-tooltip'"
+            :disabled="canProceedPayment"
+          >
+            <div 
+              :class="canProceedPayment ? 'btn_pay' : 'btn_disabled'" 
+              class='grid place-items-center w-full'
+              @mouseenter="handleMouseEnter"
+              @mouseleave="handleMouseLeave"
+            >
+              <el-button 
+                :loading="isLoading" 
+                size="large" 
+                class="w-full" 
+                type="primary" 
+                round
+                :disabled="!canProceedPayment"
+                @click="handlePaymentClick"
+              >
+                Pagar
+              </el-button>
+            </div>
+          </el-tooltip>
         </div>
 
         <div class="max-w-max mx-auto mt-5 flex justify-center items-center gap-2">
@@ -321,7 +386,7 @@ const createOrder = async () => {
             <font-awesome-icon v-if="isAcceptTerm" size="sm" :class="isAcceptTerm ? 'text-white' : ''"
               :icon="faCheck" />
           </button>
-          <a href="https://publuu.com/flip-book/767042/1701495" target="_blank"
+          <a href="https://www.comsanjuan.com/Privacidad/PoliticaPrivacidad.html" target="_blank"
             class="text-sm cursor-pointer hover:underline">Acepto los Términos y Condiciones</a>
         </div>
       </el-card>
@@ -353,5 +418,49 @@ const createOrder = async () => {
   box-shadow: 0 0 30px rgba(227, 228, 237, 0.37);
   border: 2px solid rgba(255, 255, 255, 0.18);
   transition: 1s;
+}
+
+/* ✅ Estilos mejorados para el tooltip automático */
+.payment-button-container {
+  position: relative;
+  width: 100%;
+}
+
+.btn_disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.validation-tooltip {
+  z-index: 9999 !important;
+  max-width: 300px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.validation-tooltip .el-tooltip__content {
+  background-color: #f56565 !important;
+  border-color: #f56565 !important;
+  color: white !important;
+  font-weight: 500;
+  padding: 12px 16px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(245, 101, 101, 0.3);
+}
+
+.validation-tooltip .el-popper__arrow::before {
+  background-color: #f56565 !important;
+  border-color: #f56565 !important;
+}
+
+/* ✅ Estilo para botón deshabilitado */
+.btn_disabled .el-button {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn_disabled .el-button:hover {
+  opacity: 0.6;
 }
 </style>
