@@ -129,8 +129,8 @@ const openPolicyModal = (type: 'terms' | 'returns') => {
             <el-collapse-item title="¿Cuál es el tiempo de entrega?" name="3">
               <p class="text-sm sm:text-base">El tiempo de entrega varía según el horario que compro:</p>
               <ul class="list-disc ml-4 mt-2 space-y-2 text-sm sm:text-base">
-                <li>Entrega durante el dia, si compro hasta antes de las 5:00pm</li>
-                <li>Entrega al siguiente dia, si compro después de las 5:00pm</li>
+                <li>Si usted compro antes de 3:00pm, la entrega es durante el día</li>
+                <li>Si usted compro después de 3:00pm, la entrega es al siguiente día</li>
               </ul>
             </el-collapse-item>
           </el-collapse>
@@ -146,7 +146,7 @@ const openPolicyModal = (type: 'terms' | 'returns') => {
           <div class="mb-6 sm:mb-8 text-center sm:text-left">
             <h3 class="text-lg sm:text-xl font-semibold text-gray-800 mb-3 sm:mb-4">Política de Privacidad</h3>
             <p class="text-gray-600 mb-4 text-sm sm:text-base">En CSJ E-commerce, nos comprometemos a proteger tu privacidad...</p>
-            <el-button type="primary" class="w-full sm:w-auto" @click="">
+            <el-button type="primary" class="w-full sm:w-auto">
                 <NuxtLink to="https://www.comsanjuan.com/Privacidad/PoliticaPrivacidad.html" target="blank">
                     Leer más
                 </NuxtLink>
