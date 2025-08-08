@@ -43,11 +43,6 @@ const isOpen = computed({
 })
 
 const goToPayment = async () => {
-  // Marcar productos como "procesando" antes de ir al pago
-  const orderId = `temp_${Date.now()}`;
-  cartStore.setProductsProcessing(orderId);
-  cartStore.setProcessingPayment(true);
-  
   isOpen.value = false;
   await router.push('/checkoutPage');
 }

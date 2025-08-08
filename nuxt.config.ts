@@ -2,6 +2,9 @@
 import path from "path";
 
 export default defineNuxtConfig({
+    devServer: {
+        port: 3000
+    },
     watch: undefined,
     _build: false,
     ignorePrefix: "",
@@ -21,6 +24,15 @@ export default defineNuxtConfig({
     vite: {
         build: {
             chunkSizeWarningLimit: 1000 // Aumentar el límite a 1000kb
+        },
+        server: {
+            proxy: {
+                '/api': {
+                    target: 'http://localhost:8000',
+                    changeOrigin: true,
+                    secure: false
+                }
+            }
         }
     },
     css: [

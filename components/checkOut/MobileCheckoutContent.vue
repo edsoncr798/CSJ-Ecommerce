@@ -173,6 +173,10 @@ const createOrder = async () => {
             return;
         }
 
+        // Marcar productos como procesando después de crear la orden exitosamente
+        cartStore.setProductsProcessing(order_id.toString());
+        cartStore.setProcessingPayment(true);
+
         const payload = {
             order_id,
             amount: parseFloat(totalPrice.value.toString()).toFixed(2),
@@ -271,6 +275,9 @@ const createOrder = async () => {
         }
     } catch (error) {
         console.error('Error al procesar la solicitud:', error);
+        // Revertir el estado de procesamiento si hay error
+        cartStore.setProductsActive();
+        cartStore.setProcessingPayment(false);
     } finally {
         isLoading.value = false;
         checkStore.setSelectedPaymentType(0);
