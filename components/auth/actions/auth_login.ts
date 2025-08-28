@@ -28,6 +28,16 @@ export default async function signInWithEmailAndPass(model: ILoginCredentials) {
 
         // Asegúrate de que apiResponse sea un objeto JSON
         if (!apiResponse.success) {
+            if (apiResponse.error?.includes('email not verified') || 
+                apiResponse.error?.includes('account not activated')) {
+                ElMessage({
+                    message: 'Tu cuenta aún no ha sido confirmada. Por favor, revisa tu correo electrónico y confirma tu cuenta para poder iniciar sesión.',
+                    type: 'warning',
+                    duration: 6000,
+                    showClose: true
+                });
+                return false;
+            }
             throw new Error(apiResponse.message || 'Error en la autenticación');
         }
         
