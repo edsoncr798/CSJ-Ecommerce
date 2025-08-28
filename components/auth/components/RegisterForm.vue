@@ -105,11 +105,17 @@ const handleSubmit = async () => {
 
     const response = await registerUser(userData)
     if (response.success) {
-      ElMessage.success('Usuario registrado exitosamente')
-      await router.push('/loginPage');
-    } else {
-      ElMessage.error(response.error || 'Error al registrar usuario')
-    }
+    // Mensaje mejorado con instrucciones de confirmación
+    ElMessage({
+      message: 'Usuario registrado exitosamente. Por favor, revisa tu correo electrónico y confirma tu cuenta para poder iniciar sesión.',
+      type: 'success',
+      duration: 6000,
+      showClose: true
+    })
+    await router.push('/loginPage');
+  } else {
+    ElMessage.error(response.error || 'Error al registrar usuario')
+  }
   } catch (error) {
     ElMessage.error('Por favor, complete todos los campos correctamente')
   } finally {

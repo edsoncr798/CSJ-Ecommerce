@@ -43,8 +43,6 @@ const similarProducts = computed(() => {
   );
 });
 
-console.log('productos similares: ', similarProducts.value)
-
 const goToProductDetails = async (id: number) => {
   await router.push(`/products/${id}`);
 };

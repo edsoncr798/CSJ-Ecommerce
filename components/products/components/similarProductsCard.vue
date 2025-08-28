@@ -3,12 +3,15 @@ import type { IProduct } from '@/module/intarfaces';
 import { faBoxOpen, faImage } from '@fortawesome/free-solid-svg-icons';
 
 
+
 defineProps({
   products: {
     type: Array as PropType<Array<IProduct>>,
     required: true
   }
 })
+
+
 
 defineEmits(['go-to-product'])
 
