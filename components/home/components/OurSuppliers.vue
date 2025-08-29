@@ -17,6 +17,7 @@ const suppliersImages = [
   'https://res.cloudinary.com/dgqr7wcwy/image/upload/v1737408497/JOHNSON_JOHNSON_DEL_PERU_S.A_ykbzek.png',
   'https://res.cloudinary.com/dgqr7wcwy/image/upload/v1737408497/ALICORP_pagwbn.png',
   'https://res.cloudinary.com/dgqr7wcwy/image/upload/v1737408497/COLGATE_PALMOLIVE_tdfmbd.png',
+  'https://res.cloudinary.com/dgqr7wcwy/image/upload/v1756484871/laive-banner_xxgj4p.jpg',
 
 ]
 

@@ -35,6 +35,7 @@ const screenHeight = computed(() => {
           >
           </video>
         </el-carousel-item>
+        
         <!-- Aplicar la misma estructura a todos los items -->
         <el-carousel-item class="carousel-item">
           <div class="carousel-content">
@@ -112,7 +113,7 @@ image.el-image__inner {
   height: 100%!important;
 }
 
-divel-carousel__item is-active is-animating slider3 {
+div el-carousel__item is-active is-animating slider3 {
   height: 100%!important;
 }
 
