@@ -143,7 +143,7 @@ const filterProducts = (filter: string) => {
                     <a class="pt-4 cursor-pointer" @click="filterProducts('confectionery')">Confitería o Golosinas</a>
                   </li>
                   <li>
-                    <a class="pt-4 cursor-pointer" @click="filterProducts('new')">Nuevos productos</a>
+                    <a class="pt-4 cursor-pointer" @click="filterProducts('new')">Refrigerados</a>
                   </li>
                   <li>
                     <a class="pt-4 cursor-pointer" @click="filterProducts('all')">Todos los productos</a>

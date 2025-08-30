@@ -26,6 +26,24 @@ const isAcceptTerm = ref(false);
 const paymentData = ref<IKashioData>();
 const activeTab = ref('delivery'); // Para el sistema de pestañas
 
+// Computed para validar si se puede avanzar a otras pestañas
+const canAdvanceFromDelivery = computed(() => {
+    return addressSelection.value && addressSelection.value.Descripcion;
+});
+
+// Función para cambiar de pestaña con validación
+const changeTab = (tab: string) => {
+    if (tab !== 'delivery' && !canAdvanceFromDelivery.value) {
+        ElMessage({
+            type: 'warning',
+            message: 'Primero debes agregar una dirección de entrega',
+            duration: 3000
+        });
+        return;
+    }
+    activeTab.value = tab;
+};
+
 
 // ✅ Variables para tooltip automático
 const showTooltipOnHover = ref(false);
@@ -95,10 +113,17 @@ const isOpenModalKashio = ref(false);
 
 // Cargar dirección almacenada o la predeterminada del usuario
 const addressSelection = ref<IListAddress | null>(null);
+const isAddressLoaded = ref(false);
 
-onMounted(() => {
+// Función para cargar la dirección
+const loadAddress = () => {
+    console.log('🔍 [Mobile] Cargando dirección...', {
+        rucData: rucData.value,
+        userData: userData.value,
+        storedAddress: profileStorage.getSelectedAddress()
+    });
 
-    if (rucData.value.IdUsuario) {
+    if (rucData.value && rucData.value.IdUsuario) {
         // Si hay datos de RUC, usar esos datos
         addressSelection.value = {
             Id: rucData.value.IdUsuario,
@@ -107,33 +132,93 @@ onMounted(() => {
             Departamento: rucData.value.Departamento || '',
             Provincia: rucData.value.Provincia || ''
         };
-    } else {
-        // Si no hay RUC, usar la dirección del usuario
-        const storedAddress = profileStorage.getSelectedAddress();
-        if (storedAddress && Object.keys(storedAddress).length > 0) {
-            addressSelection.value = storedAddress as IListAddress;
-        } else {
-            // Si no hay dirección almacenada, usar los datos del usuario
-            if (userData.value && userData.value.IdDireccion) {
-                addressSelection.value = {
-                    Id: userData.value.IdDireccion,
-                    Descripcion: userData.value.Direccion,
-                    Distrito: userData.value.Distrito,
-                    Departamento: userData.value.Departamento,
-                    Provincia: userData.value.Provincia
-                };
+        isAddressLoaded.value = true;
+        console.log('✅ [Mobile] Dirección cargada desde RUC:', addressSelection.value);
+        return;
+    }
+
+    // Si no hay RUC, usar la dirección del usuario
+    const storedAddress = profileStorage.getSelectedAddress();
+    if (storedAddress && Object.keys(storedAddress).length > 0) {
+        addressSelection.value = storedAddress as IListAddress;
+        isAddressLoaded.value = true;
+        console.log('✅ [Mobile] Dirección cargada desde storage:', addressSelection.value);
+        return;
+    }
+
+    // Si no hay dirección almacenada, usar los datos del usuario
+    if (userData.value && userData.value.IdDireccion) {
+        addressSelection.value = {
+            Id: userData.value.IdDireccion,
+            Descripcion: userData.value.Direccion,
+            Distrito: userData.value.Distrito,
+            Departamento: userData.value.Departamento,
+            Provincia: userData.value.Provincia
+        };
+        isAddressLoaded.value = true;
+        console.log('✅ [Mobile] Dirección cargada desde userData:', addressSelection.value);
+        return;
+    }
+
+    console.log('⚠️ [Mobile] No se pudo cargar ninguna dirección');
+};
+
+// Watchers para reactividad mejorada en móviles
+watch(userData, (newUserData) => {
+    if (newUserData && newUserData.IdDireccion && !isAddressLoaded.value) {
+        console.log('👤 [Mobile] userData cambió, recargando dirección');
+        nextTick(() => {
+            loadAddress();
+        });
+    }
+}, { deep: true, immediate: true });
+
+watch(rucData, (newRucData) => {
+    if (newRucData && newRucData.IdUsuario && !isAddressLoaded.value) {
+        console.log('🏢 [Mobile] rucData cambió, recargando dirección');
+        nextTick(() => {
+            loadAddress();
+        });
+    }
+}, { deep: true, immediate: true });
+
+onMounted(() => {
+    console.log('🚀 [Mobile] Componente montado, iniciando carga de dirección');
+    
+    // Intentar cargar inmediatamente
+    loadAddress();
+    
+    // Si no se cargó, intentar después de un pequeño delay para móviles
+    if (!isAddressLoaded.value) {
+        setTimeout(() => {
+            if (!isAddressLoaded.value) {
+                console.log('🔄 [Mobile] Reintentando carga de dirección después de delay');
+                loadAddress();
             }
-        }
+        }, 100);
     }
 });
 
 // **Actualizar la dirección y guardarla en profileStorage**
 watch(deliveryAddress, (newAddress) => {
+    console.log('📍 [Mobile] deliveryAddress cambió:', newAddress);
     if (newAddress && Object.keys(newAddress).length > 0) {
         addressSelection.value = newAddress as IListAddress;
         profileStorage.setSelectedAddress(newAddress);
+        isAddressLoaded.value = true;
+        console.log('✅ [Mobile] Dirección actualizada desde deliveryAddress:', addressSelection.value);
     }
-});
+}, { deep: true, immediate: true });
+
+// Watcher adicional para forzar recarga si addressSelection sigue siendo null
+watch(addressSelection, (newAddress) => {
+    if (!newAddress && !isAddressLoaded.value) {
+        console.log('🔄 [Mobile] addressSelection es null, intentando recargar...');
+        setTimeout(() => {
+            loadAddress();
+        }, 200);
+    }
+}, { immediate: true });
 
 const orderData = computed(() => ({
     IdPersona: rucData.value.IdUsuario == null ? userData.value.IdUsuario : rucData.value.IdUsuario,
@@ -305,14 +390,46 @@ const createOrder = async () => {
 
             <!-- Tabs de navegación -->
             <div class="checkout-tabs">
-                <button :class="['tab-btn', { active: activeTab === 'delivery' }]" @click="activeTab = 'delivery'">
-                    Entrega
+                <button 
+                    :class="['tab-btn', { active: activeTab === 'delivery' }]" 
+                    @click="changeTab('delivery')"
+                >
+                    <span class="flex items-center gap-1">
+                        <font-awesome-icon :icon="faMapLocation" size="sm" />
+                        Entrega
+                    </span>
                 </button>
-                <button :class="['tab-btn', { active: activeTab === 'payment' }]" @click="activeTab = 'payment'">
-                    Pago
+                <button 
+                    :class="[
+                        'tab-btn', 
+                        { 
+                            active: activeTab === 'payment',
+                            disabled: !canAdvanceFromDelivery
+                        }
+                    ]" 
+                    @click="changeTab('payment')"
+                    :disabled="!canAdvanceFromDelivery"
+                >
+                    <span class="flex items-center gap-1">
+                        💳 Pago
+                        <div v-if="!canAdvanceFromDelivery" class="lock-icon">🔒</div>
+                    </span>
                 </button>
-                <button :class="['tab-btn', { active: activeTab === 'summary' }]" @click="activeTab = 'summary'">
-                    Resumen
+                <button 
+                    :class="[
+                        'tab-btn', 
+                        { 
+                            active: activeTab === 'summary',
+                            disabled: !canAdvanceFromDelivery
+                        }
+                    ]" 
+                    @click="changeTab('summary')"
+                    :disabled="!canAdvanceFromDelivery"
+                >
+                    <span class="flex items-center gap-1">
+                        📋 Resumen
+                        <div v-if="!canAdvanceFromDelivery" class="lock-icon">🔒</div>
+                    </span>
                 </button>
             </div>
 
@@ -320,21 +437,68 @@ const createOrder = async () => {
             <div class="h-[calc(100vh-100px)] w-full flex">
                 <!-- Pestaña de entrega -->
                 <div v-show="activeTab === 'delivery'" class="m-auto w-full px-2 flex flex-col gap-4">
-                    <el-card class="relative">
+                    <!-- Dirección disponible -->
+                    <el-card v-if="addressSelection && addressSelection.Descripcion" class="relative">
                         <div @click="() => isOpenModalAddress = true" class="edit-address">
                             <p class="underline hover:no-underline text-[10px]">Modificar</p>
                             <font-awesome-icon size="sm" :icon="faPenToSquare" />
                         </div>
                         <div class="address-info">
-                            <font-awesome-icon size="lg" class="text-slate-400" :icon="faMapLocation" />
+                            <font-awesome-icon size="lg" class="text-green-500" :icon="faMapLocation" />
                             <div>
-                                <p class="text-[11px] font-bold">{{ addressSelection?.Descripcion }}, {{
-                                    addressSelection?.Distrito }}</p>
-                                <p class="text-sm text-gray-500">{{ addressSelection?.Departamento }}, {{
+                                <p class="text-sm font-bold">{{ addressSelection?.Descripcion }}</p>
+                                <p class="text-[10px] text-gray-500">{{ addressSelection?.Distrito }} - {{ addressSelection?.Departamento }}, {{
                                     addressSelection?.Provincia }}</p>
                             </div>
                         </div>
                     </el-card>
+                    
+                    <!-- Estado de carga -->
+                    <el-card v-else-if="!isAddressLoaded" class="address-loading-card">
+                        <div class="flex flex-col items-center justify-center py-8 gap-4">
+                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                            <p class="text-sm text-gray-600">Cargando información de entrega...</p>
+                        </div>
+                    </el-card>
+                    
+                    <!-- Sin dirección - Mensaje prominente -->
+                    <div v-else class="no-address-container">
+                        <el-card class="no-address-card">
+                            <div class="flex flex-col items-center text-center py-6 gap-4">
+                                <!-- Ícono llamativo -->
+                                <div class="address-icon-container">
+                                    <font-awesome-icon size="3x" class="text-orange-500" :icon="faMapLocation" />
+                                    <div class="warning-badge">!</div>
+                                </div>
+                                
+                                <!-- Mensaje principal -->
+                                <div class="space-y-2">
+                                    <h3 class="text-lg font-bold text-gray-800">¡Falta tu dirección de entrega!</h3>
+                                    <p class="text-sm text-gray-600 px-4">
+                                        Para continuar con tu compra, necesitas agregar una dirección de entrega válida.
+                                    </p>
+                                </div>
+                                
+                                <!-- Botón prominente -->
+                                <el-button 
+                                    @click="() => isOpenModalAddress = true" 
+                                    type="primary" 
+                                    size="large"
+                                    round
+                                    class="add-address-btn"
+                                >
+                                    <font-awesome-icon :icon="faMapLocation" class="mr-2" />
+                                    Agregar Dirección de Entrega
+                                </el-button>
+                                
+                                <!-- Mensaje adicional -->
+                                <p class="text-xs text-gray-500 mt-2">
+                                    Una vez agregada, podrás continuar con el proceso de pago
+                                </p>
+                            </div>
+                        </el-card>
+                    </div>
+                    
                     <check-out-components-proof-payment />
                 </div>
 
@@ -445,11 +609,23 @@ const createOrder = async () => {
 }
 
 .tab-btn {
-    @apply flex-1 py-3 text-center text-gray-600 font-medium;
+    @apply flex-1 py-3 text-center text-gray-600 font-medium transition-all duration-200;
 }
 
 .tab-btn.active {
     @apply text-blue-600 border-b-2 border-blue-600;
+}
+
+.tab-btn.disabled {
+    @apply text-gray-400 cursor-not-allowed opacity-60;
+}
+
+.tab-btn.disabled:hover {
+    @apply text-gray-400;
+}
+
+.lock-icon {
+    @apply text-xs opacity-70;
 }
 
 .edit-address {
@@ -458,6 +634,36 @@ const createOrder = async () => {
 
 .address-info {
     @apply flex items-start gap-3;
+}
+
+/* Estilos para validación de dirección mejorada */
+.no-address-container {
+    @apply w-full;
+}
+
+.no-address-card {
+    @apply border-2 border-orange-200 bg-orange-50;
+}
+
+.address-icon-container {
+    @apply relative;
+}
+
+.warning-badge {
+    @apply absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold;
+    @apply w-6 h-6 rounded-full flex items-center justify-center;
+    @apply animate-pulse;
+}
+
+.add-address-btn {
+    @apply w-full max-w-xs shadow-lg;
+    @apply bg-gradient-to-r from-blue-600 to-blue-700;
+    @apply hover:from-blue-700 hover:to-blue-800;
+    @apply transform hover:scale-105 transition-all duration-200;
+}
+
+.address-loading-card {
+    @apply border border-blue-200 bg-blue-50;
 }
 
 .product-slide {

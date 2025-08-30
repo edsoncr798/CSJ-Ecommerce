@@ -35,7 +35,7 @@ const fetchProducts = async (filter: string) => {
   } else if (filter === 'confectionery') {
     api_url = `/products/confectionery`;
   } else if (filter === 'new') {
-    api_url = `/products/new`;
+    api_url = `/products/refrigerated`;
   } else if (filter === 'all') {
     api_url = `/products`;
   } 
