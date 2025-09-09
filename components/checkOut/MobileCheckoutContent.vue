@@ -437,67 +437,42 @@ const createOrder = async () => {
             <div class="h-[calc(100vh-100px)] w-full flex">
                 <!-- Pestaña de entrega -->
                 <div v-show="activeTab === 'delivery'" class="m-auto w-full px-2 flex flex-col gap-4">
-                    <!-- Dirección disponible -->
-                    <el-card v-if="addressSelection && addressSelection.Descripcion" class="relative">
+                    <el-card class="relative">
                         <div @click="() => isOpenModalAddress = true" class="edit-address">
                             <p class="underline hover:no-underline text-[10px]">Modificar</p>
                             <font-awesome-icon size="sm" :icon="faPenToSquare" />
                         </div>
-                        <div class="address-info">
+                        
+                        <!-- Estado de carga -->
+                        <div v-if="!isAddressLoaded" class="address-loading">
+                            <div class="flex items-center gap-3">
+                                <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
+                                <p class="text-sm text-gray-600">Cargando información de entrega...</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Dirección disponible -->
+                        <div v-else-if="addressSelection && addressSelection.Descripcion" class="address-info">
                             <font-awesome-icon size="lg" class="text-green-500" :icon="faMapLocation" />
                             <div>
-                                <p class="text-sm font-bold">{{ addressSelection?.Descripcion }}</p>
-                                <p class="text-[10px] text-gray-500">{{ addressSelection?.Distrito }} - {{ addressSelection?.Departamento }}, {{
+                                <p class="text-[11px] font-bold">{{ addressSelection?.Descripcion }}, {{
+                                    addressSelection?.Distrito }}</p>
+                                <p class="text-sm text-gray-500">{{ addressSelection?.Departamento }}, {{
                                     addressSelection?.Provincia }}</p>
                             </div>
                         </div>
-                    </el-card>
-                    
-                    <!-- Estado de carga -->
-                    <el-card v-else-if="!isAddressLoaded" class="address-loading-card">
-                        <div class="flex flex-col items-center justify-center py-8 gap-4">
-                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-                            <p class="text-sm text-gray-600">Cargando información de entrega...</p>
+                        
+                        <!-- Sin dirección - Mensaje sutil -->
+                        <div v-else class="no-address-simple">
+                            <div class="flex items-center gap-3">
+                                <font-awesome-icon size="lg" class="text-orange-500" :icon="faMapLocation" />
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-gray-800">Dirección de entrega</p>
+                                    <p class="text-xs text-orange-600">Toca "Modificar" para agregar tu dirección</p>
+                                </div>
+                            </div>
                         </div>
                     </el-card>
-                    
-                    <!-- Sin dirección - Mensaje prominente -->
-                    <div v-else class="no-address-container">
-                        <el-card class="no-address-card">
-                            <div class="flex flex-col items-center text-center py-6 gap-4">
-                                <!-- Ícono llamativo -->
-                                <div class="address-icon-container">
-                                    <font-awesome-icon size="3x" class="text-orange-500" :icon="faMapLocation" />
-                                    <div class="warning-badge">!</div>
-                                </div>
-                                
-                                <!-- Mensaje principal -->
-                                <div class="space-y-2">
-                                    <h3 class="text-lg font-bold text-gray-800">¡Falta tu dirección de entrega!</h3>
-                                    <p class="text-sm text-gray-600 px-4">
-                                        Para continuar con tu compra, necesitas agregar una dirección de entrega válida.
-                                    </p>
-                                </div>
-                                
-                                <!-- Botón prominente -->
-                                <el-button 
-                                    @click="() => isOpenModalAddress = true" 
-                                    type="primary" 
-                                    size="large"
-                                    round
-                                    class="add-address-btn"
-                                >
-                                    <font-awesome-icon :icon="faMapLocation" class="mr-2" />
-                                    Agregar Dirección de Entrega
-                                </el-button>
-                                
-                                <!-- Mensaje adicional -->
-                                <p class="text-xs text-gray-500 mt-2">
-                                    Una vez agregada, podrás continuar con el proceso de pago
-                                </p>
-                            </div>
-                        </el-card>
-                    </div>
                     
                     <check-out-components-proof-payment />
                 </div>
@@ -636,34 +611,13 @@ const createOrder = async () => {
     @apply flex items-start gap-3;
 }
 
-/* Estilos para validación de dirección mejorada */
-.no-address-container {
-    @apply w-full;
+/* Estilos simplificados para dirección */
+.address-loading {
+    @apply py-3;
 }
 
-.no-address-card {
-    @apply border-2 border-orange-200 bg-orange-50;
-}
-
-.address-icon-container {
-    @apply relative;
-}
-
-.warning-badge {
-    @apply absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold;
-    @apply w-6 h-6 rounded-full flex items-center justify-center;
-    @apply animate-pulse;
-}
-
-.add-address-btn {
-    @apply w-full max-w-xs shadow-lg;
-    @apply bg-gradient-to-r from-blue-600 to-blue-700;
-    @apply hover:from-blue-700 hover:to-blue-800;
-    @apply transform hover:scale-105 transition-all duration-200;
-}
-
-.address-loading-card {
-    @apply border border-blue-200 bg-blue-50;
+.no-address-simple {
+    @apply py-3;
 }
 
 .product-slide {

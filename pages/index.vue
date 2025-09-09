@@ -37,6 +37,15 @@ const screenHeight = computed(() => {
         </el-carousel-item>
         
         <!-- Aplicar la misma estructura a todos los items -->
+          <el-carousel-item class="carousel-item">
+          <div class="carousel-content">
+            <el-image 
+              class="h-full carousel-image"
+              src="https://res.cloudinary.com/dgqr7wcwy/image/upload/v1757435088/live-banner-2_fo1eqi.jpg"
+              fit="cover"
+            />
+          </div>
+        </el-carousel-item>
         <el-carousel-item class="carousel-item">
           <div class="carousel-content">
             <el-image 
