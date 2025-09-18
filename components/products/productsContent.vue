@@ -38,7 +38,9 @@ const fetchProducts = async (filter: string) => {
     api_url = `/products/refrigerated`;
   } else if (filter === 'all') {
     api_url = `/products`;
-  } 
+  }  else if (filter === 'no-images') {
+    api_url = `/products/no-image`;
+  }
 
   try {
     const data = await apiFetch(api_url);

@@ -98,6 +98,11 @@ const filterProducts = (filter: string) => {
   router.push({path: `/products`, query: {filter}});
 }
 
+// Computed property para verificar si es el usuario especial
+const isSpecialUser = computed(() => {
+  return userData.value?.IdUsuario === 64;
+});
+
 </script>
 
 <template>
@@ -147,6 +152,9 @@ const filterProducts = (filter: string) => {
                   </li>
                   <li>
                     <a class="pt-4 cursor-pointer" @click="filterProducts('all')">Todos los productos</a>
+                  </li>
+                  <li v-if="isSpecialUser">
+                    <a class="pt-4 cursor-pointer" @click="filterProducts('no-images')">Productos sin imágenes</a>
                   </li>
                 </ul>
               </div>

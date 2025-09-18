@@ -31,6 +31,11 @@ const filterProducts = (filter: string) => {
     isOpen.value = false;
 };
 
+// Computed para verificar si el usuario actual es el usuario especial (IdUsuario = 64)
+const isSpecialUser = computed(() => {
+    return userData.value?.IdUsuario === 64;
+});
+
 const goToHome = () => {
     router.push('/');
     isOpen.value = false;
@@ -150,7 +155,8 @@ const handleLogin = () => {
                                     <li @click="filterProducts('cleaning')">Limpieza</li>
                                     <li @click="filterProducts('care')">Cuidado personal</li>
                                     <li @click="filterProducts('confectionery')">Confitería o Golosinas</li>
-                                    <li @click="filterProducts('new')">Nuevos productos</li>
+                                    <li @click="filterProducts('new')">Refrigerados</li>
+                                    <li v-if="isSpecialUser" @click="filterProducts('no-images')">Productos sin imágenes</li>
                                     <li @click="filterProducts('all')">Todos los productos</li>
                                 </ul>
                             </transition>
