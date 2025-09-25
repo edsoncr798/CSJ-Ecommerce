@@ -100,7 +100,7 @@ const filterProducts = (filter: string) => {
 
 // Computed property para verificar si es el usuario especial
 const isSpecialUser = computed(() => {
-  return userData.value?.IdUsuario === 64;
+  return userData.value?.IdUsuario === 64 || userData.value?.IdUsuario === 11718;
 });
 
 </script>

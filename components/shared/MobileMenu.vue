@@ -33,7 +33,7 @@ const filterProducts = (filter: string) => {
 
 // Computed para verificar si el usuario actual es el usuario especial (IdUsuario = 64)
 const isSpecialUser = computed(() => {
-    return userData.value?.IdUsuario === 64;
+    return userData.value?.IdUsuario === 64 || userData.value?.IdUsuario === 11718;
 });
 
 const goToHome = () => {

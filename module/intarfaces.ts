@@ -137,7 +137,6 @@ export interface IDebitCard{
     isFlipped : boolean;
 }
 
-
 export enum EPaymentMethod {
     visa = 4411,
     kashio = 4429,
