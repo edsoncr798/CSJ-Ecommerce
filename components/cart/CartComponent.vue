@@ -9,6 +9,7 @@ import cartStore from "@/components/cart/cart.store";
 import ProductCartInfo from "@/components/cart/components/ProductCartInfo.vue";
 import profileStorage from "../auth/profile.storage";
 import emptyCart from '@/static/images/SVG/empty-cart.svg'
+import StockValidationTest from "@/components/cart/components/StockValidationTest.vue"
 
 
 const isLoading = ref(false);
@@ -95,6 +96,9 @@ onUnmounted(() => {
 
     <template #default>
       <div class="w-full border-t-2 pt-1 border-slate-300"></div>
+      
+      <!-- Componente de prueba de validación de stock -->
+      <StockValidationTest />
       
       <!-- Mensaje de procesamiento más elegante -->
       <div v-if="isProcessingPayment" class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-4 mb-4">
