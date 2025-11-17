@@ -56,7 +56,10 @@ const decrementQuantity = () => {
 
 const incrementQuantity = () => {
   if (!product.value) return;
-  if (amount.value < product.value?.StockFisico) {
+  const stockFisico = product.value?.StockFisico || 0;
+  const stockPorEntregar = product.value?.StockPorEntregar || 0;
+  const stockDisponible = Math.max(0, stockFisico - stockPorEntregar);
+  if (amount.value < stockDisponible) {
     amount.value++
   }
 };
@@ -67,15 +70,16 @@ const addedProduct = ref<{ name: string; image: string } | null>(null);
 
 const addProductToCart = async () => {
   if (userId.value && product.value) {
+    const stockDisponible = Math.max(0, (product.value?.StockFisico || 0) - (product.value?.StockPorEntregar || 0));
     const cartProducts = {
       id: product.value?.Id,
       image: product.value?.ImagenProducto,
       name: product.value?.Nombre,
       price: product.value?.PrecioUnidadBase,
-      stock: product.value?.StockFisico,
+      stock: stockDisponible,
       idUnidad: product.value.IDUnidadBase,
       weight: product.value.Peso,
-      quantity: amount.value,
+      quantity: Math.min(amount.value, stockDisponible),
       status: 'active' as const,
       processingOrderId: null,
     };
@@ -161,7 +165,7 @@ onMounted(async () => {
               <font-awesome-icon size="xs" :icon="faMinus" />
             </button>
             <span class="text-center w-8">{{ amount }}</span>
-            <button :class="amount >= (product?.StockFisico || 0) ? 'cursor-not-allowed opacity-50' : ''"
+            <button :class="amount >= Math.max(0, (product?.StockFisico || 0) - (product?.StockPorEntregar || 0)) ? 'cursor-not-allowed opacity-50' : ''"
               class="bg-slate-200 h-full text-black w-8 rounded-r-sm" @click="incrementQuantity">
               <font-awesome-icon size="xs" :icon="faPlus" />
             </button>

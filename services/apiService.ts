@@ -1,6 +1,8 @@
 
 export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
-    const url = `${import.meta.env.VITE_APP_BACKEND_URL}${endpoint}`;
+    const base = import.meta.env.VITE_APP_BACKEND_URL || '';
+    const url = base ? `${base}${endpoint}` : endpoint; // fallback para proxy de Vite en dev
+
     const response = await fetch(url, {
         ...options,
         headers: {
@@ -10,15 +12,20 @@ export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
         },
     });
 
-    // Intentar parsear la respuesta JSON independientemente del status
+    // Si la respuesta no es OK, registrar y lanzar error inmediatamente
+    if (!response.ok) {
+        let errorText = '';
+        try { errorText = await response.text(); } catch {}
+        console.error(`apiFetch error ${response.status} on ${url}`, errorText?.slice(0, 200));
+        throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    // Intentar parsear la respuesta JSON
     let data;
     try {
         data = await response.json();
     } catch (jsonError) {
-        // Si no se puede parsear el JSON y la respuesta no es ok, lanzar error
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
+        console.error(`Error al parsear JSON en ${url}:`, jsonError);
         throw new Error('Error al parsear la respuesta JSON');
     }
 
@@ -49,11 +56,6 @@ export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
         return data;
     }
 
-    // Si no hay datos y la respuesta no es ok, lanzar error
-    if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-    }
-    
     return data;
 };
 
@@ -62,6 +64,25 @@ export const getProductStock = async (idProducto: number): Promise<{
   StockFisico: number;
   StockPorEntregar: number;
 }> => {
-  const response = await apiFetch(`/api/products/stock?idProducto=${idProducto}`);
-  return response.data[0][0]; // Acceder al primer elemento del array anidado
+  const endpoint = `/products/stock?idProducto=${idProducto}`;
+  console.log('Solicitando stock:', endpoint);
+  const response = await apiFetch(endpoint);
+
+  // Manejo robusto de forma de respuesta
+  try {
+    if (response?.data && Array.isArray(response.data) && Array.isArray(response.data[0])) {
+      return response.data[0][0];
+    }
+    if (Array.isArray(response) && Array.isArray(response[0])) {
+      return response[0][0];
+    }
+    // Si el response ya es el objeto esperado
+    if (response && typeof response === 'object' && 'StockFisico' in response && 'StockPorEntregar' in response) {
+      return response as { Id: number; StockFisico: number; StockPorEntregar: number };
+    }
+  } catch (e) {
+    console.warn('Formato inesperado de respuesta de stock:', response);
+  }
+
+  throw new Error('Formato de respuesta de stock no válido');
 };

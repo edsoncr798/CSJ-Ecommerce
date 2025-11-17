@@ -23,15 +23,16 @@ const animatingProduct = ref({
 
 const addProductToCart = async (product: IProduct) => {
   if (userId.value) {
+    const stockDisponible = Math.max(0, (product.StockFisico || 0) - (product.StockPorEntregar || 0));
     const cartProducts = {
       id: product.Id,
       image: product.ImagenProducto,
       name: product.Nombre,
       price: product.PrecioUnidadBase,
-      stock: product.StockFisico,
+      stock: stockDisponible,
       idUnidad: product.IDUnidadBase,
       weight: product.Peso,
-      quantity: 1,
+      quantity: Math.min(1, stockDisponible),
       status: 'active' as const, 
       processingOrderId: null
     };

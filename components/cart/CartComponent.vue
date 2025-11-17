@@ -1,6 +1,7 @@
 <script setup lang="ts">
 
 import type { DrawerProps } from "element-plus";
+import { ElMessage } from "element-plus";
 import { formatCurrency } from "@/composables/utils";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import { faLock } from "@fortawesome/free-solid-svg-icons";
@@ -9,7 +10,7 @@ import cartStore from "@/components/cart/cart.store";
 import ProductCartInfo from "@/components/cart/components/ProductCartInfo.vue";
 import profileStorage from "../auth/profile.storage";
 import emptyCart from '@/static/images/SVG/empty-cart.svg'
-import StockValidationTest from "@/components/cart/components/StockValidationTest.vue"
+
 
 
 const isLoading = ref(false);
@@ -20,7 +21,7 @@ const cartProducts = computed(() => cartStore.getCartProducts());
 const totalPrice = computed(() => cartStore.getTotalPrice());
 const minAmount = computed(() => cartStore.getMinAmount());
 const isProcessingPayment = computed(() => cartStore.isProcessingPayment());
-const direction = ref<DrawerProps['direction']>('rtl')
+const direction = ref<DrawerProps['direction']>('rtl') 
 
 
 
@@ -42,6 +43,37 @@ const isOpen = computed({
     cartStore.setIsOpenCart(value);
   },
 })
+
+// Validar/sincronizar stock automáticamente al abrir el carrito
+const validateStockOnOpen = async () => {
+  try {
+    const before = cartStore.getCartProducts().map(p => ({ id: p.id, name: p.name, quantity: p.quantity, stock: p.stock, status: p.status }));
+    const { changed, adjustedCount, stockOnlyCount } = await cartStore.syncStockFromAPI();
+    if (changed) {
+      if (adjustedCount > 0) {
+        const after = cartStore.getCartProducts();
+        const adjustedItems = after
+          .filter(p => p.status !== 'processing')
+          .map(p => {
+            const prev = before.find(b => b.id === p.id);
+            return prev && prev.quantity > p.quantity ? { name: p.name, from: prev.quantity, to: p.quantity } : null;
+          })
+          .filter(Boolean) as Array<{ name: string; from: number; to: number }>;
+        stockAdjustItems.value = adjustedItems;
+        showStockAdjustDialog.value = true;
+      }
+      if (stockOnlyCount > 0) {
+        ElMessage.info(`Actualizamos el stock disponible de ${stockOnlyCount} producto(s).`);
+      }
+    }
+  } catch (e) {
+    console.error('Error al sincronizar/validar stock al abrir carrito:', e);
+  }
+};
+
+watch(isOpen, async (open) => {
+  if (open) await validateStockOnOpen();
+});
 
 const goToPayment = async () => {
   isOpen.value = false;
@@ -76,9 +108,31 @@ window.addEventListener('resize', checkMobile);
 onUnmounted(() => {
   window.removeEventListener('resize', checkMobile);
 });
+
+const showStockAdjustDialog = ref(false);
+const stockAdjustItems = ref<Array<{ name: string; from: number; to: number }>>([]);
 </script>
 
 <template>
+  <el-dialog 
+    v-model="showStockAdjustDialog" 
+    title="Ajuste por stock insuficiente" 
+    :width="isMobile ? '90%' : '520px'" 
+    :close-on-click-modal="false"
+    align-center
+  >
+    <div class="space-y-2">
+      <p class="text-sm">Por stock insuficiente, modificamos la cantidad de:</p>
+      <ul class="text-sm list-disc pl-5">
+        <li v-for="item in stockAdjustItems" :key="item.name">
+          {{ item.name }} ({{ item.from }} → {{ item.to }})
+        </li>
+      </ul>
+    </div>
+    <template #footer>
+      <el-button type="primary" @click="showStockAdjustDialog = false" class="!text-sm md:!text-base">Entendido</el-button>
+    </template>
+  </el-dialog>
   <el-drawer 
     class="drawer" 
     v-model="isOpen" 
@@ -97,8 +151,7 @@ onUnmounted(() => {
     <template #default>
       <div class="w-full border-t-2 pt-1 border-slate-300"></div>
       
-      <!-- Componente de prueba de validación de stock -->
-      <StockValidationTest />
+
       
       <!-- Mensaje de procesamiento más elegante -->
       <div v-if="isProcessingPayment" class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-4 mb-4">
