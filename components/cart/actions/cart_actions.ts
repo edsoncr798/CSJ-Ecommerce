@@ -24,10 +24,27 @@ export async function addToCart(userId: string, product: ICartProduct, quantity:
 
         if (existingProductIndex > -1) {
             // Si el producto ya existe, actualizar la cantidad
-            currentCart[existingProductIndex].quantity += quantity;
+            const existing = currentCart[existingProductIndex];
+            const maxQty = product.stock; // stock disponible pasado desde UI
+            const newQty = existing.quantity + quantity;
+            if (newQty > maxQty) {
+                const allowed = Math.max(0, maxQty - existing.quantity);
+                if (allowed > 0) {
+                    existing.quantity += allowed;
+                    ElMessage.warning(`Solo puedes agregar ${allowed} unidad(es) adicionales. Stock disponible: ${maxQty}`);
+                } else {
+                    ElMessage.warning(`No puedes agregar más. Stock disponible: ${maxQty}`);
+                }
+            } else {
+                existing.quantity = newQty;
+            }
         } else {
             // Si no existe, agregar el nuevo producto
-            currentCart.push({ ...product, quantity });
+            const addQty = Math.min(quantity, product.stock);
+            if (quantity > product.stock) {
+                ElMessage.warning(`Cantidad ajustada al stock disponible: ${product.stock}`);
+            }
+            currentCart.push({ ...product, quantity: addQty });
         };
 
         // Actualizamos firestore

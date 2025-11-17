@@ -39,7 +39,7 @@ defineEmits(['go-to-product'])
         <div class="p-4 flex flex-col justify-between h-[160px]">
           <h3 @click="$emit('go-to-product', similar.Id)" class="text-sm font-semibold text-[#001e4c] mb-1">{{
             similar.Nombre }}</h3>
-          <p class="text-gray-700 text-sm mb-2">Stock disponible: {{ similar.StockFisico }}</p>
+          <p class="text-gray-700 text-sm mb-2">Stock disponible: {{ similar.StockFisico - similar.StockPorEntregar}}</p>
           <p class="text-yellow-600 font-bold mb-3">{{ formatCurrency(similar.PrecioUnidadBase) }}</p>
         </div>
       </div>
