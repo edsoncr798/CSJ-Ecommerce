@@ -100,8 +100,8 @@ onMounted(() => {
               <span class="font-bold">Numero Compra #{{ order.NumCp }}</span>
               <span class="ml-4 text-sm text-gray-500">{{ formatFechaHora(order.Hora) }}</span>
             </div>
-            <el-tag :type="order.Estado === 'TOTAL' ? 'success' : 'danger'">
-              {{ order.Estado === 'TOTAL' ? 'COMPLETADO' : 'CANCELADO' }}
+            <el-tag :type="order.Estado === 'TOTAL' ? 'success' : 'warning'">
+              {{ order.Estado === 'TOTAL' ? 'APROBADO' : 'PENDIENTE' }}
             </el-tag>
           </div>
         </template>

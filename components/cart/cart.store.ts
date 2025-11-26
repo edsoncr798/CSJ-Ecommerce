@@ -99,18 +99,25 @@ const mutations = {
     },
     adjustQuantitiesToStock: async (invalidItems: Array<{productId: number, availableStock: number}>) => {
         let hasChanges = false;
+        const remaining: ICartProduct[] = [];
         invalidItems.forEach(item => {
             const product = state.cartProducts.find(p => p.id === item.productId);
             if (product) {
                 const beforeQty = product.quantity;
                 const beforeStock = product.stock;
-                product.quantity = Math.min(product.quantity, item.availableStock);
-                product.stock = item.availableStock; // Actualizar stock mostrado
-                if (product.quantity !== beforeQty || product.stock !== beforeStock) {
+                const nextQty = Math.min(product.quantity, item.availableStock);
+                const nextStock = item.availableStock;
+                if (nextQty !== beforeQty || nextStock !== beforeStock) {
                     hasChanges = true;
+                }
+                if (nextQty > 0) {
+                    remaining.push({ ...product, quantity: nextQty, stock: nextStock });
                 }
             }
         });
+        state.cartProducts = state.cartProducts
+            .filter(p => !invalidItems.some(i => i.productId === p.id))
+            .concat(remaining);
         
         // Recalcular totales
         const activeProducts = state.cartProducts.filter(p => p.status !== 'processing');
@@ -136,10 +143,12 @@ const mutations = {
 
     // Sincroniza stock desde la API y ajusta cantidades si exceden el disponible.
     // Persiste en Firebase/localStorage solo si hubo cambios reales de stock/cantidad.
-    syncStockFromAPI: async (): Promise<{ changed: boolean; adjustedCount: number; stockOnlyCount: number; }> => {
+    syncStockFromAPI: async (): Promise<{ changed: boolean; adjustedCount: number; stockOnlyCount: number; zeroQtyItems: Array<{ id: number; name: string; from: number }> }> => {
         let changed = false;
-        let adjustedCount = 0; // cantidad ajustada por exceso
-        let stockOnlyCount = 0; // solo stock cambiado (ej. 2 -> 5) sin tocar quantity
+        let adjustedCount = 0;
+        let stockOnlyCount = 0;
+        const newProducts: ICartProduct[] = [];
+        const zeroQtyItems: Array<{ id: number; name: string; from: number }> = [];
 
         for (const product of state.cartProducts) {
             if (product.status === 'active') {
@@ -150,37 +159,42 @@ const mutations = {
                     const beforeQty = product.quantity;
                     const beforeStock = product.stock;
 
-                    // Ajustar quantity si excede el stock disponible
+                    let nextQty = beforeQty;
                     if (beforeQty > availableStock) {
-                        product.quantity = availableStock;
+                        nextQty = availableStock;
                         adjustedCount++;
                     }
 
-                    // Actualizar stock siempre al valor actual
-                    if (beforeStock !== availableStock) {
-                        product.stock = availableStock;
-                        // Si quantity no fue ajustada, contar como cambio de stock únicamente
-                        if (beforeQty <= availableStock) {
-                            stockOnlyCount++;
-                        }
+                    const nextStock = availableStock;
+                    if (beforeStock !== availableStock && beforeQty <= availableStock) {
+                        stockOnlyCount++;
                     }
 
-                    if (product.quantity !== beforeQty || product.stock !== beforeStock) {
+                    if (nextQty <= 0 && beforeQty > 0) {
+                        zeroQtyItems.push({ id: product.id, name: product.name, from: beforeQty });
+                    }
+
+                    if (nextQty !== beforeQty || nextStock !== beforeStock) {
                         changed = true;
                     }
+
+                    newProducts.push({ ...product, quantity: nextQty, stock: nextStock });
                 } catch (error) {
                     console.error(`Error al sincronizar stock del producto ${product.id}:`, error);
+                    newProducts.push(product);
                 }
+            } else {
+                newProducts.push(product);
             }
         }
 
-        // Recalcular totales
+        state.cartProducts = newProducts;
+
         const activeProducts = state.cartProducts.filter(p => p.status !== 'processing');
         state.totalQuantity = activeProducts.reduce((total, p) => total + p.quantity, 0);
         state.totalPrice = activeProducts.reduce((total, p) => total + (p.price * p.quantity), 0);
         state.totalWeight = activeProducts.reduce((total, p) => total + (p.weight * p.quantity), 0);
 
-        // Persistir solo si hubo cambios
         if (changed) {
             try {
                 const userUid = profileStorage.getUsers()?.uid;
@@ -195,7 +209,7 @@ const mutations = {
             }
         }
 
-        return { changed, adjustedCount, stockOnlyCount };
+        return { changed, adjustedCount, stockOnlyCount, zeroQtyItems };
     }
 }
 

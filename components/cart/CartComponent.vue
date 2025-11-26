@@ -5,7 +5,7 @@ import { ElMessage } from "element-plus";
 import { formatCurrency } from "@/composables/utils";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import { faLock } from "@fortawesome/free-solid-svg-icons";
-import { getCart } from "./actions/cart_actions";
+import { getCart, removeFromCart } from "./actions/cart_actions";
 import cartStore from "@/components/cart/cart.store";
 import ProductCartInfo from "@/components/cart/components/ProductCartInfo.vue";
 import profileStorage from "../auth/profile.storage";
@@ -15,6 +15,7 @@ import emptyCart from '@/static/images/SVG/empty-cart.svg'
 
 const isLoading = ref(false);
 const isMounted = ref(false);
+const isValidatingStock = ref(false);
 const router = useRouter();
 const userUid = computed(() => profileStorage.getUsers().uid);
 const cartProducts = computed(() => cartStore.getCartProducts());
@@ -47,8 +48,9 @@ const isOpen = computed({
 // Validar/sincronizar stock automáticamente al abrir el carrito
 const validateStockOnOpen = async () => {
   try {
+    isValidatingStock.value = true;
     const before = cartStore.getCartProducts().map(p => ({ id: p.id, name: p.name, quantity: p.quantity, stock: p.stock, status: p.status }));
-    const { changed, adjustedCount, stockOnlyCount } = await cartStore.syncStockFromAPI();
+    const { changed, adjustedCount, stockOnlyCount, zeroQtyItems } = await cartStore.syncStockFromAPI();
     if (changed) {
       if (adjustedCount > 0) {
         const after = cartStore.getCartProducts();
@@ -60,6 +62,7 @@ const validateStockOnOpen = async () => {
           })
           .filter(Boolean) as Array<{ name: string; from: number; to: number }>;
         stockAdjustItems.value = adjustedItems;
+        stockRemovedItems.value = zeroQtyItems.map(i => ({ name: i.name, from: i.from }));
         showStockAdjustDialog.value = true;
       }
       if (stockOnlyCount > 0) {
@@ -68,6 +71,8 @@ const validateStockOnOpen = async () => {
     }
   } catch (e) {
     console.error('Error al sincronizar/validar stock al abrir carrito:', e);
+  } finally {
+    isValidatingStock.value = false;
   }
 };
 
@@ -76,11 +81,13 @@ watch(isOpen, async (open) => {
 });
 
 const goToPayment = async () => {
+  if (isValidatingStock.value) return;
   isOpen.value = false;
   await router.push('/checkoutPage');
 }
 
 const goToCartDetails = async () => {
+  if (isValidatingStock.value) return;
   isOpen.value = false;
   await router.push('/cartDetailsPage')
 }
@@ -111,6 +118,21 @@ onUnmounted(() => {
 
 const showStockAdjustDialog = ref(false);
 const stockAdjustItems = ref<Array<{ name: string; from: number; to: number }>>([]);
+const stockRemovedItems = ref<Array<{ name: string; from: number }>>([]);
+const confirmStockAdjust = async () => {
+  const uid = userUid.value;
+  if (!uid) {
+    showStockAdjustDialog.value = false;
+    return;
+  }
+  const zeros = cartStore.getCartProducts().filter(p => p.status !== 'processing' && p.quantity <= 0);
+  for (const item of zeros) {
+    await removeFromCart(uid, item.id);
+  }
+  showStockAdjustDialog.value = false;
+  stockAdjustItems.value = [];
+  stockRemovedItems.value = [];
+};
 </script>
 
 <template>
@@ -128,9 +150,15 @@ const stockAdjustItems = ref<Array<{ name: string; from: number; to: number }>>(
           {{ item.name }} ({{ item.from }} → {{ item.to }})
         </li>
       </ul>
+      <p v-if="stockRemovedItems.length" class="text-sm mt-2">Se eliminarán del carrito por falta de stock:</p>
+      <ul v-if="stockRemovedItems.length" class="text-sm list-disc pl-5">
+        <li v-for="item in stockRemovedItems" :key="item.name">
+          {{ item.name }} ({{ item.from }} → 0)
+        </li>
+      </ul>
     </div>
     <template #footer>
-      <el-button type="primary" @click="showStockAdjustDialog = false" class="!text-sm md:!text-base">Entendido</el-button>
+      <el-button type="primary" @click="confirmStockAdjust" class="!text-sm md:!text-base">Entendido</el-button>
     </template>
   </el-dialog>
   <el-drawer 
@@ -194,8 +222,8 @@ const stockAdjustItems = ref<Array<{ name: string; from: number; to: number }>>(
 
         <div :class="totalPrice <= minAmount || isProcessingPayment ? '' : 'btn_pay1'" class="flex flex-col gap-1">
           <el-button 
-            :disabled="totalPrice <= minAmount || isProcessingPayment" 
-            :loading="isProcessingPayment"
+            :disabled="totalPrice <= minAmount || isProcessingPayment || isValidatingStock" 
+            :loading="isProcessingPayment || isValidatingStock"
             @click="goToPayment" 
             size="large" 
             type="primary"
@@ -204,7 +232,7 @@ const stockAdjustItems = ref<Array<{ name: string; from: number; to: number }>>(
             {{ isProcessingPayment ? 'Procesando pago...' : 'Página de pago' }}
           </el-button>
           <el-button 
-            :disabled="!userUid || isProcessingPayment" 
+            :disabled="!userUid || isProcessingPayment || isValidatingStock" 
             @click="goToCartDetails" 
             class="btn_pay2 !text-sm md:!text-base" 
             size="large" 

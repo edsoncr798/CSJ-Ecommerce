@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import profileStorage from '@/components/auth/profile.storage';
-import { confirmOrder } from '../actions/createOrder';
+//import { confirmOrder } from '../actions/createOrder';
 import checkStore from '../check.store';
 import { removeAllFromCart } from '@/components/cart/actions/cart_actions';
 import { ElMessage } from 'element-plus';
@@ -39,7 +39,7 @@ const isCloseModal = computed({
 
 const handleClick = async () => {
     isCloseModal.value = false;
-    await confirmOrder(props.order_id);
+    //await confirmOrder(props.order_id);
     await removeAllFromCart(userId.value);
     ElMessage({
         message: '¡Pedido confirmado exitosamente!',

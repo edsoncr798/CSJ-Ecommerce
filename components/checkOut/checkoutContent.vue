@@ -3,6 +3,7 @@ import { ElMessage } from 'element-plus';
 import profileStorage from '../auth/profile.storage';
 import cartStore from '../cart/cart.store';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
+import { confirmOrder } from './actions/createOrder';
 import { CircleCheckFilled } from '@element-plus/icons-vue';
 import { faBagShopping, faMapLocation, faPenToSquare, faCheck } from '@fortawesome/free-solid-svg-icons';
 import { insertOrder } from './actions/createOrder';
@@ -173,9 +174,7 @@ const createOrder = async () => {
       return;
     }
 
-    // Marcar productos como procesando después de crear la orden exitosamente
-    cartStore.setProductsProcessing(order_id.toString());
-    cartStore.setProcessingPayment(true);
+    // Marcar procesamiento solo en métodos que requieren espera (se aplicará en Kashio)
 
     const payload = {
       order_id,
@@ -189,6 +188,7 @@ const createOrder = async () => {
     if (paymentMethod.value === EPaymentMethod.cash) {
       isLoading.value = false;
       isOpenModalConfirmOrder.value = true
+      await confirmOrder(order_id);
       return;
     }
 
@@ -216,6 +216,10 @@ const createOrder = async () => {
       const kashioSocket = useKashioSocket();
 
       kashioSocket.joinPaymentRoom(order_id);
+
+      // Activar estado de procesamiento solo para Kashio
+      cartStore.setProductsProcessing(order_id.toString());
+      cartStore.setProcessingPayment(true);
 
       kashioSocket.onPaymentStatus(order_id, {
         onSuccess: (data) => {
