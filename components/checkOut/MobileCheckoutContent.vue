@@ -9,6 +9,7 @@ import { insertOrder } from './actions/createOrder';
 import { EPaymentMethod, type IKashioData, type IListAddress } from '@/module/intarfaces';
 import checkStore from './check.store';
 import { apiFetch } from '@/services/apiService';
+import { confirmOrder } from './actions/createOrder';
 import { useKashioSocket } from '@/composables/useKashioSocket';
 
 
@@ -258,9 +259,7 @@ const createOrder = async () => {
             return;
         }
 
-        // Marcar productos como procesando después de crear la orden exitosamente
-        cartStore.setProductsProcessing(order_id.toString());
-        cartStore.setProcessingPayment(true);
+        // Marcar procesamiento solo en métodos que requieren espera (se aplicará en Kashio)
 
         const payload = {
             order_id,
@@ -274,6 +273,7 @@ const createOrder = async () => {
         if (paymentMethod.value === EPaymentMethod.cash) {
             isLoading.value = false;
             isOpenModalConfirmOrder.value = true
+            await confirmOrder(order_id);
             return;
         }
 
@@ -304,6 +304,10 @@ const createOrder = async () => {
             // Conectar y unirse a la sala
             kashioSocket.connect();
             kashioSocket.joinPaymentRoom(order_id);
+
+            // Activar estado de procesamiento solo para Kashio
+            cartStore.setProductsProcessing(order_id.toString());
+            cartStore.setProcessingPayment(true);
 
             // Configurar los callbacks de pago
             // Configurar los callbacks de pago
