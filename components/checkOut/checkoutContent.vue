@@ -236,6 +236,7 @@ const orderData = computed(() => ({
       });
       return;
     }
+    console.log('items a enviar (checkout web):', itemsToSend.map(i => ({ IdProducto: i.IdProducto, IdUnidad: i.IdUnidad, Cantidad: i.Cantidad, Precio: i.Precio, Peso: i.Peso })));
     isLoading.value = true;
 
     const orderResponse = await insertOrder(orderData.value);

@@ -49,6 +49,11 @@ const packPriceRaw = computed<number | null>(() => {
   // Prefer pack price; support multiple API field names
   return (v as any).PrecioPorUnidadRef ?? (v as any).PrecioUnidadRef ?? null;
 });
+const selectedUnitId = computed<number | null>(() => {
+  const v = selectedVariant.value as any;
+  if (!v) return product.value?.IDUnidadBase ?? null;
+  return v.IDUnidadReferencia ?? v.IdUnidadReferencia ?? v.IDUnidadBase ?? v.IdUnidadBase ?? product.value?.IDUnidadReferencia ?? null;
+});
 const displayPrice = computed<number>(() => {
   if (selectedMode.value === 'pack') {
     return packPriceRaw.value ?? (product.value?.PrecioUnidadRef ?? product.value?.PrecioUnidadBase ?? 0);
@@ -75,7 +80,6 @@ const savingsText = computed(() => {
   const factor = selectedVariant.value?.Factor ?? product.value?.Factor ?? 1;
   return savings > 0 ? `Ahorro por unidad S/ ${savings.toFixed(2)} (x${factor})` : '';
 });
-
 watch(selectedMode, () => {
   amount.value = 1;
 });
@@ -100,6 +104,19 @@ const displayStock = computed(() => {
     return Math.floor(stockDisponibleBase / unitsPerPack);
   }
   return stockDisponibleBase;
+});
+const canSelectPack = computed(() => {
+  const stockFisico = product.value?.StockFisico || 0;
+  const stockPorEntregar = product.value?.StockPorEntregar || 0;
+  const stockDisponibleBase = Math.max(0, stockFisico - stockPorEntregar);
+  const unitsPerPack = selectedVariant.value?.Factor ?? product.value?.Factor ?? 1;
+  if (!unitsPerPack || unitsPerPack <= 0) return false;
+  return Math.floor(stockDisponibleBase / unitsPerPack) >= 1;
+});
+watch([selectedMode, canSelectPack], () => {
+  if (selectedMode.value === 'pack' && !canSelectPack.value) {
+    selectedMode.value = 'base';
+  }
 });
 
 const fetchData = async () => {
@@ -177,17 +194,19 @@ const addProductToCart = async () => {
       status?: 'active' | 'processing' | 'completed' | 'failed';
       processingOrderId?: string | null;
     };
-    if (selectedMode.value === 'pack' && selectedVariant.value) {
-      const unitsPerPack = selectedVariant.value.Factor ?? product.value.Factor ?? 1;
+    if (selectedMode.value === 'pack') {
+      const unitsPerPack = (selectedVariant.value?.Factor ?? product.value.Factor ?? 1);
       const packsAvailable = Math.floor(stockDisponibleBase / unitsPerPack);
+      const idUnidadPack = selectedUnitId.value ?? product.value.IDUnidadReferencia;
+      const precioPack = packPriceRaw.value ?? product.value.PrecioUnidadRef ?? selectedVariant.value?.PrecioPorUnidadRef ?? product.value.PrecioUnidadBase;
       cartProducts = {
         id: product.value.Id,
         image: product.value.ImagenProducto,
         name: product.value.Nombre,
-        price: (packPriceRaw.value ?? selectedVariant.value.PrecioPorUnidadRef),
+        price: precioPack,
         stock: packsAvailable,
-        idUnidad: (selectedVariant.value as any).IdUnidadReferencia ?? (selectedVariant.value as any).IDUnidadReferencia ?? product.value.IDUnidadReferencia,
-        weight: (product.value.Peso || 0) * unitsPerPack,
+        idUnidad: idUnidadPack,
+        weight: (selectedVariant.value?.Peso ?? (product.value.Peso || 0) * unitsPerPack),
         quantity: Math.min(amount.value, packsAvailable),
         status: 'active' as const,
         processingOrderId: null,
@@ -329,7 +348,7 @@ onMounted(async () => {
           </div>
           <!-- Mostrar stock disponible -->
           <p class="text-sm text-slate-500 mt-1">
-            Stock disponible: {{ displayStock }}
+            Stock disponible: {{ displayStock }} {{ selectedMode === 'pack' ? 'packs' : '' }}
           </p>
           
         </div>

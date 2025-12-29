@@ -309,6 +309,7 @@ const createOrder = async () => {
             });
             return;
         }
+        console.log('items a enviar (checkout móvil):', itemsToSend.map(i => ({ IdProducto: i.IdProducto, IdUnidad: i.IdUnidad, Cantidad: i.Cantidad, Precio: i.Precio, Peso: i.Peso })));
         isLoading.value = true;
         const orderResponse = await insertOrder(orderData.value);
         const order_id = orderResponse.data.IdCp;

@@ -5,6 +5,7 @@ export const getProductById = async (productId: string) => {
 
     try {
         const productData = await apiFetch(api_url);
+        console.log('productData id:', productData);
         return productData; // Devuelve los datos del producto
     } catch (error) {
         console.error('Error al obtener el producto:', error);
