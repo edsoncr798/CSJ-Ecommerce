@@ -18,18 +18,21 @@ const totalWeight = computed(() => cartStore.getTotalWeight());
 const userData = computed(() => profileStorage.getUsers());
 const rucData = computed(() => profileStorage.getRucData());
 const paymentMethod = computed(() => checkStore.getSelectedPaymentType());
-const orderId = ref(0);
-const router = useRouter();
-const isLoading = ref(false);
-const isAcceptTerm = ref(false);
-const paymentData = ref<IKashioData>();
+  const orderId = ref(0);
+  const router = useRouter();
+  const isLoading = ref(false);
+  const isAcceptTerm = ref(false);
+  const paymentData = ref<IKashioData>();
+  const isValidatingStock = ref(false);
 
 // ✅ Variables para tooltip automático
 const showTooltipOnHover = ref(false);
 
 // ✅ Computed para validar si se puede proceder con el pago
 const canProceedPayment = computed(() => {
-  return isAcceptTerm.value && paymentMethod.value && paymentMethod.value !== 0;
+  const hasItems = cartProducts.value.some(p => p.status === 'active' && p.quantity > 0);
+  const hasPositiveTotal = Number(totalPrice.value) > 0;
+  return isAcceptTerm.value && paymentMethod.value && paymentMethod.value !== 0 && hasItems && hasPositiveTotal;
 });
 
 // ✅ Computed para generar el mensaje de validación específico (actualizado en tiempo real)
@@ -56,6 +59,39 @@ const isCheck = () => {
   isAcceptTerm.value = !isAcceptTerm.value;
 }
 
+const showStockAdjustDialog = ref(false);
+const stockAdjustItems = ref<Array<{ name: string; from: number; to: number; available: number }>>([]);
+const stockRemovedItems = ref<Array<{ name: string; from: number }>>([]);
+const hasShownStockDialogOnEnter = ref(false);
+
+const validateStockOnCheckoutEnter = async () => {
+  try {
+    isValidatingStock.value = true;
+    const before = cartStore.getCartProducts().filter(p => p.status === 'active');
+    const { changed, zeroQtyItems } = await cartStore.syncStockFromAPI();
+    const after = cartStore.getCartProducts().filter(p => p.status === 'active');
+    isValidatingStock.value = false;
+    if (changed) {
+      const changes: Array<{ name: string; from: number; to: number; available: number }> = [];
+      const removed: Array<{ name: string; from: number }> = [];
+      after.forEach(p => {
+        const prev = before.find(b => b.id === p.id);
+        if (prev && prev.quantity !== p.quantity) {
+          changes.push({ name: p.name, from: prev.quantity, to: p.quantity, available: p.stock });
+        }
+      });
+      before.forEach(b => {
+        const now = after.find(a => a.id === b.id);
+        if (!now || (now && now.quantity === 0 && b.quantity > 0)) {
+          removed.push({ name: b.name, from: b.quantity });
+        }
+      });
+      stockAdjustItems.value = changes;
+      stockRemovedItems.value = zeroQtyItems.map(i => ({ name: i.name, from: i.from }));
+      showStockAdjustDialog.value = true;
+    }
+  } catch {}
+};
 // ✅ Función simplificada para manejar el click del botón pagar
 const handlePaymentClick = () => {
   if (!canProceedPayment.value) {
@@ -127,6 +163,9 @@ onMounted(() => {
     }
   }
 });
+onMounted(async () => {
+  await validateStockOnCheckoutEnter();
+});
 
 // **Actualizar la dirección y guardarla en profileStorage**
 watch(deliveryAddress, (newAddress) => {
@@ -142,7 +181,9 @@ const orderData = computed(() => ({
   TotalVenta: totalPrice.value,
   Peso: totalWeight.value,
   TipoCp: paymentMethod.value,
-  items: cartProducts.value.map(product => ({
+  items: cartProducts.value
+    .filter(product => product.status === 'active' && product.quantity > 0)
+    .map(product => ({
     IdProducto: product.id,
     IdUnidad: product.idUnidad,
     Peso: product.weight * product.quantity,
@@ -153,10 +194,48 @@ const orderData = computed(() => ({
   })),
 }));
 
-const createOrder = async () => {
-  const api_urlVisa = '/payment/openpay/initialize'
-  const api_urlKashio = '/payment/kashio/initialize'
-  try {
+  const createOrder = async () => {
+    const api_urlVisa = '/payment/openpay/initialize'
+    const api_urlKashio = '/payment/kashio/initialize'
+    try {
+    isValidatingStock.value = true;
+    const before = cartStore.getCartProducts().filter(p => p.status === 'active');
+    const { changed, adjustedCount, stockOnlyCount, zeroQtyItems } = await cartStore.syncStockFromAPI();
+    const after = cartStore.getCartProducts().filter(p => p.status === 'active');
+    isValidatingStock.value = false;
+    if (changed) {
+      if (hasShownStockDialogOnEnter.value) return;
+      const changes: Array<{ name: string; from: number; to: number; available: number }> = [];
+      const removed: Array<{ name: string; from: number }> = [];
+      after.forEach(p => {
+        const prev = before.find(b => b.id === p.id);
+        if (prev && prev.quantity !== p.quantity) {
+          changes.push({ name: p.name, from: prev.quantity, to: p.quantity, available: p.stock });
+        }
+      });
+      before.forEach(b => {
+        const now = after.find(a => a.id === b.id);
+        if (!now || (now && now.quantity === 0 && b.quantity > 0)) {
+          removed.push({ name: b.name, from: b.quantity });
+        }
+      });
+      stockAdjustItems.value = changes;
+      stockRemovedItems.value = zeroQtyItems.map(i => ({ name: i.name, from: i.from }));
+      showStockAdjustDialog.value = true;
+      hasShownStockDialogOnEnter.value = true;
+      return;
+    }
+    const itemsToSend = orderData.value.items;
+    const totalToSend = Number(orderData.value.TotalVenta);
+    if (!itemsToSend || itemsToSend.length === 0 || !totalToSend || totalToSend <= 0) {
+      ElMessage({
+        type: 'warning',
+        message: 'No puede crear una orden vacía o con total 0. Revise su carrito.',
+        duration: 5000,
+        icon: CircleCheckFilled,
+      });
+      return;
+    }
     isLoading.value = true;
 
     const orderResponse = await insertOrder(orderData.value);
@@ -287,6 +366,28 @@ const createOrder = async () => {
   <check-out-components-store-payment-view v-if="paymentData" v-model="isOpenModalKashio" :payment="paymentData" />
   <check-out-components-confirm-order v-model="isOpenModalConfirmOrder" :order_id="orderId" />
   <shared-new-address-modal v-model="isOpenModalAddress" />
+  <el-dialog v-model="showStockAdjustDialog" title="Ajustes por stock" width="500px">
+    <div v-if="stockAdjustItems.length > 0" class="mb-4">
+      <h3 class="font-semibold mb-2">Se ajustaron cantidades</h3>
+      <ul>
+        <li v-for="it in stockAdjustItems" :key="it.name" class="text-sm">
+          {{ it.name }}: {{ it.from }} → {{ it.to }} (disponible {{ it.available }})
+        </li>
+      </ul>
+    </div>
+    <div v-if="stockRemovedItems.length > 0">
+      <h3 class="font-semibold mb-2">Productos sin stock</h3>
+      <ul>
+        <li v-for="it in stockRemovedItems" :key="it.name" class="text-sm">
+          {{ it.name }}: removido (antes {{ it.from }})
+        </li>
+      </ul>
+    </div>
+    <template #footer>
+      <el-button type="primary" @click="() => { showStockAdjustDialog = false; }">Entendido</el-button>
+      <el-button @click="() => { showStockAdjustDialog = false; router.push('/cartDetailsPage'); }">Ir al carrito</el-button>
+    </template>
+  </el-dialog>
   <article class="w-[80%] min-h-[calc(100vh-40px)] gap-5 pt-5 mt-10 flex justify-between overflow-y-auto">
     <div class="w-[70%]">
       <h1 class="text-3xl font-semibold">Verificar</h1>
@@ -382,7 +483,7 @@ const createOrder = async () => {
                 class="w-full" 
                 type="primary" 
                 round
-                :disabled="!canProceedPayment"
+                :disabled="!canProceedPayment || isValidatingStock"
                 @click="handlePaymentClick"
               >
                 Pagar

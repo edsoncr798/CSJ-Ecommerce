@@ -16,6 +16,20 @@ export async function getProductsFromDb() {
     }
 };
 
+export async function getProductsWholeSalePrices(idProduct: number){
+    const API_URL = `/products/wholesale/${idProduct}`;
+    try{
+        const response = await apiFetch(API_URL);
+
+        if(response && response.data){
+            productStore.setWholeSalePrices(response.data);
+            console.log('precios por cantidad montados: ', response.data);
+        }
+    }catch(error){
+        console.error('Error al realizar la busqueda:', error);
+    }
+}
+
 
 export async function searchProducts(searchQuery:string) {
     const API_URL = `/products/search?text=${searchQuery}`

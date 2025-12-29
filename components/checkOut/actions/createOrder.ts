@@ -6,8 +6,17 @@ import { WarningFilled } from '@element-plus/icons-vue';
 
 const API_URL = '/order/new'
 
-export const insertOrder = async (data: {}) => {
+export const insertOrder = async (data: any) => {
     try{
+        if (!data || !Array.isArray(data.items) || data.items.length === 0 || Number(data.TotalVenta) <= 0) {
+            ElMessage({
+                type: 'warning',
+                message: 'No puede crear una orden vacía o con total 0. Revise su carrito.',
+                duration: 5000,
+                icon: WarningFilled,
+            });
+            throw new Error('Orden inválida: sin items o total 0');
+        }
         const response = await apiFetch(API_URL, {
             method: 'POST',
             body: JSON.stringify(data)

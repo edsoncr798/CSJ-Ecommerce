@@ -77,7 +77,7 @@ const mutations = {
             if (product.status === 'active') { // Solo validar productos activos
                 try {
                     const stockData = await getProductStock(product.id);
-                    const availableStock = stockData.StockFisico - stockData.StockPorEntregar;
+                    const availableStock = Math.max(0, stockData.StockFisico - stockData.StockPorEntregar);
                     
                     if (product.quantity > availableStock) {
                         invalidItems.push({
@@ -105,8 +105,9 @@ const mutations = {
             if (product) {
                 const beforeQty = product.quantity;
                 const beforeStock = product.stock;
-                const nextQty = Math.min(product.quantity, item.availableStock);
-                const nextStock = item.availableStock;
+                const safeAvailable = Math.max(0, item.availableStock);
+                const nextQty = Math.min(product.quantity, safeAvailable);
+                const nextStock = safeAvailable;
                 if (nextQty !== beforeQty || nextStock !== beforeStock) {
                     hasChanges = true;
                 }
@@ -154,7 +155,7 @@ const mutations = {
             if (product.status === 'active') {
                 try {
                     const stockData = await getProductStock(product.id);
-                    const availableStock = stockData.StockFisico - stockData.StockPorEntregar;
+                    const availableStock = Math.max(0, stockData.StockFisico - stockData.StockPorEntregar);
 
                     const beforeQty = product.quantity;
                     const beforeStock = product.stock;
@@ -178,7 +179,9 @@ const mutations = {
                         changed = true;
                     }
 
-                    newProducts.push({ ...product, quantity: nextQty, stock: nextStock });
+                    if (nextQty > 0) {
+                        newProducts.push({ ...product, quantity: nextQty, stock: nextStock });
+                    }
                 } catch (error) {
                     console.error(`Error al sincronizar stock del producto ${product.id}:`, error);
                     newProducts.push(product);

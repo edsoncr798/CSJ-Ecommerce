@@ -5,10 +5,11 @@ import ProductDetailsSkeleton from "@/components/skeleton/productDetails-skeleto
 import { formatCurrency } from "@/composables/utils";
 import { addToCart } from '@/components/cart/actions/cart_actions';
 import profileStorage from '@/components/auth/profile.storage';
-import type { IProduct } from '@/module/intarfaces';
+import type { IProduct, IWholeSalePrices } from '@/module/intarfaces';
 import { faImage, faMinus, faPlus } from "@fortawesome/free-solid-svg-icons";
 import { ElMessage } from 'element-plus';
 import productStore from '@/components/products/product.store';
+import { getProductsWholeSalePrices } from '@/components/products/actions/product_actions';
 
 const similarProductsCards = defineAsyncComponent(() => import('@/components/products/components/similarProductsCard.vue'))
 const AddedToCartAnimation = defineAsyncComponent(() => import('@/components/shared/AddedToCartAnimation.vue'));
@@ -18,19 +19,104 @@ const userId = computed(() => profileStorage.getUsers()?.uid)
 const allProducts = computed(() => productStore.getProducts());
 
 const product = ref<IProduct | null>(null);
+const productWholeSalePrices = computed(() => productStore.getWholeSalePrices());
 const amount = ref(1);
 const router = useRouter();
+const selectedMode = ref<'base' | 'pack'>('base');
+const wholeSaleList = computed<IWholeSalePrices[]>(() => {
+  const data = productWholeSalePrices.value as any;
+  if (Array.isArray(data)) {
+    if (data.length > 0 && Array.isArray(data[0])) return data[0] as IWholeSalePrices[];
+    return data as IWholeSalePrices[];
+  }
+  return data ? [data as IWholeSalePrices] : [];
+});
+const selectedVariant = computed<IWholeSalePrices | null>(() => {
+  return wholeSaleList.value.length > 0 ? wholeSaleList.value[0] : null;
+});
+const baseLabel = computed(() => product.value?.UnidadBase);
+const packLabel = computed(() => {
+  const v = selectedVariant.value;
+  if (!v) return product.value?.UnidadReferencia || '';
+  const suffix = v.Factor && v.Factor > 1 ? ` X${v.Factor}` : '';
+  return `${v.UnidadReferencia}${suffix}`;
+});
+
+const baseUnitPrice = computed(() => product.value?.PrecioUnidadBase ?? 0);
+const packPriceRaw = computed<number | null>(() => {
+  const v = selectedVariant.value;
+  if (!v) return null;
+  // Prefer pack price; support multiple API field names
+  return (v as any).PrecioPorUnidadRef ?? (v as any).PrecioUnidadRef ?? null;
+});
+const displayPrice = computed<number>(() => {
+  if (selectedMode.value === 'pack') {
+    return packPriceRaw.value ?? (product.value?.PrecioUnidadRef ?? product.value?.PrecioUnidadBase ?? 0);
+  }
+  return product.value?.PrecioUnidadBase ?? 0;
+});
+const packUnitPrice = computed(() => {
+  const v = selectedVariant.value;
+  if (!v) return null;
+  const factor = v.Factor ?? product.value?.Factor ?? 1;
+  if (!factor) return null;
+  const packPrice = packPriceRaw.value ?? 0;
+  return packPrice / factor;
+});
+const isPackBetter = computed(() => {
+  const p = packUnitPrice.value;
+  if (p == null) return false;
+  return p < baseUnitPrice.value;
+});
+const savingsText = computed(() => {
+  const p = packUnitPrice.value;
+  if (p == null) return '';
+  const savings = baseUnitPrice.value - p;
+  const factor = selectedVariant.value?.Factor ?? product.value?.Factor ?? 1;
+  return savings > 0 ? `Ahorro por unidad S/ ${savings.toFixed(2)} (x${factor})` : '';
+});
+
+watch(selectedMode, () => {
+  amount.value = 1;
+});
+
+const maxAmount = computed(() => {
+  const stockFisico = product.value?.StockFisico || 0;
+  const stockPorEntregar = product.value?.StockPorEntregar || 0;
+  const stockDisponibleBase = Math.max(0, stockFisico - stockPorEntregar);
+  if (selectedMode.value === 'pack') {
+    const unitsPerPack = selectedVariant.value?.Factor ?? product.value?.Factor ?? 1;
+    return Math.floor(stockDisponibleBase / unitsPerPack);
+  }
+  return stockDisponibleBase;
+});
+
+const displayStock = computed(() => {
+  const stockFisico = product.value?.StockFisico || 0;
+  const stockPorEntregar = product.value?.StockPorEntregar || 0;
+  const stockDisponibleBase = Math.max(0, stockFisico - stockPorEntregar);
+  if (selectedMode.value === 'pack') {
+    const unitsPerPack = selectedVariant.value?.Factor ?? product.value?.Factor ?? 1;
+    return Math.floor(stockDisponibleBase / unitsPerPack);
+  }
+  return stockDisponibleBase;
+});
 
 const fetchData = async () => {
   isLoading.value = true;
   try {
     product.value = await getProductById(idProduct as string);
+    if (product.value?.Id) {
+      await getProductsWholeSalePrices(product.value.Id);
+    }
     isLoading.value = false;
   } catch (error) {
     console.error('Error al cargar el producto:', error);
     isLoading.value = false;
   }
 };
+
+console.log('datos de wholeSale:', productWholeSalePrices.value);
 
 const similarProducts = computed(() => {
   if (!product.value) return [];
@@ -58,8 +144,16 @@ const incrementQuantity = () => {
   if (!product.value) return;
   const stockFisico = product.value?.StockFisico || 0;
   const stockPorEntregar = product.value?.StockPorEntregar || 0;
-  const stockDisponible = Math.max(0, stockFisico - stockPorEntregar);
-  if (amount.value < stockDisponible) {
+  const stockDisponibleBase = Math.max(0, stockFisico - stockPorEntregar);
+  if (selectedMode.value === 'pack') {
+    const unitsPerPack = selectedVariant.value?.Factor ?? product.value?.Factor ?? 1;
+    const packsAvailable = Math.floor(stockDisponibleBase / unitsPerPack);
+    if (amount.value < packsAvailable) {
+      amount.value++;
+    }
+    return;
+  }
+  if (amount.value < stockDisponibleBase) {
     amount.value++
   }
 };
@@ -70,19 +164,48 @@ const addedProduct = ref<{ name: string; image: string } | null>(null);
 
 const addProductToCart = async () => {
   if (userId.value && product.value) {
-    const stockDisponible = Math.max(0, (product.value?.StockFisico || 0) - (product.value?.StockPorEntregar || 0));
-    const cartProducts = {
-      id: product.value?.Id,
-      image: product.value?.ImagenProducto,
-      name: product.value?.Nombre,
-      price: product.value?.PrecioUnidadBase,
-      stock: stockDisponible,
-      idUnidad: product.value.IDUnidadBase,
-      weight: product.value.Peso,
-      quantity: Math.min(amount.value, stockDisponible),
-      status: 'active' as const,
-      processingOrderId: null,
+    const stockDisponibleBase = Math.max(0, (product.value?.StockFisico || 0) - (product.value?.StockPorEntregar || 0));
+    let cartProducts: {
+      id: number;
+      image: string;
+      name: string;
+      price: number;
+      stock: number;
+      idUnidad: number;
+      weight: number;
+      quantity: number;
+      status?: 'active' | 'processing' | 'completed' | 'failed';
+      processingOrderId?: string | null;
     };
+    if (selectedMode.value === 'pack' && selectedVariant.value) {
+      const unitsPerPack = selectedVariant.value.Factor ?? product.value.Factor ?? 1;
+      const packsAvailable = Math.floor(stockDisponibleBase / unitsPerPack);
+      cartProducts = {
+        id: product.value.Id,
+        image: product.value.ImagenProducto,
+        name: product.value.Nombre,
+        price: (packPriceRaw.value ?? selectedVariant.value.PrecioPorUnidadRef),
+        stock: packsAvailable,
+        idUnidad: (selectedVariant.value as any).IdUnidadReferencia ?? (selectedVariant.value as any).IDUnidadReferencia ?? product.value.IDUnidadReferencia,
+        weight: (product.value.Peso || 0) * unitsPerPack,
+        quantity: Math.min(amount.value, packsAvailable),
+        status: 'active' as const,
+        processingOrderId: null,
+      };
+    } else {
+      cartProducts = {
+        id: product.value.Id,
+        image: product.value.ImagenProducto,
+        name: product.value.Nombre,
+        price: product.value.PrecioUnidadBase,
+        stock: stockDisponibleBase,
+        idUnidad: product.value.IDUnidadBase,
+        weight: product.value.Peso,
+        quantity: Math.min(amount.value, stockDisponibleBase),
+        status: 'active' as const,
+        processingOrderId: null,
+      };
+    }
 
     // Mostrar la animación
     addedProduct.value = {
@@ -150,26 +273,65 @@ onMounted(async () => {
 
       <!-- Detalle del producto -->
       <div class="w-full max-w-[400px] flex flex-col gap-5 text-black">
-        <ul class="text-[#FFDB00] text-2xl font-extrabold">
-          <li class="w-full break-words">{{ product?.Nombre }}</li>
-          <li class="text-base font-thin text-slate-500 mt-1">SKU: {{ product?.Codigo }}</li>
-          <li class="text-2xl text-black mt-1">{{ formatCurrency(product?.PrecioUnidadBase) }}</li>
-        </ul>
+        <div class="price-block">
+          <div class="product-title text-[#FFDB00] text-2xl font-extrabold break-words">
+            {{ product?.Nombre }}
+          </div>
+          <div class="text-base font-thin text-slate-500 mt-1">SKU: {{ product?.Codigo }}</div>
+          <div class="text-2xl text-black mt-1 flex items-center gap-2">
+            {{ formatCurrency(displayPrice) }}
+            <el-tooltip v-if="isPackBetter" content="Mejor precio por caja: el costo por unidad dentro del pack es menor que el precio por unidad suelta" placement="top">
+              <span class="badge-better">Mejor precio por caja</span>
+            </el-tooltip>
+          </div>
+          <div class="price-meta">
+            <div v-if="selectedMode === 'pack' && packUnitPrice !== null" class="chip chip-muted responsive-text">
+              {{ formatCurrency(packUnitPrice as number) }} x {{ baseLabel }}
+            </div>
+            <div v-if="selectedMode === 'pack' && savingsText" class="chip chip-success responsive-text">
+              {{ savingsText }}
+            </div>
+          </div>
+        </div>
 
         <!-- Cantidad -->
-        <div>
-          <p class="text-slate-700 mb-1">Cantidad:</p>
-          <div class="flex w-[120px] justify-between h-[40px] items-center border-2 rounded-lg bg-white">
-            <button :class="amount <= 1 ? 'cursor-not-allowed opacity-50' : ''"
-              class="bg-slate-200 h-full text-black w-8 rounded-l-sm" @click="decrementQuantity">
-              <font-awesome-icon size="xs" :icon="faMinus" />
-            </button>
-            <span class="text-center w-8">{{ amount }}</span>
-            <button :class="amount >= Math.max(0, (product?.StockFisico || 0) - (product?.StockPorEntregar || 0)) ? 'cursor-not-allowed opacity-50' : ''"
-              class="bg-slate-200 h-full text-black w-8 rounded-r-sm" @click="incrementQuantity">
-              <font-awesome-icon size="xs" :icon="faPlus" />
-            </button>
+        <div class="flex flex-col gap-2 relative">
+          <div>
+            <p class="text-slate-700 mb-1">Cantidad:</p>
+            <div class="flex w-[120px] justify-between h-[40px] items-center border-2 rounded-lg bg-white">
+              <button :class="amount <= 1 ? 'cursor-not-allowed opacity-50' : ''"
+                class="bg-slate-200 h-full text-black w-8 rounded-l-sm" @click="decrementQuantity">
+                <font-awesome-icon size="xs" :icon="faMinus" />
+              </button>
+              <span class="text-center w-8">{{ amount }}</span>
+              <button :class="amount >= maxAmount ? 'cursor-not-allowed opacity-50' : ''"
+                class="bg-slate-200 h-full text-black w-8 rounded-r-sm" @click="incrementQuantity">
+                <font-awesome-icon size="xs" :icon="faPlus" />
+              </button>
+            </div>
           </div>
+
+          <div>
+            <p class="text-slate-700 mb-1">Compras por:</p>
+            <div class="unit-toggle">
+              <button
+                :class="selectedMode === 'base' ? 'unit-chip active' : 'unit-chip'"
+                @click="selectedMode = 'base'">
+                {{ baseLabel }}
+              </button>
+              <button
+                :disabled="!selectedVariant"
+                :class="selectedMode === 'pack' ? 'unit-chip active' : 'unit-chip'"
+                @click="selectedMode = 'pack'">
+                {{ packLabel }}
+              </button>
+            </div>
+          </div>
+          <!-- Mostrar stock disponible -->
+          <p class="text-sm text-slate-500 mt-1">
+            Stock disponible: {{ displayStock }}
+          </p>
+          
         </div>
 
         <!-- Botones -->
@@ -191,6 +353,74 @@ onMounted(async () => {
 <style>
 .img-color .el-image{
   mix-blend-mode: multiply;
+}
+
+.unit-toggle {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.unit-chip {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #111827;
+  font-weight: 600;
+  line-height: 1;
+  min-width: 96px;
+  text-align: center;
+}
+.unit-chip.active {
+  background: #2563EB;
+  color: #ffffff;
+  border-color: #2563EB;
+}
+.unit-chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.responsive-text {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.25;
+}
+.price-block {
+  display: flex;
+  flex-direction: column;
+}
+.badge-better {
+  padding: 2px 8px;
+  font-size: 12px;
+  border-radius: 6px;
+  background: #FDE68A;
+  color: #111827;
+  border: 1px solid #FCD34D;
+}
+.price-meta {
+  min-height: 40px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.chip {
+  padding: 4px 8px;
+  border-radius: 9999px;
+  font-size: 12px;
+  line-height: 1;
+  border: 1px solid transparent;
+}
+.chip-muted {
+  background: #F3F4F6;
+  color: #374151;
+  border-color: #E5E7EB;
+}
+.chip-success {
+  background: #DCFCE7;
+  color: #166534;
+  border-color: #86EFAC;
 }
 
 input {

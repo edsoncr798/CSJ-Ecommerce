@@ -113,6 +113,27 @@ export interface ICart {
     updatedAt: Date;
 }
 
+export interface IWholeSalePrices {
+    Id: number;
+    Codigo: string;
+    Nombre: string;
+    Factor: number;
+    IDUnidadBase: number;
+    IdUnidadReferencia: number;
+    UnidadBase: string;
+    UnidadReferencia: string;
+    PrecioPorUnidadBase: number;
+    PrecioPorUnidadRef: number;
+    ImagenProducto?: string;
+    Peso?: number;
+    StockFisico: number;
+    StockPorEntregar: number;
+    StockPorRecibir: number;
+    TieneBonificacion?: boolean;
+    Proveedor?: string;
+    IdProveedor?: number;
+    IdCategoria?: number;
+}
 export interface IListAddress{
     Id: number;
     Descripcion: string;
