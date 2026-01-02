@@ -15,7 +15,9 @@ const invoiceData = ref({
   Nombre: '',
   DocIdentidad: '',
   Direccion1: '',
-  Distrito1: ''
+  Distrito1: '',
+  email: '',
+  TelefonoGeneral: '',
 } as IRegisterRuc);
 
 const isButtonDisabled = computed(() => {
@@ -46,6 +48,10 @@ const handleDocumentChange = async () => {
         invoiceData.value.Nombre = data.data.Nombre || ''
         invoiceData.value.Direccion1 = data.data.Direccion1 == '-' ? userData.value.Direccion : data.data.Direccion1
         invoiceData.value.Distrito1 = data.data.Distrito1 == '-' ? userData.value.UbigeoDistrito : data.data.Distrito1
+        invoiceData.value.email = userData.value.Email || ''
+        invoiceData.value.TelefonoGeneral = userData.value.Telefono || ''
+
+
 
         console.log('ruc:', invoiceData.value.DocIdentidad)
         console.log('rz:', invoiceData.value.Nombre)

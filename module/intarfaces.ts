@@ -55,6 +55,8 @@ export interface IRegisterRuc{
     DocIdentidad: string;
     Direccion1: string;
     Distrito1: string;
+    email: string;
+    TelefonoGeneral: string;
 }
 
 export enum IDistrictType {

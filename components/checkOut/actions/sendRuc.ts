@@ -32,11 +32,11 @@ export const rucRegistration = async (data: IRegisterRuc) => {
             Distrito: response.data.Distrito,
             Departamento: response.data.Departamento,
             Provincia: response.data.Provincia,
-            Email: '',
+            Email: response.data.Email || '',
             Genero: '',
             FechaCumpleaños: '',
             Image: '',
-            Telefono: '',
+            Telefono: response.data.Telefono,
         }
 
         profileStorage.setRucData(rucData);
