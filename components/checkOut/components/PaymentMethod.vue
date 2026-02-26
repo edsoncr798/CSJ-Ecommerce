@@ -13,6 +13,11 @@ import cajaAre from '@/static/images/SVG/cajaArequipa.svg';
 
 const selectedPaymentMethod = computed(() => checkStore.getSelectedPaymentType());
 
+onMounted(() => {
+    // Seleccionar pago contra entrega por defecto ya que las otras opciones están deshabilitadas
+    selectPayment(EPaymentMethod.cash);
+});
+
 const isOpenModalVisaPay = computed({
     get: () => checkStore.getIsOpenModalVisaPayment(),
     set: (newValue) => {
@@ -86,27 +91,21 @@ const paymentInstructions = {
     <div class="space-y-4 p-4">
         <el-card class="flex gap-4  justify-center p-2 sticky top-0">
             <!-- VISA -->
-            <el-tooltip effect="light" content="Tarjetas de Crédito y Débito" placement="top">
-                <el-button size="large" @click="selectPayment(EPaymentMethod.visa)" :class="[
-                    'transition-all duration-300 ease-in-out transform',
-                    selectedPaymentMethod === EPaymentMethod.visa
-                        ? 'bg-blue-100 border-4 border-blue-500 shadow-xl scale-105'
-                        : 'bg-white hover:bg-blue-50 hover:scale-105 hover:shadow-md'
-                ]">
-                    <p class="text-blue-900 font-black">VISA</p>
-                </el-button>
+            <el-tooltip effect="dark" content="No disponible temporalmente por mantenimiento" placement="top">
+                <div class="cursor-not-allowed">
+                    <el-button disabled size="large" class="bg-gray-100 border-gray-300 opacity-60 cursor-not-allowed hover:bg-gray-100 hover:shadow-none grayscale">
+                        <p class="text-gray-500 font-black">VISA</p>
+                    </el-button>
+                </div>
             </el-tooltip>
 
             <!-- KASHIO PERÚ -->
-            <el-tooltip effect="light" content="Servicio Kashio Perú" placement="top">
-                <el-button size="large" @click="selectPayment(EPaymentMethod.kashio)" :class="[
-                    'transition-all duration-300 ease-in-out transform bg-[#003087]',
-                    selectedPaymentMethod === EPaymentMethod.kashio
-                        ? 'border-4 border-blue-700 shadow-xl scale-105'
-                        : 'hover:scale-105 hover:shadow-md'
-                ]">
-                    <el-image class="w-[45px] object-contain"  :src="kashio" />
-                </el-button>
+            <el-tooltip effect="dark" content="No disponible temporalmente por mantenimiento" placement="top">
+                <div class="cursor-not-allowed">
+                    <el-button disabled size="large" class="bg-gray-100 border-gray-300 opacity-60 cursor-not-allowed hover:bg-gray-100 hover:shadow-none grayscale">
+                        <el-image class="w-[45px] object-contain grayscale opacity-50" :src="kashio" />
+                    </el-button>
+                </div>
             </el-tooltip>
 
             <!-- CASH -->
